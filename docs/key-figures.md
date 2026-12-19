@@ -107,6 +107,7 @@ Everything comes from Brévane's exports unless stated otherwise. **Never round 
 - From 2024 to 2026 revenue grows by €1.94M and costs by €2.09M: **the more Brévane sells, the more it loses**.
 - Marion's target: €1M better result per year. No hiring, no firing, under €10k capex without approval.
 - Our answer: **€185k proven, about €590k** with cautious assumptions 🔶. We do not promise the million.
+- Our price: **€13 per technician per month**, €9,672 for the whole first year with 62 technicians, setup included. Costs and margin: [`video/pricing.md`](video/pricing.md).
 - The current app costs €39 per technician per month: €2,418 a month for 62 technicians at the same assumed price 🔶.
 
 ## 4. What people say vs what the data shows

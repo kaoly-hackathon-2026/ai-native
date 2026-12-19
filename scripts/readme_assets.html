@@ -1,0 +1,191 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- Layout of the README pictures, one section each. Rendered by build_readme_assets.py, never served. -->
+<style>
+  @font-face { font-family: Geist; src: url("{{brand}}/geist.woff2"); font-weight: 100 900; }
+  :root { --ink: #0b1418; --slate: #53636c; --snow: #f3f7f9; --frost: #dce8ee; --glacier: #0a66c2; --alert: #c0341d; --coral: #fca49e; --yellow: #fbcf73; --green: #affdb5; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: transparent; font: 400 18px/1.4 Geist; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  section { position: relative; width: 1200px; margin-bottom: 40px; overflow: hidden; border-radius: 36px; background: linear-gradient(200deg, #fff 30%, #e9f1f5); isolation: isolate; }
+  b, h1, h2, h3 { font-weight: 500; letter-spacing: -.02em; }
+  .light { position: absolute; z-index: -1; filter: blur(70px); background: linear-gradient(90deg, var(--coral), var(--yellow) 50%, var(--green)); border-radius: 999px; opacity: .75; }
+  .phone { position: absolute; width: 300px; border-radius: 44px; padding: 9px; background: var(--ink); box-shadow: 0 40px 80px -24px rgb(11 20 24 / .24); }
+  .phone img { display: block; width: 100%; border-radius: 35px; }
+  .window { position: absolute; border-radius: 20px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px rgb(11 20 24 / .07), 0 40px 80px -28px rgb(11 20 24 / .22); }
+  .window img { display: block; width: 100%; }
+  .card { background: #fff; border-radius: 20px; box-shadow: 0 1px 2px rgb(11 20 24 / .05), 0 14px 30px -14px rgb(11 20 24 / .16); }
+  .muted { color: var(--slate); }
+
+  #hero { height: 600px; }
+  #hero h1 { position: absolute; left: 64px; top: 178px; width: 540px; font-size: 68px; line-height: 1; letter-spacing: -.045em; }
+  #hero p { position: absolute; left: 66px; top: 424px; width: 440px; font-size: 24px; line-height: 1.35; }
+
+  #demo { height: 655px; background: #eef4f7; }
+  #demo > img { position: absolute; left: 0; top: -52px; width: 1200px; }
+  #demo .play { position: absolute; left: 50%; top: 288px; translate: -50% -50%; width: 150px; height: 150px; border-radius: 50%; display: grid; place-items: center; background: rgb(255 255 255 / .72); box-shadow: 0 20px 40px -14px rgb(11 20 24 / .2), inset 0 0 0 1px #fff; }
+  #demo .play span { width: 102px; height: 102px; border-radius: 50%; background: var(--ink); display: grid; place-items: center; }
+
+  #figures { height: 330px; display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 20px; padding: 40px; }
+  #figures .card { padding: 30px 32px; display: flex; flex-direction: column; justify-content: space-between; background: rgb(255 255 255 / .86); }
+  #figures .big { font-size: 74px; line-height: 1; letter-spacing: -.055em; font-weight: 500; white-space: nowrap; }
+  #figures .big i { font-style: normal; font-size: 30px; letter-spacing: -.02em; margin-left: 8px; }
+  #figures p { font-size: 21px; line-height: 1.3; }
+  .alert { color: var(--alert); }
+
+  #loop { height: 690px; }
+  #loop .phone { top: 118px; width: 262px; }
+  #loop .label { position: absolute; top: 44px; display: flex; gap: 12px; align-items: center; font-size: 23px; font-weight: 500; letter-spacing: -.02em; white-space: nowrap; }
+  #loop .label i { font-style: normal; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: #fff; font-size: 18px; }
+
+  .tile { width: 720px !important; height: 480px; }
+  .tile .window { left: 56px; top: 52px; width: 780px; }
+  .tile .phone { width: 286px; top: 44px; }
+
+  .diagram { padding: 44px; }
+  .diagram h2 { font-size: 34px; line-height: 1.1; letter-spacing: -.035em; }
+  .who { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; }
+  .who::before { content: ""; width: 11px; height: 11px; border-radius: 50%; background: var(--dot); }
+  .ai { --dot: var(--glacier); } .code { --dot: var(--ink); } .human { --dot: #35c46a; } .data { --dot: #a9bcc6; }
+  .legend { display: flex; gap: 24px; color: var(--slate); }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+
+  #ai-workflow .cols { display: grid; grid-template-columns: 210px 200px 1fr 220px; gap: 34px; }
+  #ai-workflow .col { position: relative; display: flex; flex-direction: column; gap: 12px; }
+  #ai-workflow .col > h3 { display: flex; align-items: center; gap: 10px; font-size: 22px; margin-bottom: 6px; white-space: nowrap; }
+  #ai-workflow .col > h3 i { font-style: normal; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 15px; }
+  #ai-workflow .col:not(:last-child) > h3::after { content: ""; flex: 1; height: 2px; background: #b9cad3; margin-right: -24px; min-width: 14px; }
+  #ai-workflow .card { padding: 14px 16px; font-size: 16px; line-height: 1.3; border-radius: 16px; }
+  #ai-workflow .card b { display: block; font-size: 17px; letter-spacing: -.015em; margin: 3px 0 2px; }
+  #ai-workflow .lanes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 1; }
+  #ai-workflow .lane { background: rgb(255 255 255 / .55); border-radius: 20px; padding: 12px; display: flex; flex-direction: column; gap: 8px; box-shadow: inset 0 0 0 1.5px #fff; }
+  #ai-workflow .lane .card { padding: 10px 13px; border-radius: 12px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  #ai-workflow .lane .card b { margin: 0; font-size: 16.5px; }
+  #ai-workflow .lane .card span { font-size: 14.5px; color: var(--slate); }
+  #ai-workflow .grow { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .back { position: relative; height: 62px; margin-top: 6px; }
+  .back svg { position: absolute; inset: 0; overflow: visible; }
+  .back p { position: absolute; left: 50%; top: 23px; translate: -50% 0; background: #f0f5f8; padding: 3px 16px; border-radius: 99px; font-size: 17px; font-weight: 500; white-space: nowrap; }
+
+  #architecture .row { display: grid; grid-template-columns: 170px repeat(4, 1fr); gap: 30px; margin-bottom: 18px; }
+  #architecture .card { position: relative; padding: 18px 18px 20px; min-height: 150px; }
+  #architecture .card b { display: block; font-size: 20px; line-height: 1.15; margin: 10px 0 6px; }
+  #architecture .card p { font-size: 16px; line-height: 1.3; color: var(--slate); }
+  #architecture .card:not(:last-child)::after { content: ""; position: absolute; right: -25px; top: 50%; width: 16px; height: 16px; background: no-repeat center/100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230b1418' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 8h13M9 3l5 5-5 5'/%3E%3C/svg%3E"); }
+  #architecture .start { background: var(--ink); color: #fff; } #architecture .start p { color: #c7d5dc; }
+  #architecture .base { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 6px; }
+  #architecture .base div { padding: 18px 22px; border-radius: 20px; background: rgb(255 255 255 / .55); box-shadow: inset 0 0 0 1.5px #fff; font-size: 16px; color: var(--slate); }
+  #architecture .base b { color: var(--ink); font-size: 18px; margin-right: 8px; }
+</style>
+
+<section id="hero">
+  <div class="light" style="width:760px;height:330px;right:-60px;top:170px"></div>
+  <img src="{{brand}}/mark-white.svg" style="position:absolute;z-index:-1;width:760px;left:-270px;top:150px;filter:drop-shadow(0 0 26px rgb(11 20 24 / .1))">
+  <img src="{{brand}}/logo.svg" style="position:absolute;left:64px;top:60px;height:46px">
+  <h1>Every repair,<br>all the way to<br>the invoice.</h1>
+  <p>The technician says what they did. The invoice writes itself.</p>
+  <div class="phone" style="left:640px;top:112px;width:268px"><img src="{{shots}}/said.png"></div>
+  <div class="phone" style="left:876px;top:48px;width:284px"><img src="{{shots}}/invoice.png"></div>
+</section>
+
+<section id="demo">
+  <img src="{{shots}}/replay.png">
+  <div class="light" style="z-index:0;left:470px;top:218px;width:260px;height:130px;filter:blur(38px)"></div>
+  <div class="play"><span><svg width="42" height="42" viewBox="0 0 24 24" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M8 5l11 7-11 7z"/></svg></span></div>
+</section>
+
+<section id="figures">
+  <div class="light" style="width:900px;height:200px;left:-120px;top:90px;background:linear-gradient(90deg,var(--coral),var(--yellow));opacity:.6"></div>
+  <div class="card"><div class="big">€718<i>fitted</i> <span class="alert">€86</span><i class="alert">billed</i></div><p>A new compressor in Givors, near Lyon. It is on the paper slip, not on the invoice.</p></div>
+  <div class="card"><div class="big alert">€185k</div><p>of finished work never billed, every year.</p></div>
+  <div class="card"><div class="big">46%</div><p>of Lyon visits do not say which machine was repaired.</p></div>
+</section>
+
+<section id="loop">
+  <div class="light" style="width:1000px;height:300px;left:100px;top:260px;opacity:.5"></div>
+  <div class="label" style="left:44px"><i>1</i>Say it</div>
+  <div class="phone" style="left:44px"><img src="{{shots}}/said.png"></div>
+  <div class="label" style="left:334px"><i>2</i>It becomes an invoice</div>
+  <div class="phone" style="left:334px"><img src="{{shots}}/invoice.png"></div>
+  <div class="label" style="left:636px"><i>3</i>The office approves, Marion knows</div>
+  <div class="window" style="left:636px;top:118px;width:520px;height:262px"><img src="{{shots}}/office.png" style="width:1000px;margin:-36px 0 0 -240px"></div>
+  <div class="window" style="left:636px;top:400px;width:520px;height:262px"><img src="{{shots}}/monday.png" style="width:1000px;margin:-58px 0 0 -262px"></div>
+</section>
+
+<section id="screen-call" class="tile">
+  <div class="light" style="width:560px;height:240px;left:80px;top:130px"></div>
+  <div class="phone" style="left:217px"><img src="{{shots}}/call.png"></div>
+</section>
+<section id="screen-machine" class="tile">
+  <div class="light" style="width:560px;height:240px;left:80px;top:130px"></div>
+  <div class="phone" style="left:217px"><img src="{{shots}}/machine.png"></div>
+</section>
+<section id="screen-activity" class="tile">
+  <div class="light" style="width:500px;height:240px;left:-100px;top:260px"></div>
+  <div class="window"><img src="{{shots}}/activity.png"></div>
+</section>
+<section id="screen-proof" class="tile">
+  <div class="light" style="width:500px;height:240px;left:-100px;top:260px"></div>
+  <div class="window"><img src="{{shots}}/proof.png"></div>
+</section>
+
+<section id="ai-workflow" class="diagram">
+  <div class="light" style="width:900px;height:220px;left:150px;top:300px;opacity:.4"></div>
+  <div class="top"><h2>Humans decide, agents build, data checks</h2>
+    <div class="legend"><span class="who human">People</span><span class="who ai">AI</span><span class="who code">Code</span><span class="who data">Files</span></div></div>
+  <div class="cols">
+    <div class="col"><h3><i>1</i>Understand</h3>
+      <div class="card grow"><span class="who data">Brévane's files</span><b>Paris and Lyon exports</b><span class="muted">15 interviews, 13 memos</span></div>
+      <div class="card grow"><span class="who ai">Claude Opus 5.5</span><b>Reads the rules</b><span class="muted">Memos, rate card, contracts, interviews</span></div>
+      <div class="card grow"><span class="who ai">Claude Opus 5.5</span><b>Audits the losses</b><span class="muted">In Python, on the raw files. No figure from memory</span></div>
+    </div>
+    <div class="col"><h3><i>2</i>Decide</h3>
+      <div class="card grow"><span class="who human">Lenny and Greg</span><b>Choose</b><span class="muted">The problem, the scope, what we cut</span></div>
+      <div class="card grow"><span class="who data">AGENTS.md</span><b>One shared context</b><span class="muted">Read by every agent, on both computers</span></div>
+      <div class="card grow"><span class="who data">contract.md, types.ts</span><b>One shared contract</b><span class="muted">So the pieces fit</span></div>
+    </div>
+    <div class="col"><h3><i>3</i>Build in parallel</h3>
+      <div class="lanes">
+        <div class="lane"><span class="who human">Lenny directs</span>
+          <div class="card"><b>Voice to report</b><span>Opus 5.5</span></div>
+          <div class="card"><b>Phone assistant</b><span>Opus 5.5</span></div>
+          <div class="card"><b>Replayed day</b><span>Opus 5.5</span></div>
+          <div class="card"><b>Look and 3D machines</b><span>Four agents at once</span></div></div>
+        <div class="lane"><span class="who human">Greg directs</span>
+          <div class="card"><b>Billing engine</b><span>Claude Code</span></div>
+          <div class="card"><b>Technician screen</b><span>Opus 5.5</span></div>
+          <div class="card"><b>Live activity</b><span>Sonnet 5.5</span></div>
+          <div class="card"><b>Office, Monday</b><span>Claude Code</span></div></div>
+      </div>
+      <p class="muted" style="text-align:center;font-size:16px">In Claude Code, one pull request per package</p>
+    </div>
+    <div class="col"><h3><i>4</i>Verify and ship</h3>
+      <div class="card grow"><span class="who code">Engine</span><b>300 real invoices</b><span class="muted">Priced again, every gap explained</span></div>
+      <div class="card grow"><span class="who ai">Mistral, for real</span><b>25 reports, 15 calls</b><span class="muted">With traps, failures kept</span></div>
+      <div class="card grow"><span class="who code">CI and browser</span><b>Every change</b><span class="muted">Types, lint, tests, build, then each screen</span></div>
+      <div class="card grow"><span class="who human">Lenny and Greg</span><b>Merge, then go live</b><span class="muted">Vercel, Paris</span></div>
+    </div>
+  </div>
+  <div class="back"><svg width="1112" height="62" fill="none" stroke="#0b1418" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1002 4v18a16 16 0 0 1-16 16H342a16 16 0 0 1-16-16V6M319 13l7-8 7 8"/></svg>
+    <p style="left:656px">A gap corrects the code, and what we learn goes back to every agent</p></div>
+</section>
+
+<section id="architecture" class="diagram">
+  <div class="light" style="width:900px;height:220px;left:150px;top:170px;opacity:.4"></div>
+  <div class="top"><h2>The model understands, the code calculates</h2>
+    <div class="legend"><span class="who human">A person</span><span class="who ai">AI</span><span class="who code">Code</span><span class="who data">Data</span></div></div>
+  <div class="row">
+    <div class="card start"><span class="who human">Technician</span><b>Speaks or types</b><p>French or English</p></div>
+    <div class="card"><span class="who ai">Voxtral</span><b>Listens</b><p>Speech to text</p></div>
+    <div class="card"><span class="who ai">Mistral Medium</span><b>Understands</b><p>Machine, result, time, parts. A strict format, never an amount</p></div>
+    <div class="card"><span class="who code">Engine</span><b>Prices</b><p>Rates, contract, warranty. Asks one question if something is missing</p></div>
+    <div class="card"><span class="who human">Office</span><b>Approves</b><p>Then a file ready for Sage or EBP</p></div>
+  </div>
+  <div class="row">
+    <div class="card start"><span class="who human">Customer</span><b>Calls, or scans the label</b></div>
+    <div class="card"><span class="who ai">Voxtral</span><b>Listens, speaks</b><p>Or plain text</p></div>
+    <div class="card"><span class="who ai">Mistral Medium</span><b>Answers with tools</b><p>Every fact comes from a tool</p></div>
+    <div class="card"><span class="who code">Tools</span><b>Find slot and parts</b><p>Likely parts come from a statistical model trained on past breakdowns</p></div>
+    <div class="card"><span class="who human">Office</span><b>Schedules</b><p>The breakdown shows on the live map</p></div>
+  </div>
+  <div class="base"><div><b>Brévane's exports</b>read-only, cleaned by a script</div><div><b>Live log</b>Redis, each visitor has their own space</div></div>
+</section>
