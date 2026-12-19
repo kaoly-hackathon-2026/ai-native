@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 /** Text follows the film a few times a second; the scene reads `exact` on every image. */
-const TEXT_EVERY = 1 / 20;
+const TEXT_EVERY = 1 / 10;
 
 export function usePlayer(length: number) {
   const exact = useRef(0);
