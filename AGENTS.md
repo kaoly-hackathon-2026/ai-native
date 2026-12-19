@@ -194,7 +194,7 @@ Nous n'avons que ces informations écrites, pas d'accès à l'appli elle-même.
 
 **Demande de Lenny** : unifier les deux agences (salariés, clients, factures), remplacer le papier, automatiser au maximum, empêcher les pertes,
 et tout montrer dans une visualisation 3D.
-**Une seule mémoire, trois faces.** Modules, priorités et décisions : **[`docs/cahier-des-charges.md`](docs/cahier-des-charges.md)**, qui fait foi.
+**Une seule mémoire, aucun outil à ouvrir.** Modules, priorités et décisions : **[`docs/cahier-des-charges.md`](docs/cahier-des-charges.md)**, qui fait foi.
 
 > **Règle numéro un, celle de Marion : « Je ne veux pas d'un énième outil que personne n'ouvre. »**
 > Personne n'a d'application à adopter. Le travail arrive dans WhatsApp, au téléphone, dans Teams et dans Outlook.
@@ -209,8 +209,8 @@ La maquette 3D reste une idée d'écran mural pour la vidéo, après tout le res
 
 ### Choix assumés
 - **On remplace l'appli et le papier, pas Sage ni EBP.** Une couche commune lit les deux agences. Migrer la comptabilité coûterait plus de 10 k€ et bloquerait les factures.
-- **Pas de mail pour créer un compte.** Le matricule existe déjà : on crée les 150 identités, son numéro de téléphone l'identifie et il confirme une fois
-  « C'est bien vous, Lucas ? ». Les initiales ambiguës passées sont signalées, jamais devinées.
+- **Pas de mail pour créer un compte.** Le matricule existe déjà : on crée les 150 identités. Au premier message, le technicien confirme une fois « C'est bien vous, Lucas ? »
+  et son numéro reste associé (les exports ne contiennent pas les numéros des salariés). Les initiales ambiguës passées sont signalées, jamais devinées.
 - **Un bouton Paris / Lyon / Tout** partout, sur les mêmes écrans.
 - **Le modèle comprend, le code calcule.** Montants, délais et droits viennent de règles testées. Un humain valide tout envoi. Aucun message réel n'est envoyé
   aux contacts fictifs : l'interface le dit.
@@ -218,7 +218,7 @@ La maquette 3D reste une idée d'écran mural pour la vidéo, après tout le res
 
 ### Ordre de construction
 Voir les priorités du cahier des charges. Gel à 14:00, on coupe par la fin. Répartition proposée : un poste sur le moteur, la voix et la file du bureau,
-l'autre sur la carte, les tournées, la maquette et la direction visuelle, avec un format de données commun fixé avant de commencer.
+l'autre sur le standard, les tournées et la direction visuelle, avec un format de données commun fixé avant de commencer.
 
 ## 8. Exigences de qualité
 
