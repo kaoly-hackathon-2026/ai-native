@@ -39,3 +39,28 @@ Second pass on the live site at 13:20: see the first blocking issue.
 - The customer's QR page carries no customer, contract or machine identifier.
 - No key in any commit on any branch; `.env.example` is empty. No co-author or tool trailer on `main`.
 - `/proof`: 14 of 14 checks pass; raising Lyon's hourly rate from €86 to €90 makes 4 checks fail, so the page reflects the engine.
+
+## Last look at the final look (package Z, on `main`, 15:45)
+
+On `main` at `3f1137e`, after every final-look pull request was merged (31, 33, 36, 38, 39, 40, 41, 43, 44, 47) plus 46, 49 and 50, as a production build. It replaces the 15:20 pass, which ran on a local mix because nothing was merged yet.
+
+How: every page (`/`, `/app`, `/call`, `/proof`, `/labels`, `/monday`, `/office`, `/activity`, `/route/E097` for Lyon, `/route/E085` for Paris, one `/m/…`) opened with Playwright at 1440×900, 1020×800, 768×1024 and 390×844; HTTP status, browser errors and sideways scroll read; every screenshot looked at. `npm run check`: types, lint and 142 tests pass. `python scripts/check_submission.py`: passes, live URL not given. Not checked here: the live site, a real phone, Safari, a real microphone, a printer, the map tiles (their host is blocked in this session).
+
+| Finding | Where | Owner | Status |
+|---|---|---|---|
+| The filter row is cut after "Quotes" at 1020 and 390 wide (it scrolls, nothing says so) | `/office` | Account 3 | Open |
+| "Report a problem with this machine" wraps on two lines at 390 wide | `/m/…` | Account 2 | Open |
+| The view still asks for map tiles. Without them it is a dotted field with the notice "The base map could not load", and at 390 wide that notice covers a group of visits | `/activity` | Account 3 | Open: look at it once on the live site, where the tiles load |
+| The assistant confirms a slot for a caller it recognised during the call ("a number we don't know") in words only, without the ticket: the server returns sentences, not the slot | `/call`, `app/api/assistant` | Z, E | Open: needs the slot in the API's answer |
+| An address that does not exist (for example a technician id nobody has) shows the framework's bare white "404" page, with no logo and no way back | any unknown URL | Nobody yet | Open: no link on `/app` leads there |
+| The journal lines are no longer in time order since the merges; no line appears twice | `ORCHESTRATION.md` | Whoever edits it next | Open, cosmetic |
+| The demo was two boxes side by side | `/` | Account 1 | Closed by pull request 47: it opens on the film with one play button |
+| The final-look pull requests collided in the journal | `ORCHESTRATION.md` | Whoever merged | Closed: all merged |
+
+Passed on `main`:
+- No page error and no sideways scroll on any page at the four sizes. The only failed requests are the map tiles on `/activity`.
+- `/app`: the four places lead to `/call`, `/route/E097`, `/activity` and `/monday`; the label and proof links work; every link ends on a real page.
+- `/call` with the real model, EN and FR at 390 wide: "when is he coming?" ends on the ticket (Laurent, 13:30 to 15:30) and a breakdown ends on the logged card with three parts; `/call?machine=…` from a label opens on that machine; an unknown label says so and still lets the customer call.
+- `/proof`: 14 of 14 on the server at the four sizes; a failure forced in the browser test only shows 12 of 14 in red, the two lines open.
+- `/labels`: 190 labels, the first one large with "Try this one".
+- `/route/E097`, typed report with the real model at 390 wide: "Say it, Check, Sign" reaches "What I understood" with the invoice calculated (labour €86, drain pump €90.03, travel not billed, €176.03 excl. VAT) and the expired warranty explained.

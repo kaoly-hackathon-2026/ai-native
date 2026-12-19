@@ -142,7 +142,9 @@ function nextVisit(customer: Customer, events: LiveEvent[], language: Language):
           : "confirmed";
     return { when: spokenSlot(s.date, s.slot, language), technician_first_name: technician?.firstName ?? null, reason: VISIT[s.type], machine: machine ? machineWords(machine) : null, state };
   });
-  const logged = events.filter((e) => e.kind === "breakdown_logged" && e.customerId === customer.id);
+  // A breakdown the office has booked is now one of the visits above.
+  const booked = new Set(events.flatMap((e) => (e.kind === "breakdown_scheduled" ? [e.loggedId] : [])));
+  const logged = events.filter((e) => e.kind === "breakdown_logged" && e.customerId === customer.id && !booked.has(e.id));
   return {
     visits,
     breakdowns_logged_today_without_slot: logged.length,

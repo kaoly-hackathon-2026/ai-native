@@ -1,62 +1,78 @@
 import "server-only";
-import { euros } from "@/lib/format";
-import type { ReplayVisit } from "./day";
-import { endOf, type Moment, type Version, type Caption } from "./timeline";
+import { dayTotals, engineInvoice, recordedVisits, REPLAY_DATE, type ReplayVisit } from "./day";
 
-interface Scene extends Record<Version, (visit: ReplayVisit) => Caption> {
-  visitId: string;
-  hold: number;
-  turnsAfter?: number;
+/** The repair the film follows: in Givors, van LMA fits a compressor, and Brévane bills only the labour. */
+export const FOCUS = "LY26-3228";
+
+/** The slip's French words, in English. Written by us for this one slip; the French original is shown as written. */
+const MEANING: Record<string, string> = {
+  [FOCUS]: "Found: door, seal. Hermetic compressor dead, replaced. Tested, OK.",
+};
+
+/** Everything the film says with a figure, read from the visits and from our engine. Nothing is typed in a component. */
+export interface FilmFacts {
+  focus: {
+    id: string;
+    van: string;
+    city: string;
+    customer: string;
+    frenchReport: string;
+    meaning: string;
+    /** What Brévane billed, and how many days after the visit. */
+    invoiced: number;
+    lateDays: number | null;
+    /** Brévane's invoice, line by line: what it says. */
+    sent: { label: string; total: number }[];
+    /** What never reached the invoice. */
+    missing: { label: string; total: number }[];
+    lost: number;
+    /** Our engine's invoice from the same report. */
+    lines: { label: string; total: number }[];
+    engine: number;
+  };
+  lyon: { vans: number; visits: number; lost: number };
+  paris: { visits: number; lost: number };
+  day: ReturnType<typeof dayTotals>;
 }
 
-const bill = (v: ReplayVisit) => euros(v.engine);
-const lost = (v: ReplayVisit) => euros(v.lost);
+const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
 
-/** Six real visits of the day. The words are ours, every amount comes from the visit. */
-const SCENES: Scene[] = [
-  {
-    visitId: "LY26-3228",
-    hold: 10,
-    turnsAfter: 5.5,
-    happened: (v) => ({ title: `${euros(Math.floor(v.lost))} fitted. ${euros(v.invoiced ?? 0)} billed.`, text: `${v.city}, near Lyon. The new compressor is on the paper slip, not on the invoice.` }),
-    coldflow: (v) => ({ title: `${euros(Math.floor(v.lost))} fitted. ${bill(v)} billed.`, text: "The technician says what they fitted. The part and the labour reach the invoice." }),
-  },
-  {
-    visitId: "LY26-3268",
-    hold: 4,
-    happened: (v) => ({ title: `${lost(v)} of work. No invoice.`, text: `${v.city}. A fan is replaced, the machine runs again, and the customer never gets a bill.` }),
-    coldflow: (v) => ({ title: `${bill(v)} of work. ${bill(v)} billed.`, text: `${v.city}. The same report becomes an invoice, ready to approve.` }),
-  },
-  {
-    visitId: "LY26-3437",
-    hold: 4.5,
-    happened: (v) => ({ title: "Which machine? Nobody knows.", text: `${v.city}. The slip does not say what was repaired, and ${lost(v)} is never billed.` }),
-    coldflow: (v) => ({ title: "Which machine? coldflow.ai asks.", text: `${v.city}. ${bill(v)} goes on the invoice, and someone confirms the machine.` }),
-  },
-  {
-    visitId: "INT-IDF-2026-11038",
-    hold: 5,
-    happened: (v) => ({ title: "In Paris, a compressor is billed the same day.", text: `${v.city}. The technician reports on a phone, not on paper: ${euros(v.invoiced ?? 0)}.` }),
-    coldflow: (v) => ({ title: "Already right? Nothing changes.", text: `${v.city}. A new compressor, ${bill(v)}: the same invoice, to the cent.` }),
-  },
-  {
-    visitId: "INT-IDF-2026-10973",
-    hold: 4.5,
-    happened: (v) => ({ title: "The right pump is not in the van.", text: `${v.city}. The ice machine stays broken, and someone will have to come back.` }),
-    coldflow: (v) => ({ title: "The pump is missing here too.", text: `${v.city}. The visit is billed, ${bill(v)}, and someone still has to come back.` }),
-  },
-  {
-    visitId: "LY26-3564",
-    hold: 4,
-    happened: (v) => ({ title: "One last repair slips away.", text: `${v.city}. Fixed on site, ${lost(v)}, never billed.` }),
-    coldflow: (v) => ({ title: "The last repair is billed too.", text: `${v.city}. Fixed on site, ${bill(v)}.` }),
-  },
-];
-
-export function storyOf(visits: ReplayVisit[]): Moment[] {
-  return SCENES.map(({ visitId, hold, turnsAfter, happened, coldflow }) => {
-    const visit = visits.find((v) => v.id === visitId);
-    if (!visit) throw new Error(`The story needs visit ${visitId}`);
-    return { visitId, branch: visit.branch, at: endOf(visit), hold, turnsAfter, happened: happened(visit), coldflow: coldflow(visit) };
-  }).sort((a, b) => a.at - b.at);
+export function filmFacts(visits: ReplayVisit[]): FilmFacts {
+  const recorded = recordedVisits().find((v) => v.id === FOCUS);
+  const visit = visits.find((v) => v.id === FOCUS);
+  if (!recorded || !visit || recorded.invoiced === null || !recorded.van) throw new Error(`The film needs visit ${FOCUS}, signed and invoiced`);
+  const invoice = engineInvoice(recorded);
+  const lines = invoice.lines.map(({ label, total }) => ({ label, total }));
+  // Brévane's invoice carries the lines it was paid for, in order, up to its amount: the rest never reached it.
+  let left = recorded.invoiced;
+  const sent: FilmFacts["focus"]["sent"] = [];
+  const missing: FilmFacts["focus"]["missing"] = [];
+  for (const line of lines) {
+    if (line.total <= left + 0.005) {
+      sent.push(line);
+      left -= line.total;
+    } else missing.push(line);
+  }
+  const of = (branch: string) => visits.filter((v) => v.branch === branch);
+  const sum = (list: ReplayVisit[]) => Math.round(list.reduce((total, v) => total + v.lost, 0) * 100) / 100;
+  return {
+    focus: {
+      id: FOCUS,
+      van: recorded.van,
+      city: recorded.city,
+      customer: recorded.customer,
+      frenchReport: recorded.frenchReport,
+      meaning: MEANING[FOCUS] ?? "",
+      invoiced: recorded.invoiced,
+      lateDays: recorded.invoicedOn ? daysBetween(REPLAY_DATE, recorded.invoicedOn) : null,
+      sent,
+      missing,
+      lost: recorded.lost,
+      lines,
+      engine: invoice.totalExclVat,
+    },
+    lyon: { vans: new Set(of("Lyon").map((v) => v.van).filter(Boolean)).size, visits: of("Lyon").length, lost: sum(of("Lyon")) },
+    paris: { visits: of("Paris").length, lost: sum(of("Paris")) },
+    day: dayTotals(visits),
+  };
 }

@@ -1,5 +1,5 @@
 import "server-only";
-import { allCustomers, allParts, allTechnicians, getMachine } from "@/lib/data";
+import { allCustomers, allParts, allTechnicians, getMachine, vanSpare } from "@/lib/data";
 import type { Stop } from "@/lib/types";
 import { findGroups, type StopGroup } from "./grouping";
 import type { PlanningContext } from "./plan";
@@ -18,6 +18,7 @@ export function planningContext(stops: readonly Stop[]): PlanningContext {
     machines,
     technicians: Object.fromEntries(allTechnicians().map((t) => [t.id, t])),
     warehouse: Object.fromEntries(parts.map((p) => [p.ref, { Paris: p.stockParis, Lyon: p.stockLyon }])),
+    vanSpare: Object.fromEntries(parts.map((p) => [p.ref, Object.fromEntries(allTechnicians().flatMap((t) => (vanSpare(t.id, p.ref) > 0 ? [[t.id, vanSpare(t.id, p.ref)]] : [])))])),
     partNames: Object.fromEntries(parts.map((p) => [p.ref, p.name])),
   };
 }

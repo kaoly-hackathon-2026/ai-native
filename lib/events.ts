@@ -32,6 +32,17 @@ export const clientEvent = z.discriminatedUnion("kind", [
     stopId: id,
   }),
   z.object({
+    kind: z.literal("breakdown_scheduled"),
+    loggedId: id,
+    customerId: id,
+    machineId: id.nullable(),
+    priority: z.enum(["P1", "P2", "P3"]),
+    branch: z.enum(["Paris", "Lyon"]),
+    technicianId: id,
+    date: z.iso.date(),
+    slot: z.enum(["08:00-10:00", "10:00-12:00", "13:30-15:30", "15:30-17:30"]),
+  }),
+  z.object({
     kind: z.literal("trip_checked"),
     stopId: id,
     answer: z.enum(["keep", "already_done"]),

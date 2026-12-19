@@ -14,6 +14,7 @@ interface EventLog {
   read(key: string): Promise<LiveEvent[]>;
   append(key: string, event: LiveEvent): Promise<void>;
   clear(key: string): Promise<void>;
+  replace(key: string, events: LiveEvent[]): Promise<void>;
 }
 
 function redisLog(redis: Redis): EventLog {
@@ -25,6 +26,11 @@ function redisLog(redis: Redis): EventLog {
     },
     async clear(key) {
       await redis.del(key);
+    },
+    async replace(key, events) {
+      const write = redis.multi().del(key);
+      if (events.length) write.rpush(key, ...events).expire(key, LIFETIME_S);
+      await write.exec();
     },
   };
 }
@@ -42,6 +48,9 @@ function memoryLog(): EventLog {
     },
     async clear(key) {
       spaces.delete(key);
+    },
+    async replace(key, events) {
+      spaces.set(key, [...events]);
     },
   };
 }
@@ -67,3 +76,11 @@ export async function addEvent(space: string, author: string, content: EventCont
 }
 
 export const resetSpace = async (space: string) => log().clear(keyOf(space));
+
+/** Takes out the events that match, keeping the others in order. Returns how many went. */
+export async function removeEvents(space: string, matches: (event: LiveEvent) => boolean): Promise<number> {
+  const events = await readEvents(space);
+  const kept = events.filter((event) => !matches(event));
+  if (kept.length !== events.length) await log().replace(keyOf(space), kept);
+  return events.length - kept.length;
+}

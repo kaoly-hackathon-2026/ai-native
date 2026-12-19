@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { eventRequest, SPACE_NAME } from "@/lib/events";
-import { addEvent, readEvents, resetSpace } from "@/lib/state";
+import { dayOfTechnician } from "@/lib/reset-day";
+import { addEvent, readEvents, removeEvents, resetSpace } from "@/lib/state";
 import type { EventContent } from "@/lib/types";
 
 const breakdown = (symptom: string): EventContent => ({
@@ -32,5 +33,18 @@ describe("shared state", () => {
   it("only accepts simple space names", () => {
     expect(SPACE_NAME.test("stage")).toBe(true);
     for (const name of ["", "A b", "../x", "a".repeat(41)]) expect(SPACE_NAME.test(name)).toBe(false);
+  });
+});
+
+describe("starting a technician's day over", () => {
+  beforeEach(() => resetSpace("day"));
+
+  it("takes back only that technician's day", async () => {
+    await addEvent("day", "Office", { kind: "return_scheduled", stopId: "mine" });
+    await addEvent("day", "Customer", breakdown("Kept"));
+    await addEvent("day", "Office", { kind: "return_scheduled", stopId: "theirs" });
+    await addEvent("day", "Office", { kind: "stops_grouped", stopIds: ["mine"], date: "2026-12-01", technicianId: "E111" });
+    expect(await removeEvents("day", dayOfTechnician("E111", new Set(["mine"])))).toBe(2);
+    expect(await readEvents("day")).toMatchObject([{ symptom: "Kept" }, { stopId: "theirs" }]);
   });
 });

@@ -66,7 +66,7 @@ Everything comes from Brévane's exports unless stated otherwise. **Never round 
 ### Routes and parts
 | Figure | What to say | | Source |
 |---|---|---|---|
-| **17 of 43** | Visits "waiting for a part" that is already in the warehouse, 6 of them urgent | ✅ 1 December snapshot | `hidden_findings.py`, 1 |
+| **24 of 43** | Visits "waiting for a part" whose part is already in the company, 9 of the 17 urgent ones: 14 in their branch's warehouse, 3 in the other branch's, 7 in another technician's van of the same branch; 19 nowhere. Rule: returns already scheduled are served first, then P1, P2, P3; one unit serves one visit; a van only gives what it holds above its kit target. The activity view shows the same 24, naming the colleague whose van gives the part; 17 of them are in a warehouse | ✅ 1 December snapshot | `hidden_findings.py`, 1 |
 | **80%** | Visits in a postcode another technician visits the same day | ✅ | `hidden_findings.py`, 2 |
 | 175 of 190 | Stops this week that share their postcode with another | ✅ | `hidden_findings.py`, 2 |
 | 1 in 4 | Breakdown visits stopped by a missing part. Fixed first time: 69% Paris, 68% Lyon | ✅ | `audit_losses.py`, 4 |
@@ -104,7 +104,9 @@ Everything comes from Brévane's exports unless stated otherwise. **Never round 
 |---|---|---|---|
 | 70% | Eligible warranties never claimed: 161 of 230, €37k in two years | ✅ | `audit_losses.py`, 5 |
 | 18 cases, €4.7k | Still within the 60-day window | ✅ | `audit_losses.py`, 5 |
-| €501k a year | Theoretical market for leak checks without a contract | 🔶 ceiling, never a gain | `audit_losses.py`, 9 |
+| **€658,845 a year at most** | Leak checks owed by machines without a contract: 4,112 of the 5,424 machines subject, at €145 Paris, €135 Lyon, twice a year above 50 t CO₂e (QHSE memo). At least: 37% of Lyon fluorinated machines have no charge on record | 🔶 ceiling, never a gain | `audit_losses.py`, 9 |
+| **302 contract machines** | Leak check overdue although the contract includes it: 258 Paris, 44 Lyon. At least, same Lyon caveat | 🟡 legal and contractual risk, not a gain | `audit_losses.py`, 9 |
+| 1,117 R404A machines | At 40 t CO₂e or more. EU Regulation 2024/573 on F-gases, Article 13(3), forbids servicing them with new gas of GWP 2,500 or more; reclaimed or recycled gas stays allowed until 1 January 2030. A pipeline of replacement quotes, no amount. At least, same Lyon caveat | 🟡 the rule is the EU regulation, not Brévane's memo | `audit_losses.py`, 9 |
 
 ## 3. Company context
 
