@@ -1,114 +1,72 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { LanguageChoice } from "@/components/ui/LanguageChoice";
 import { Notice } from "@/components/ui/Notice";
-import { PageHeader } from "@/components/ui/PageHeader";
-import { FRENCH_MACHINE, type CallState, type Handover, type HandoverReason, type LoggedRequest, type PlacedPart } from "@/lib/assistant/call";
+import type { Caller } from "@/lib/assistant/callers";
 import type { Priority } from "@/lib/types";
-import { longDate, slotText } from "@/lib/format";
-import { useLanguage, type Language } from "@/lib/use-language";
+import { useLanguage } from "@/lib/use-language";
+import { useRecorder } from "./use-recorder";
 
-export interface Caller {
-  key: string;
-  /** Null for a number Brévane does not know. */
-  name: string | null;
-  city: string | null;
-  machine: { type: string; brand: string; location: string } | null;
-  /** Whether the caller owns an ice machine: the second example only makes sense then. */
-  makesIce: boolean;
-  state: CallState;
+interface PartView {
+  name: string;
+  frenchName: string;
+  place: "van" | "warehouse" | "other_branch" | "to_order";
+  vansWithIt: number;
+  inWarehouse: number;
+  inOtherBranch: number;
 }
 
-type Entry =
-  | { kind: "line"; role: "caller" | "assistant"; text: string }
-  | { kind: "logged"; request: LoggedRequest }
-  | { kind: "handover"; handover: Handover };
+interface CallView {
+  callId: string;
+  lines: { who: "caller" | "assistant"; text: string }[];
+  ended: string | null;
+  logged: { priority: Priority; parts: PartView[] }[];
+}
 
 type T = (english: string, french: string) => string;
 
-const GREETING = {
-  en: "Brévane, hello. I am the assistant. How can I help you?",
-  fr: "Brévane, bonjour. Je suis l'assistant. Que puis-je pour vous ?",
-};
-
-/** A moment of silence: played on the first tap, so that phones let the answers be heard afterwards. */
-const SILENCE = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
-
-async function call<R>(url: string, init: RequestInit, read: (response: Response) => Promise<R>): Promise<R> {
-  const response = await fetch(url, init);
-  if (!response.ok) throw new Error(((await response.json().catch(() => null)) as { error?: string } | null)?.error ?? "");
-  return read(response);
+async function post<R>(url: string, body: unknown): Promise<R> {
+  const response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const answer = await response.json().catch(() => ({ error: "The connection was lost." }));
+  if (!response.ok) throw new Error(answer.error ?? "Something went wrong.");
+  return answer as R;
 }
 
-const json = (body: unknown): RequestInit => ({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+const UNKNOWN = "unknown";
 
-function Icon({ path }: { path: string }) {
-  return (
-    <svg aria-hidden viewBox="0 0 24 24" className="size-6 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d={path} />
-    </svg>
-  );
+function priorityText(priority: Priority, t: T) {
+  return {
+    P1: t("Urgent: a visit today", "Urgent : passage aujourd'hui"),
+    P2: t("Within 24 hours", "Sous 24 heures"),
+    P3: t("Not urgent: a visit will be planned", "Pas urgent : une visite sera planifiée"),
+  }[priority];
 }
-const MICROPHONE = "M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3";
-const STOP = "M7 7h10v10H7z";
 
-const PRIORITY: Record<Priority, [string, string]> = {
-  P1: ["Urgent: a visit the same day is the target", "Urgent : objectif, un passage dans la journée"],
-  P2: ["Soon: a visit within 24 hours is the target", "Rapide : objectif, un passage sous 24 heures"],
-  P3: ["Routine: scheduled with the next visits", "Courant : planifié avec les prochains passages"],
-};
-
-const REASON: Record<HandoverReason, [string, string]> = {
-  anger: ["The caller is upset", "Le client est mécontent"],
-  dispute: ["An invoice or a visit is disputed", "Une facture ou une visite est contestée"],
-  danger: ["A danger was reported", "Un danger a été signalé"],
-  off_topic: ["Not about Brévane's service", "Hors du service de Brévane"],
-  commercial: ["A price, a discount or a contract", "Un prix, une remise ou un contrat"],
-  unknown_caller: ["The caller could not be identified", "Le client n'a pas pu être identifié"],
-  asked_for_a_person: ["The caller asked for a person", "Le client a demandé une personne"],
-  not_understood: ["The assistant did not understand twice", "L'assistant n'a pas compris deux fois"],
-};
-
-function whereIs(part: PlacedPart, branch: "Paris" | "Lyon", t: T): string {
-  const other = branch === "Paris" ? "Lyon" : "Paris";
-  const places = [
-    part.inVansOf.length === 1 && t(`in ${part.inVansOf[0]}'s van`, `dans le camion de ${part.inVansOf[0]}`),
-    part.inVansOf.length > 1 && t(`in ${part.inVansOf.length} ${branch} vans`, `dans ${part.inVansOf.length} camions de ${branch}`),
-    part.warehouse > 0 && t(`${part.warehouse} at the ${branch} warehouse`, `${part.warehouse} au dépôt de ${branch}`),
+function stockText(part: PartView, t: T) {
+  const pieces = [
+    part.vansWithIt > 0 && t(`in ${part.vansWithIt} van${part.vansWithIt > 1 ? "s" : ""}`, `dans ${part.vansWithIt} camion${part.vansWithIt > 1 ? "s" : ""}`),
+    part.inWarehouse > 0 && t(`${part.inWarehouse} at the warehouse`, `${part.inWarehouse} au magasin`),
+    part.inOtherBranch > 0 && t(`${part.inOtherBranch} at the other branch`, `${part.inOtherBranch} à l'autre agence`),
   ].filter(Boolean);
-  if (places.length) return places.join(", ");
-  return part.otherBranch > 0 ? t(`None in ${branch}: ${part.otherBranch} at the ${other} warehouse`, `Aucune à ${branch} : ${part.otherBranch} au dépôt de ${other}`) : t("Not in stock: to order", "Pas en stock : à commander");
+  return pieces.length ? pieces.join(" · ") : t("to order", "à commander");
 }
 
-function LoggedCard({ request, t, language }: { request: LoggedRequest; t: T; language: Language }) {
-  const { machine, parts, branch, plannedVisit: visit } = request;
+/** What the office receives the moment the assistant logs a breakdown. */
+function SentToOffice({ logged, t, language }: { logged: CallView["logged"][number]; t: T; language: "en" | "fr" }) {
   return (
-    <Card className="flex flex-col gap-4">
-      <p className="text-muted">{t("Now on the office's screen", "Désormais sur l'écran du bureau")}</p>
-      <div>
-        <p className="text-xl font-medium tracking-tight">{machine ? `${t(machine.type, FRENCH_MACHINE[machine.type] ?? machine.type)}, ${machine.brand}` : t("Machine to confirm", "Appareil à confirmer")}</p>
-        <p lang="fr" className="text-muted">« {request.frenchSymptom} »</p>
-      </div>
-      {visit ? (
-        <p>
-          {visit.confirmed ? t("Added to the visit already planned:", "Ajouté à la visite déjà prévue :") : t("Added to the visit waiting for its part:", "Ajouté à la visite en attente de sa pièce :")}{" "}
-          {longDate(visit.date, language)}, {slotText(visit.slot, language)}
-          {visit.technician ? `, ${visit.technician}` : ""}
-        </p>
-      ) : (
-        <p>{t(...PRIORITY[request.priority])}</p>
-      )}
-      {parts.length > 0 && (
+    <Card className="flex flex-col gap-3">
+      <p className="text-base text-muted">{t("Sent to the office", "Envoyé au bureau")}</p>
+      <p className="text-lg font-medium tracking-tight">{priorityText(logged.priority, t)}</p>
+      {logged.parts.length > 0 && (
         <div>
-          <p className="text-muted">{t("Parts to load, from past breakdowns like this one", "Pièces à charger, d'après les pannes semblables")}</p>
-          <ul className="mt-1 divide-y divide-line border-t border-line">
-            {parts.map((part) => (
-              <li key={part.ref} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2">
-                <span className="font-medium">{t(part.name, part.frenchName)}</span>
-                <span className="text-muted">{whereIs(part, branch, t)}</span>
+          <p className="text-base text-muted">{t("Likely parts, and where they are", "Pièces probables, et où elles sont")}</p>
+          <ul className="mt-1">
+            {logged.parts.map((part) => (
+              <li key={part.name} className="flex flex-wrap justify-between gap-x-4 border-b border-line py-2 last:border-b-0">
+                <span>{language === "fr" ? part.frenchName : part.name}</span>
+                <span className="text-muted">{stockText(part, t)}</span>
               </li>
             ))}
           </ul>
@@ -118,243 +76,276 @@ function LoggedCard({ request, t, language }: { request: LoggedRequest; t: T; la
   );
 }
 
-export function CallScreen({ callers, first }: { callers: Caller[]; first?: string }) {
+/** Plays the spoken answers. Created on the tap that starts the call, so phones let it play afterwards. */
+function useVoice() {
+  const context = useRef<AudioContext | null>(null);
+  const playing = useRef<AudioBufferSourceNode | null>(null);
+  return {
+    unlock() {
+      context.current ??= new AudioContext();
+      void context.current.resume();
+    },
+    async play(audio: ArrayBuffer) {
+      const ctx = context.current;
+      if (!ctx) return;
+      const buffer = await ctx.decodeAudioData(audio);
+      playing.current?.stop();
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(ctx.destination);
+      source.start();
+      playing.current = source;
+    },
+    stop() {
+      playing.current?.stop();
+      playing.current = null;
+    },
+  };
+}
+
+export function CallScreen({
+  callers,
+  machine,
+  unknownLabel,
+}: {
+  callers: Caller[];
+  machine: { token: string; type: string; location: string; customer: string } | null;
+  unknownLabel: boolean;
+}) {
   const { language, t } = useLanguage();
-  const [callerKey, setCallerKey] = useState(first ?? callers[0]!.key);
-  const caller = callers.find((c) => c.key === callerKey) ?? callers[0]!;
-
-  const [inCall, setInCall] = useState(false);
-  const [entries, setEntries] = useState<Entry[]>([]);
-  const [state, setState] = useState<CallState>(caller.state);
+  const [caller, setCaller] = useState(callers[0]?.id ?? UNKNOWN);
+  const [call, setCall] = useState<CallView | null>(null);
   const [draft, setDraft] = useState("");
-  const [busy, setBusy] = useState<"recording" | "waiting" | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
-  const [spoken, setSpoken] = useState(true);
-  const [voiceProblem, setVoiceProblem] = useState(false);
-
-  const player = useRef<HTMLAudioElement | null>(null);
-  const recorder = useRef<MediaRecorder | null>(null);
-  const end = useRef<HTMLDivElement | null>(null);
+  const [busy, setBusy] = useState<null | "listening" | "answering">(null);
+  const [failure, setFailure] = useState<{ message: string; retry: () => void } | null>(null);
+  const [voiceFailed, setVoiceFailed] = useState(false);
+  const [sound, setSound] = useState(true);
+  const recorder = useRecorder();
+  const voice = useVoice();
+  const end = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "end", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  }, [entries, busy]);
+    end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [call?.lines.length, busy]);
 
-  async function say(text: string, to: Language) {
-    if (!spoken || !player.current) return;
+  async function speakLast(callId: string) {
+    if (!sound) return;
     try {
-      const audio = await call("/api/assistant/speech", json({ text, language: to }), (r) => r.blob());
-      player.current.src = URL.createObjectURL(audio);
-      await player.current.play();
-      setVoiceProblem(false);
+      const response = await fetch("/api/assistant/speech", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ callId }) });
+      if (!response.ok) throw new Error();
+      await voice.play(await response.arrayBuffer());
+      setVoiceFailed(false);
     } catch {
-      setVoiceProblem(true);
+      setVoiceFailed(true);
     }
   }
 
-  function pickUp() {
-    player.current = new Audio(SILENCE);
-    void player.current.play().catch(() => null);
-    setEntries([{ kind: "line", role: "assistant", text: GREETING[language] }]);
-    setState(caller.state);
-    setProblem(null);
-    setInCall(true);
-    void say(GREETING[language], language);
-  }
-
-  function hangUp() {
-    player.current?.pause();
-    recorder.current?.stream.getTracks().forEach((track) => track.stop());
-    recorder.current = null;
-    setBusy(null);
-    setDraft("");
-    setInCall(false);
-  }
-
-  async function send(text: string) {
-    const words = text.trim();
-    if (!words || busy === "waiting") return;
-    const lines = [...entries.flatMap((e) => (e.kind === "line" ? [{ role: e.role, text: e.text }] : [])), { role: "caller" as const, text: words }];
-    setEntries((now) => [...now, { kind: "line", role: "caller", text: words }]);
-    setDraft("");
-    setProblem(null);
-    setBusy("waiting");
+  async function start() {
+    voice.unlock();
+    setFailure(null);
+    setBusy("answering");
     try {
-      const turn = await call("/api/assistant", json({ lines, state }), (r) => r.json() as Promise<{ reply: string; state: CallState; logged: LoggedRequest[]; handover: Handover | null }>);
-      setState(turn.state);
-      setEntries((now) => [
-        ...now,
-        { kind: "line", role: "assistant", text: turn.reply },
-        ...turn.logged.map((request): Entry => ({ kind: "logged", request })),
-        ...(turn.handover ? [{ kind: "handover", handover: turn.handover } as const] : []),
-      ]);
-      void say(turn.reply, language);
+      const opened = await post<CallView>("/api/assistant", {
+        start: true,
+        caller: machine || caller === UNKNOWN ? null : caller,
+        machine: machine?.token ?? null,
+        language,
+      });
+      setCall(opened);
+      void speakLast(opened.callId);
     } catch (error) {
-      // The caller's words go back to the field, so that nothing has to be said twice.
-      setEntries((now) => now.slice(0, -1));
-      setDraft(words);
-      setProblem((error instanceof Error && error.message) || t("The assistant did not answer. Try again.", "L'assistant n'a pas répondu. Réessayez."));
+      setFailure({ message: (error as Error).message, retry: start });
     } finally {
       setBusy(null);
     }
   }
 
-  async function listen() {
-    setProblem(null);
-    player.current?.pause();
+  async function send(text: string) {
+    if (!call) return;
+    setFailure(null);
+    setBusy("answering");
+    setCall({ ...call, lines: [...call.lines, { who: "caller", text }] });
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const chunks: Blob[] = [];
-      const recording = new MediaRecorder(stream);
-      recording.ondataavailable = (event) => chunks.push(event.data);
-      recording.onstop = async () => {
-        stream.getTracks().forEach((track) => track.stop());
-        if (recorder.current !== recording) return;
-        recorder.current = null;
-        setBusy("waiting");
-        const form = new FormData();
-        form.set("audio", new Blob(chunks, { type: recording.mimeType }));
-        form.set("language", language);
-        try {
-          const { text } = await call("/api/transcribe", { method: "POST", body: form }, (r) => r.json() as Promise<{ text: string }>);
-          setBusy(null);
-          await send(text);
-        } catch (error) {
-          setBusy(null);
-          setProblem((error instanceof Error && error.message) || t("Nothing was heard. Try again, or type.", "Rien n'a été entendu. Réessayez, ou écrivez."));
-        }
-      };
-      recorder.current = recording;
-      recording.start();
-      setBusy("recording");
-    } catch {
-      setProblem(t("The microphone is not available. Type your message instead.", "Le micro n'est pas disponible. Écrivez votre message."));
+      const next = await post<CallView>("/api/assistant", { callId: call.callId, text, language });
+      setCall(next);
+      setDraft("");
+      void speakLast(next.callId);
+    } catch (error) {
+      setCall(call);
+      setDraft(text);
+      setFailure({ message: (error as Error).message, retry: () => void send(text) });
+    } finally {
+      setBusy(null);
     }
   }
 
-  const who = caller.name ? `${caller.name}, ${caller.city}` : t("A number Brévane does not know", "Un numéro inconnu de Brévane");
-  const started = entries.some((e) => e.kind === "line" && e.role === "caller");
-  const examples = [t("When is your technician coming?", "Quand passe votre technicien ?"), ...(caller.makesIce ? [t("My machine makes water instead of ice", "Ma machine fait de l'eau au lieu de glaçons")] : [])];
+  async function talk() {
+    if (recorder.state !== "recording") {
+      voice.stop();
+      return recorder.start();
+    }
+    const audio = await recorder.stop();
+    setFailure(null);
+    setBusy("listening");
+    const form = new FormData();
+    form.append("audio", audio);
+    form.append("language", language);
+    try {
+      const response = await fetch("/api/transcribe", { method: "POST", body: form });
+      const answer = await response.json().catch(() => ({ error: "The connection was lost." }));
+      if (!response.ok) throw new Error(answer.error);
+      setBusy(null);
+      await send(answer.text);
+    } catch (error) {
+      setBusy(null);
+      setFailure({ message: `${(error as Error).message} ${t("You can also type.", "Vous pouvez aussi écrire.")}`, retry: () => void talk() });
+    }
+  }
 
-  if (!inCall) {
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    const text = draft.trim();
+    if (text && !busy) void send(text);
+  }
+
+  function hangUp() {
+    voice.stop();
+    setCall(null);
+    setFailure(null);
+    setDraft("");
+  }
+
+  if (!call) {
     return (
-      <div className="flex min-h-dvh flex-col">
-        <PageHeader>
-          <LanguageChoice />
-        </PageHeader>
-        <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-10 px-5 pb-16 sm:px-8">
-          <div className="flex flex-col gap-3">
-            <h1 className="text-4xl font-medium tracking-tight sm:text-5xl">{t("Call Brévane", "Appeler Brévane")}</h1>
-            <p className="text-xl text-muted">{t("The assistant picks up at once, day and night.", "L'assistant décroche tout de suite, jour et nuit.")}</p>
-          </div>
-          {caller.machine ? (
-            <p className="text-lg">
-              {t("About this machine:", "Au sujet de cet appareil :")} <span className="font-medium">{t(caller.machine.type, FRENCH_MACHINE[caller.machine.type] ?? caller.machine.type)}, {caller.machine.brand}</span>
-              <span className="block text-muted">{who}</span>
+      <div className="flex flex-col gap-8 pt-6 sm:pt-12">
+        <div className="flex flex-col gap-3">
+          <h1 className="text-4xl font-medium tracking-tight sm:text-5xl">{t("Call Brévane", "Appeler Brévane")}</h1>
+          <p className="text-xl text-muted">{t("Ask when your technician is coming, or report a breakdown.", "Demandez quand passe votre technicien, ou signalez une panne.")}</p>
+        </div>
+
+        {unknownLabel && <Notice>{t("This label is not linked to a machine. You can still call.", "Cette étiquette n'est liée à aucun appareil. Vous pouvez quand même appeler.")}</Notice>}
+
+        {machine ? (
+          <Card className="flex flex-col gap-1">
+            <p className="text-base text-muted">{t("About this machine", "À propos de cet appareil")}</p>
+            <p className="text-lg font-medium tracking-tight">{machine.type}</p>
+            <p className="text-muted">
+              {machine.customer} · {machine.location}
             </p>
-          ) : (
-            <label className="flex flex-col gap-2 text-muted">
-              {t("You are calling from", "Vous appelez depuis")}
-              <select value={caller.key} onChange={(event) => setCallerKey(event.target.value)} className="min-h-14 rounded-card border border-muted bg-page px-4 text-lg text-ink">
-                {callers.map((c) => (
-                  <option key={c.key} value={c.key}>
-                    {c.name ? `${c.name}, ${c.city}` : t("A number Brévane does not know", "Un numéro inconnu de Brévane")}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          <Button onClick={pickUp}>{t("Call", "Appeler")}</Button>
-        </main>
+          </Card>
+        ) : (
+          <label className="flex flex-col gap-2">
+            <span className="text-base text-muted">{t("Calling from", "Vous appelez depuis")}</span>
+            <select
+              value={caller}
+              onChange={(event) => setCaller(event.target.value)}
+              className="min-h-14 rounded-card border border-muted bg-page px-4 text-lg text-ink"
+            >
+              {(["Paris", "Lyon"] as const).map((branch) => (
+                <optgroup key={branch} label={branch}>
+                  {callers
+                    .filter((c) => c.branch === branch)
+                    .map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}, {c.city}
+                      </option>
+                    ))}
+                </optgroup>
+              ))}
+              <option value={UNKNOWN}>{t("A number we don't know", "Un numéro inconnu")}</option>
+            </select>
+            <span className="text-base text-muted">
+              {t(
+                "On the phone, your number tells us who you are. These businesses expect a technician later today.",
+                "Au téléphone, votre numéro suffit à vous reconnaître. Ces établissements attendent un technicien plus tard aujourd'hui.",
+              )}
+            </span>
+          </label>
+        )}
+
+        {failure && <Notice>{failure.message}</Notice>}
+        <Button onClick={start} disabled={!!busy} className="w-full sm:w-auto sm:self-start">
+          {busy ? t("Calling…", "Appel en cours…") : t("Call", "Appeler")}
+        </Button>
       </div>
     );
   }
 
+  const ended = !!call.ended;
   return (
-    <div className="flex h-dvh flex-col">
-      <PageHeader>
-        <div className="flex items-center gap-2">
-          <LanguageChoice />
+    <div className="flex flex-col gap-6 pt-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-lg font-medium tracking-tight">{ended ? t("Call transferred", "Appel transféré") : t("On the line with Brévane's assistant", "En ligne avec l'assistant de Brévane")}</p>
+        <div className="flex items-center gap-1">
+          <Button look="quiet" aria-pressed={sound} onClick={() => (sound ? (voice.stop(), setSound(false)) : setSound(true))}>
+            {sound ? t("Sound on", "Son activé") : t("Sound off", "Son coupé")}
+          </Button>
           <Button look="quiet" onClick={hangUp}>
-            {t("End the call", "Raccrocher")}
+            {t("Hang up", "Raccrocher")}
           </Button>
         </div>
-      </PageHeader>
+      </div>
 
-      <main className="mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col px-5 sm:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-x-4 border-b border-line pb-2 text-muted">
-          <p>
-            {t("On the line:", "En ligne :")} <span className="text-ink">{who}</span>
-          </p>
-          <Button look="quiet" aria-pressed={!spoken} onClick={() => { if (spoken) player.current?.pause(); setSpoken(!spoken); }}>
-            {spoken ? t("Mute the voice", "Couper la voix") : t("Turn the voice on", "Remettre la voix")}
+      <ol className="flex flex-col gap-4" aria-live="polite">
+        {call.lines.map((line, i) => (
+          <li key={i} className={line.who === "caller" ? "max-w-[85%] self-end rounded-card bg-surface px-5 py-3 text-lg" : "max-w-[90%] text-lg"}>
+            <span className="sr-only">{line.who === "caller" ? t("You: ", "Vous : ") : t("Assistant: ", "Assistant : ")}</span>
+            {line.text}
+          </li>
+        ))}
+        {busy && <li className="text-muted">{busy === "listening" ? t("Listening to your message…", "Écoute de votre message…") : t("The assistant is answering…", "L'assistant répond…")}</li>}
+      </ol>
+
+      {call.logged.map((logged, i) => (
+        <SentToOffice key={i} logged={logged} t={t} language={language} />
+      ))}
+
+      {voiceFailed && sound && <p className="text-base text-muted">{t("The spoken answer could not be played. It is written above.", "La réponse parlée n'a pas pu être lue. Elle est écrite ci-dessus.")}</p>}
+      {failure && (
+        <div className="flex flex-col gap-2">
+          <Notice>{failure.message}</Notice>
+          <Button look="secondary" onClick={failure.retry} disabled={!!busy}>
+            {t("Try again", "Réessayer")}
           </Button>
         </div>
+      )}
 
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto py-6" aria-live="polite">
-          {entries.map((entry, i) =>
-            entry.kind === "line" ? (
-              <p key={i} className={entry.role === "caller" ? "max-w-[85%] self-end rounded-card bg-ink px-4 py-3 text-on-ink" : "max-w-[85%] self-start text-xl"}>
-                {entry.text}
-              </p>
-            ) : entry.kind === "logged" ? (
-              <LoggedCard key={i} request={entry.request} t={t} language={language} />
-            ) : (
-              <Card key={i} className="flex flex-col gap-2">
-                <p className="text-muted">{t("Passed to a colleague, with this note", "Transmis à un collègue, avec cette note")}</p>
-                <p className="text-xl font-medium tracking-tight">{t(...REASON[entry.handover.reason])}</p>
-                <p>{t(entry.handover.summary.en, entry.handover.summary.fr)}</p>
-              </Card>
-            ),
-          )}
-          {busy === "waiting" && <p className="self-start text-muted">{t("One moment…", "Un instant…")}</p>}
-          <div ref={end} />
+      <div ref={end} className="scroll-mb-40" />
+
+      {ended ? (
+        <div className="flex flex-col gap-3">
+          <p className="text-lg">{t("A colleague from the after-sales team takes the call from here.", "Un collègue du service après-vente prend l'appel à partir d'ici.")}</p>
+          <Button onClick={hangUp} className="w-full sm:w-auto sm:self-start">
+            {t("Call again", "Rappeler")}
+          </Button>
         </div>
-
-        <div className="flex flex-col gap-3 border-t border-line py-4">
-          {problem && <Notice>{problem}</Notice>}
-          {voiceProblem && spoken && <p className="text-muted">{t("The spoken answer is unavailable right now. The written one is above.", "La réponse parlée est indisponible. La réponse écrite est au-dessus.")}</p>}
-
-          {state.handedOver ? (
-            <Button onClick={hangUp}>{t("End the call", "Raccrocher")}</Button>
-          ) : (
-            <>
-              {!started && busy === null && (
-                <div className="flex flex-wrap gap-x-2">
-                  {examples.map((example) => (
-                    <Button key={example} look="quiet" onClick={() => send(example)}>
-                      {example}
-                    </Button>
-                  ))}
-                </div>
-              )}
-              <Button onClick={busy === "recording" ? () => recorder.current?.stop() : listen} disabled={busy === "waiting"} aria-pressed={busy === "recording"} className="aria-pressed:bg-accent aria-pressed:text-on-accent">
-                <Icon path={busy === "recording" ? STOP : MICROPHONE} />
-                {busy === "recording" ? t("Stop and send", "Arrêter et envoyer") : t("Speak", "Parler")}
-              </Button>
-              <form
-                className="flex gap-2"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  void send(draft);
-                }}
-              >
-                <input
-                  value={draft}
-                  onChange={(event) => setDraft(event.target.value)}
-                  maxLength={1200}
-                  aria-label={t("Your message", "Votre message")}
-                  placeholder={t("Or type here", "Ou écrivez ici")}
-                  className="min-h-14 min-w-0 flex-1 rounded-card border border-muted bg-page px-4 text-lg placeholder:text-muted"
-                />
-                <Button look="secondary" type="submit" disabled={!draft.trim() || busy !== null}>
-                  {t("Send", "Envoyer")}
-                </Button>
-              </form>
-            </>
+      ) : (
+        <div className="sticky bottom-0 flex flex-col gap-3 bg-page pt-2 pb-4">
+          <Button onClick={() => void talk()} disabled={busy !== null} aria-pressed={recorder.state === "recording"} className="w-full">
+            {recorder.state === "recording" ? t("Stop and send", "Arrêter et envoyer") : t("Speak", "Parler")}
+          </Button>
+          {(recorder.state === "refused" || recorder.state === "unsupported") && (
+            <p className="text-base text-muted">{t("The microphone is not available. Type your message below.", "Le micro n'est pas disponible. Écrivez votre message ci-dessous.")}</p>
           )}
+          <form onSubmit={submit} className="flex gap-2">
+            <label className="sr-only" htmlFor="message">
+              {t("Your message", "Votre message")}
+            </label>
+            <input
+              id="message"
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              maxLength={1000}
+              autoComplete="off"
+              placeholder={t("Or type here", "Ou écrivez ici")}
+              className="min-h-14 min-w-0 flex-1 rounded-card border border-muted bg-page px-4 text-lg text-ink placeholder:text-muted"
+            />
+            <Button type="submit" look="secondary" disabled={!draft.trim() || busy !== null}>
+              {t("Send", "Envoyer")}
+            </Button>
+          </form>
         </div>
-      </main>
+      )}
     </div>
   );
 }

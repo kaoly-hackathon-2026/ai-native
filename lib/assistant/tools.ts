@@ -1,303 +1,270 @@
 import "server-only";
 import { z } from "zod";
 import { TODAY } from "@/lib/clock";
-import { allCustomers, allStops, contractsOfCustomer, getMachine, getPart, getTechnician, machinesOfCustomer } from "@/lib/data";
-import { PLAN_INCLUDES } from "@/lib/engine/rules";
-import { longDate, slotText } from "@/lib/format";
-import { locatePart } from "@/lib/parts/locate";
+import { allCustomers, allStops, contractsOfCustomer, getCustomer, getMachine, getTechnician, machinesOfCustomer } from "@/lib/data";
+import { isRunning } from "@/lib/engine/rules";
 import { predictParts } from "@/lib/parts/predict";
+import { applyEvents, reportedStopIds } from "@/lib/planning/plan";
+import { whereIs } from "@/lib/parts/where";
 import { addEvent, readEvents } from "@/lib/state";
-import type { Customer, LiveEvent, Machine, Plan, Stop, VisitType } from "@/lib/types";
+import { longDate } from "@/lib/format";
+import type { Customer, LiveEvent, Machine, Plan, Priority, Stop } from "@/lib/types";
 import type { Language } from "@/lib/use-language";
-import { fits } from "@/lib/voice/parts";
-import { HANDOVER_REASONS, MISUNDERSTANDINGS_BEFORE_HANDOVER, type CallState, type Handover, type LoggedRequest, type PlacedPart } from "./call";
-import { accountOf } from "./callers";
-import { choosePriority, PRIORITY_WORDS } from "./priority";
+import type { Call, HandoverReason } from "./calls";
 
-export const AUTHOR = "Phone assistant";
-const MAX_MACHINES = 20;
-
-/** What one answer may read and change. Tools never take a customer from the model: the account is the call's. */
-export interface CallContext {
-  state: CallState;
-  space: string;
-  logged: LoggedRequest[];
-  handover: Handover | null;
-}
-
-type Result = Record<string, unknown>;
-const both = (text: (language: Language) => string) => ({ en: text("en"), fr: text("fr") });
 const simplify = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-const describe = (m: Machine) => `${m.type}, ${m.brand}, ${m.location}`;
+const FILLER = new Set(["le", "la", "les", "l", "de", "du", "des", "d", "the", "restaurant", "societe", "sarl", "sas", "et", "and"]);
 
-const NOT_IDENTIFIED = { error: "The caller is not identified yet. Ask for the business name and its postcode, then call find_customer." };
+/** The account itself, when this one is a Sellsy duplicate: visits and stops point to the original. */
+const original = (customer: Customer) => (customer.duplicateOf ? (getCustomer(customer.duplicateOf) ?? customer) : customer);
 
-/** Conditions des contrats 2026, guaranteed response time of each plan. */
-const RESPONSE_TIME: Record<Plan, string> = { Essentiel: "48 business hours", Confort: "24 business hours", Premium: "4 hours for an urgent breakdown" };
-
-const VISIT_WORDS: Record<VisitType, { en: string; fr: string }> = {
-  breakdown: { en: "repair of the reported breakdown", fr: "dépannage de la panne signalée" },
-  return: { en: "return visit to finish the repair", fr: "retour pour terminer la réparation" },
-  preventive: { en: "preventive maintenance visit", fr: "visite d'entretien préventif" },
-  leak_check: { en: "regulatory leak check", fr: "contrôle d'étanchéité réglementaire" },
-  installation: { en: "installation", fr: "installation" },
-  quote_visit: { en: "visit to prepare a quote", fr: "visite pour préparer un devis" },
-};
-
-function reason(stop: Stop) {
-  const part = stop.type === "return" && stop.expectedPart ? getPart(stop.expectedPart) : null;
-  if (!part) return VISIT_WORDS[stop.type];
-  return { en: `return visit to fit the part that was ordered (${part.name})`, fr: `retour pour poser la pièce commandée (${part.frenchName})` };
+/** Business name and postcode or town, as the call centre checks them today. Only an exact single match counts. */
+export function findCustomer(name: string, place: string): Customer[] {
+  const words = simplify(name).split(" ").filter((w) => w && !FILLER.has(w));
+  const where = simplify(place);
+  if (!words.length || !where) return [];
+  const found = allCustomers().filter((c) => {
+    const own = new Set(simplify(c.name).split(" "));
+    return words.every((w) => own.has(w)) && (c.postcode === place.replace(/\s/g, "") || simplify(c.city) === where);
+  });
+  return [...new Map(found.map((c) => [original(c).id, original(c)])).values()];
 }
 
-const when = (stop: Stop) =>
-  both((language) => `${stop.date === TODAY ? (language === "fr" ? "aujourd'hui, " : "today, ") : ""}${longDate(stop.date, language)}, ${slotText(stop.slot, language)}`);
+/** The customer's machines in a stable order, so "number 2" means the same machine all call long. */
+export const machinesOf = (customerId: string) => [...machinesOfCustomer(customerId)].sort((a, b) => a.type.localeCompare(b.type) || a.id.localeCompare(b.id));
 
-const STATUS_WORDS: Record<Stop["status"], string> = {
-  scheduled: "scheduled",
-  in_progress: "in progress: the technician has started this visit",
-  waiting_for_part: "waiting for the part to be delivered: this date is not confirmed, do not promise it",
-};
+export const machineWords = (machine: Machine) => `${machine.type}, ${machine.brand}, ${machine.location}`;
 
-/** The customer's visits from today on, soonest first, without those already reported in this demo. */
-function comingVisits(customer: Customer, events: LiveEvent[]): Stop[] {
-  const reported = new Set(events.flatMap((e) => (e.kind === "reported" ? [e.stopId] : [])));
-  return allStops()
-    .filter((s) => s.customerId === customer.id && s.date >= TODAY && !reported.has(s.id))
+/** The customer's visits from today, as the office sees them: groups accepted and returns scheduled are applied. */
+function upcomingStops(customerId: string, events: LiveEvent[]): (Stop & { done: boolean })[] {
+  const reported = reportedStopIds(events);
+  return applyEvents(allStops(), events)
+    .filter((s) => s.customerId === customerId && s.date >= TODAY)
+    .map((s) => ({ ...s, done: reported.has(s.id) }))
     .sort((a, b) => a.date.localeCompare(b.date) || a.slot.localeCompare(b.slot));
 }
 
-function inWords(stop: Stop) {
-  const machine = getMachine(stop.machineId);
-  return {
-    when: when(stop),
-    status: STATUS_WORDS[stop.status],
-    technician: getTechnician(stop.technicianId)?.firstName ?? "not assigned yet",
-    machine: machine ? describe(machine) : "unknown",
-    reason: reason(stop),
-  };
-}
-
-const customerOf = (state: CallState): Customer | null => (state.customerId ? accountOf(state.customerId) : null);
-
-function handOver(context: CallContext, handover: Handover): Result {
-  context.state.handedOver = true;
-  context.handover = handover;
-  return {
-    handedOver: true,
-    note: `A colleague at the office takes the call from here. Tell the caller in one sentence, without promising a delay.${handover.reason === "danger" ? " First tell them to move away from the danger and to call 112 if anyone is at risk." : ""}`,
-  };
-}
-
-interface Tool<P extends z.ZodObject> {
-  description: string;
-  parameters: P;
-  run(args: z.infer<P>, context: CallContext): Promise<Result>;
-}
-
-/** Ties a tool's arguments to its schema. */
-const tool = <P extends z.ZodObject>(definition: Tool<P>) => definition;
-
-const TOOLS = {
-  find_customer: tool({
-    description: "Finds the account of a caller whose number is not on file, from the business name and its postcode or city. Call it once you have both.",
-    parameters: z.object({ name: z.string().describe("Business name, as the caller said it"), postcode_or_city: z.string().describe("Postcode or city of the business") }),
-    async run({ name, postcode_or_city }, context) {
-      if (context.state.customerId) return { error: "This call is already about one account. Another account cannot be opened from the same call." };
-      const words = simplify(name).split(" ").filter(Boolean);
-      const place = simplify(postcode_or_city);
-      if (!words.length || !place) return { found: false, note: "Ask for the business name and its postcode." };
-      const matches = new Set(
-        allCustomers()
-          .filter((c) => {
-            const known = simplify(c.name).split(" ");
-            return words.every((w) => known.includes(w)) && (c.postcode === place || simplify(c.city) === place);
-          })
-          .map((c) => accountOf(c.id)!.id),
-      );
-      if (matches.size > 1) return { found: false, note: "Several accounts match. Ask for the exact name written on the invoices. Do not list any name." };
-      const customer = matches.size === 1 ? accountOf([...matches][0]!) : null;
-      if (!customer) return { found: false, note: "No account matches this name and place. Do not guess one. Ask once for the exact name and postcode; if it fails again, hand over with reason unknown_caller." };
-      context.state.customerId = customer.id;
-      context.state.trusted = false;
-      return { found: true, customer: customer.name, city: customer.city };
-    },
-  }),
-
-  next_visit: tool({
-    description: "The caller's coming visits, from Brévane's real schedule: day, time slot, technician's first name, machine and reason. The only source for a date or a time.",
-    parameters: z.object({}),
-    async run(_, context) {
-      const customer = customerOf(context.state);
-      if (!customer) return NOT_IDENTIFIED;
-      const events = await readEvents(context.space);
-      const visits = comingVisits(customer, events).map((s) => ({ ...inWords(s), ...(context.state.machineId ? { isTheMachineOfThisCall: s.machineId === context.state.machineId } : {}) }));
-      const waiting = events.filter((e) => e.kind === "breakdown_logged" && e.customerId === customer.id).length;
-      return {
-        visits,
-        requestsLoggedWithoutSlotYet: waiting,
-        ...(visits.length ? {} : { note: "No visit is scheduled. Say so. Do not promise or suggest any date or time: the scheduler will call back." }),
-      };
-    },
-  }),
-
-  machines: tool({
-    description: "The machines Brévane has on file for the caller, numbered. Use the number in log_request.",
-    parameters: z.object({}),
-    async run(_, context) {
-      const customer = customerOf(context.state);
-      if (!customer) return NOT_IDENTIFIED;
-      const all = machinesOfCustomer(customer.id);
-      return {
-        machines: all.slice(0, MAX_MACHINES).map((m, i) => ({
-          number: i + 1,
-          type: m.type,
-          brand: m.brand,
-          location: m.location,
-          installedIn: m.installedOn?.slice(0, 4) ?? "unknown",
-          ...(m.id === context.state.machineId ? { isTheMachineOfThisCall: true } : {}),
-        })),
-        ...(all.length > MAX_MACHINES ? { note: `${all.length - MAX_MACHINES} more machines are not listed.` } : {}),
-      };
-    },
-  }),
-
-  contract: tool({
-    description: "The caller's maintenance contracts: plan, dates, and what a breakdown visit includes.",
-    parameters: z.object({}),
-    async run(_, context) {
-      const customer = customerOf(context.state);
-      if (!customer) return NOT_IDENTIFIED;
-      if (!context.state.trusted) return { error: "Contract details are only given when the call comes from the number on file. Say so, and offer to hand over to a colleague." };
-      const machines = machinesOfCustomer(customer.id);
-      const contracts = contractsOfCustomer(customer.id).map((c) => ({
-        plan: c.plan,
-        status: c.status,
-        from: longDate(c.startsOn),
-        until: c.endsOn ? longDate(c.endsOn) : "no end date",
-        machinesCovered: machines.filter((m) => m.contractId === c.id).length,
-        breakdownVisit: {
-          travel: "included",
-          labour: PLAN_INCLUDES[c.plan].breakdownLabour ? "included" : "billed",
-          parts: PLAN_INCLUDES[c.plan].parts ? "included" : "billed",
-          guaranteedResponse: RESPONSE_TIME[c.plan],
-        },
-      }));
-      return {
-        contracts,
-        note: contracts.length
-          ? "Only a contract with status active applies today. Renewals, prices and changes go to a colleague: hand over with reason commercial."
-          : "No contract on file: visits are billed at the standard rates. Do not quote any amount.",
-      };
-    },
-  }),
-
-  log_request: tool({
-    description:
-      "Logs a breakdown for the office and chooses the parts to load. Call it as soon as you know what is wrong and, when the caller has several machines, which one. Report only what the caller said: unknown is false.",
-    parameters: z.object({
-      machine: z.number().int().nullable().describe("Number of the machine in the list from machines. null when it is the machine of this call, or when it cannot be told"),
-      symptom_fr: z.string().describe("What is wrong, in the caller's own words, in French. Translate if they spoke English. No interpretation"),
-      cooling_lost: z.boolean().describe("A refrigerated machine no longer keeps its temperature"),
-      goods_at_risk: z.boolean().describe("Food or merchandise is inside and may be lost"),
-      service_stopped: z.boolean().describe("The kitchen or the shop cannot serve customers because of it"),
-      machine_unusable: z.boolean().describe("The machine cannot be used at all"),
-    }),
-    async run(said, context) {
-      const customer = customerOf(context.state);
-      if (!customer) return NOT_IDENTIFIED;
-      const owned = machinesOfCustomer(customer.id);
-      const machine = said.machine === null ? owned.find((m) => m.id === context.state.machineId) : owned[said.machine - 1];
-      if (said.machine !== null && !machine) return { error: "This machine number is not in the list. Call machines and use one of its numbers, or null." };
-      const machineId = machine?.id ?? null;
-      if (context.state.loggedMachines.includes(machineId)) return { alreadyLogged: true, note: "This request is already logged. Do not log it again." };
-
-      const symptom = said.symptom_fr.trim().slice(0, 600);
-      if (!symptom) return { error: "symptom_fr is empty." };
-      const priority = choosePriority({ coolingLost: said.cooling_lost, goodsAtRisk: said.goods_at_risk, serviceStopped: said.service_stopped, machineUnusable: said.machine_unusable });
-      const parts: PlacedPart[] = machine
-        ? predictParts({ symptom, type: machine.type, brand: machine.brand }, 10).flatMap(({ ref, score }) => {
-            const place = locatePart(ref, customer.branch);
-            if (!place || !fits(place.part, machine)) return [];
-            return [{ ref, name: place.part.name, frenchName: place.part.frenchName, score, inVansOf: place.carriedBy.map((t) => t.firstName), warehouse: place.warehouse, otherBranch: place.otherBranch }];
-          }).slice(0, 3)
-        : [];
-
-      const planned = machine ? (comingVisits(customer, await readEvents(context.space)).find((s) => s.machineId === machine.id) ?? null) : null;
-      const event = await addEvent(context.space, AUTHOR, { kind: "breakdown_logged", customerId: customer.id, machineId, symptom, priority, parts: parts.map((p) => p.ref) });
-      context.state.loggedMachines.push(machineId);
-      context.logged.push({
-        eventId: event.id,
-        customer: customer.name,
-        branch: customer.branch,
-        machine: machine ? { type: machine.type, brand: machine.brand, location: machine.location } : null,
-        frenchSymptom: symptom,
-        priority,
-        parts,
-        plannedVisit: planned && { date: planned.date, slot: planned.slot, technician: getTechnician(planned.technicianId)?.firstName ?? null, confirmed: planned.status !== "waiting_for_part" },
-      });
-      if (planned) {
-        return {
-          logged: true,
-          visitAlreadyPlannedForThisMachine: inWords(planned),
-          note: "A visit is already planned for this machine. Tell the caller when, who and why, and that what they just said is passed on to the technician. Give no other date or time.",
-        };
-      }
-      return {
-        logged: true,
-        machine: machine ? describe(machine) : "not identified: the scheduler will ask",
-        treatedAs: PRIORITY_WORDS[priority],
-        note: "Tell the caller it is logged and how it is treated. No time slot exists yet: the scheduler confirms one. Do not give a date or a time. The technician leaves with the likely parts: do not name them.",
-      };
-    },
-  }),
-
-  hand_over: tool({
-    description:
-      "Passes the call to a colleague at the office. Use it for an angry caller, a disputed invoice or visit, a danger, a request that is not about Brévane's service, anything about prices, discounts or contracts to sign, a caller who cannot be identified, or a caller who asks for a person.",
-    parameters: z.object({
-      reason: z.enum(HANDOVER_REASONS),
-      summary_en: z.string().describe("One or two sentences in English for the colleague: who is calling and what they need"),
-      summary_fr: z.string().describe("The same summary in French"),
-    }),
-    async run({ reason, summary_en, summary_fr }, context) {
-      return handOver(context, { reason, summary: { en: summary_en.trim().slice(0, 400), fr: summary_fr.trim().slice(0, 400) } });
-    },
-  }),
-
-  did_not_understand: tool({
-    description: "Call it each time you cannot understand what the caller means, before asking them to say it another way.",
-    parameters: z.object({}),
-    async run(_, context) {
-      context.state.misunderstandings += 1;
-      if (context.state.misunderstandings < MISUNDERSTANDINGS_BEFORE_HANDOVER) return { note: "Ask the caller once to say it another way, in one short sentence." };
-      return handOver(context, { reason: "not_understood", summary: { en: "The assistant did not understand the caller twice in a row.", fr: "L'assistant n'a pas compris le client deux fois de suite." } });
-    },
-  }),
+const VISIT: Record<Stop["type"], string> = {
+  breakdown: "breakdown repair",
+  return: "return visit to finish a repair",
+  preventive: "preventive maintenance",
+  leak_check: "leak check",
+  installation: "installation",
+  quote_visit: "visit for a quote",
 };
 
-export type ToolName = keyof typeof TOOLS;
+/** Procédure dépannage 2019: P1 same day, P2 within 24 hours, P3 planned. */
+const PRIORITY: Record<Impact, Priority> = { goods_at_risk: "P1", service_stopped: "P1", impaired: "P2", minor: "P3" };
+const PRIORITY_MEANING: Record<Priority, string> = {
+  P1: "urgent: our procedure aims for a visit the same day",
+  P2: "a disruptive breakdown: our procedure aims for a visit within 24 hours",
+  P3: "not urgent: a visit will be planned",
+};
+/** Contract terms 2026: guaranteed response time. */
+const RESPONSE: Record<Plan, string> = { Essentiel: "48 business hours", Confort: "24 business hours", Premium: "4 hours for an urgent breakdown" };
+const INCLUDED: Record<Plan, string> = {
+  Essentiel: "travel included; labour and parts billed",
+  Confort: "travel and labour included; parts billed",
+  Premium: "travel, labour and parts included",
+};
 
-/** The tools as the provider expects them. */
-export const toolDefinitions = Object.entries(TOOLS).map(([name, { description, parameters }]) => ({
+const impact = z.enum(["goods_at_risk", "service_stopped", "impaired", "minor"]);
+type Impact = z.infer<typeof impact>;
+
+const SCHEMAS = {
+  find_customer: z.object({
+    business_name: z.string().min(1).max(120).describe("Name of the caller's business, as they say it"),
+    postcode_or_town: z.string().min(1).max(60).describe("Postcode or town of the business"),
+  }),
+  get_next_visit: z.object({}),
+  get_machines: z.object({}),
+  get_contract: z.object({}),
+  log_breakdown: z.object({
+    machine_number: z.number().int().nullable().describe("Number from get_machines, or null when it is not clear yet"),
+    caller_said_which: z.boolean().describe("true when the caller's words name which machine it is, by its place (in any language: \"arrière-boutique\" is \"back of shop\") or its brand, or it is their only one of its kind. false when you picked it yourself"),
+    caller_words: z.string().min(1).max(600).describe("The caller's description of the problem, in their own words and language"),
+    french_description: z.string().min(1).max(300).describe("The problem in short spoken French, as a French restaurant owner would say it"),
+    impact: impact.describe("goods_at_risk: no more cold with food inside. service_stopped: the kitchen cannot work. impaired: works badly. minor: noise, small issue"),
+  }),
+  could_not_understand: z.object({}),
+  hand_over: z.object({ reason: z.enum(["angry", "dispute", "danger", "off_topic", "asked_for_human"]) }),
+} as const;
+
+export type ToolName = keyof typeof SCHEMAS;
+
+const DESCRIPTIONS: Record<ToolName, string> = {
+  find_customer: "Recognise the caller's business when the number is unknown. Needed before anything about an account.",
+  get_next_visit: "The caller's next scheduled visits: day, time slot, technician's first name, reason. Also breakdowns already logged today.",
+  get_machines: "The caller's machines, numbered, with brand, place and contract.",
+  get_contract: "The caller's maintenance contracts: plan, status, end date, response time, what is included.",
+  log_breakdown: "Log a breakdown for the office, with its priority, and choose the parts to bring.",
+  could_not_understand: "Call when you cannot understand what the caller wants.",
+  hand_over: "Transfer the call to a person: angry caller, dispute about an invoice or price, danger, off-topic request, or the caller asks for a person.",
+};
+
+export const TOOLS = (Object.keys(SCHEMAS) as ToolName[]).map((name) => ({
   type: "function" as const,
-  function: { name, description, parameters: z.toJSONSchema(parameters) as Record<string, unknown> },
+  function: { name, description: DESCRIPTIONS[name], parameters: z.toJSONSchema(SCHEMAS[name]) as Record<string, unknown> },
 }));
 
-/** Runs one tool call of the model. Unknown names and wrong arguments are answered, never executed. */
-export async function runTool(name: string, rawArguments: unknown, context: CallContext): Promise<Result> {
-  if (!Object.hasOwn(TOOLS, name)) return { error: "This tool does not exist." };
-  const { parameters, run } = TOOLS[name as ToolName] as unknown as Tool<z.ZodObject>;
-  let input = rawArguments;
-  if (typeof input === "string") {
-    try {
-      input = JSON.parse(input || "{}");
-    } catch {
-      return { error: "The arguments are not valid JSON." };
-    }
+type Result = Record<string, unknown>;
+
+const NOT_IDENTIFIED: Result = { error: "The caller's business is not recognised yet. Ask for its name and postcode or town, then use find_customer." };
+
+/** "13:30" said aloud: "1:30 pm", or "13 h 30". */
+function hour(time: string, language: Language): string {
+  const [h, m] = time.split(":").map(Number) as [number, number];
+  if (language === "fr") return `${h} h${m ? ` ${String(m).padStart(2, "0")}` : ""}`;
+  return `${h % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""} ${h < 12 ? "am" : "pm"}`;
+}
+
+/** The day and slot in the words the assistant says: the model repeats them rather than reading a time itself. */
+export function spokenSlot(date: string, slot: string, language: Language): string {
+  const [from = "", to = ""] = slot.split("-");
+  const days = Math.round((Date.parse(date) - Date.parse(TODAY)) / 86_400_000);
+  const day =
+    days === 0 ? (language === "fr" ? "aujourd'hui" : "today")
+    : days === 1 ? (language === "fr" ? "demain" : "tomorrow")
+    : longDate(date, language);
+  return language === "fr" ? `${day} entre ${hour(from, "fr")} et ${hour(to, "fr")}` : `${day} between ${hour(from, "en")} and ${hour(to, "en")}`;
+}
+
+function nextVisit(customer: Customer, events: LiveEvent[], language: Language): Result {
+  const visits = upcomingStops(customer.id, events).map((s) => {
+    const technician = getTechnician(s.technicianId);
+    const machine = getMachine(s.machineId);
+    const state = s.done
+      ? "the technician has finished and sent the report"
+      : s.status === "in_progress"
+        ? "the technician is on site now"
+        : s.status === "waiting_for_part"
+          ? "planned, but waiting for a part: the date is not confirmed yet"
+          : "confirmed";
+    return { when: spokenSlot(s.date, s.slot, language), technician_first_name: technician?.firstName ?? null, reason: VISIT[s.type], machine: machine ? machineWords(machine) : null, state };
+  });
+  const logged = events.filter((e) => e.kind === "breakdown_logged" && e.customerId === customer.id);
+  return {
+    visits,
+    breakdowns_logged_today_without_slot: logged.length,
+    ...(visits.length ? {} : { note: "No visit is scheduled. Say so, and promise no date." }),
+  };
+}
+
+async function logBreakdown(space: string, call: Call, customer: Customer, args: z.infer<(typeof SCHEMAS)["log_breakdown"]>): Promise<Result> {
+  const machines = machinesOf(customer.id);
+  const scanned = call.machineId ? getMachine(call.machineId) : null;
+  let machine = scanned ?? (args.machine_number !== null ? (machines[args.machine_number - 1] ?? null) : null);
+  if (!machine && machines.length === 1) machine = machines[0]!;
+
+  // The code, not the model, decides whether the machine is clear: a guess between two alike would send the wrong parts.
+  const alike = machine ? machines.filter((m) => m.type === machine!.type) : machines;
+  const unclear = !scanned && alike.length > 1 && (!machine || !args.caller_said_which);
+  if (unclear && !call.askedWhichMachine) {
+    call.askedWhichMachine = true;
+    return {
+      status: "need_machine",
+      options: alike.map((m) => ({ number: machines.indexOf(m) + 1, machine: machineWords(m) })),
+      instruction: "If the caller's words already name one of these, log it again now with its number and caller_said_which true. Otherwise ask once which one it is, by its place. If they do not know, log it with machine_number null.",
+    };
   }
-  const parsed = parameters.safeParse(input ?? {});
-  if (!parsed.success) return { error: `Wrong arguments: ${parsed.error.issues.map((i) => `${i.path.join(".")} ${i.message}`).join("; ")}` };
-  if (context.state.handedOver) return { error: "The call is already handed over. Say goodbye in one sentence." };
-  return run(parsed.data, context);
+  if (unclear && !args.caller_said_which) machine = null;
+  if (call.logged.some((l) => l.machine === (machine?.id ?? null))) return { status: "already_logged", instruction: "It is already logged in this call. Do not log it again." };
+
+  const priority = PRIORITY[args.impact];
+  const next = upcomingStops(customer.id, []).find((s) => !machine || s.machineId === machine.id);
+  const parts = machine
+    ? predictParts({ symptom: args.french_description, type: machine.type, brand: machine.brand }).flatMap(({ ref }) => whereIs(ref, customer.branch, next?.technicianId ?? null) ?? [])
+    : [];
+  const event = await addEvent(space, "Phone assistant", {
+    kind: "breakdown_logged",
+    customerId: customer.id,
+    machineId: machine?.id ?? null,
+    symptom: args.caller_words,
+    priority,
+    parts: parts.map((p) => p.ref),
+  });
+  call.logged.push({ eventId: event.id, machine: machine?.id ?? null, priority, parts });
+
+  const contract = machine?.contractId ? contractsOfCustomer(customer.id).find((c) => c.id === machine.contractId && isRunning(c, TODAY)) : undefined;
+  return {
+    status: "logged",
+    priority: PRIORITY_MEANING[priority],
+    contract_response_time: contract ? RESPONSE[contract.plan] : "no maintenance contract on this machine",
+    likely_parts_prepared: parts.length,
+    instruction: "Tell the caller it is logged, how urgent it is, and that the scheduler will call back with a time. Never say when the visit or the call back will be.",
+  };
+}
+
+/** Runs one tool for this call. Only ever reads the recognised customer's own data. */
+export async function runTool(space: string, call: Call, name: string, rawArguments: string): Promise<Result> {
+  if (!(name in SCHEMAS)) return { error: `Unknown tool ${name}.` };
+  const tool = name as ToolName;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawArguments || "{}");
+  } catch {
+    return { error: "The arguments are not valid JSON." };
+  }
+  const args = SCHEMAS[tool].safeParse(parsed);
+  if (!args.success) return { error: `Invalid arguments: ${args.error.issues.map((i) => i.message).join("; ")}` };
+
+  if (tool === "hand_over") {
+    call.ended = (args.data as { reason: HandoverReason }).reason;
+    return { status: "transferring" };
+  }
+  if (tool === "could_not_understand") {
+    call.misunderstood += 1;
+    if (call.misunderstood >= 2) call.ended = "not_understood";
+    return call.ended ? { status: "transferring" } : { instruction: "Ask the caller, once, to say it again in other words." };
+  }
+  if (tool === "find_customer") {
+    const { business_name, postcode_or_town } = args.data as z.infer<(typeof SCHEMAS)["find_customer"]>;
+    const found = findCustomer(business_name, postcode_or_town);
+    if (call.customerId) {
+      const same = found.length === 1 && found[0]!.id === call.customerId;
+      return same
+        ? { status: "already_recognised" }
+        : { error: "The caller is already recognised as another business. Never give any information about another business. Say you can only help with their own account." };
+    }
+    if (found.length !== 1) {
+      call.failedIdentifications += 1;
+      if (call.failedIdentifications >= 2) call.ended = "unknown_caller";
+      if (call.ended) return { status: "transferring" };
+      return { status: found.length ? "several_match" : "not_found", instruction: "Ask the caller to check the business name and postcode, once." };
+    }
+    call.customerId = found[0]!.id;
+    return { status: "recognised", business: found[0]!.name, town: found[0]!.city, branch: found[0]!.branch };
+  }
+
+  const customer = call.customerId ? getCustomer(call.customerId) : null;
+  if (!customer) return NOT_IDENTIFIED;
+
+  switch (tool) {
+    case "get_next_visit":
+      return nextVisit(customer, await readEvents(space), call.language);
+    case "get_machines":
+      return {
+        machines: machinesOf(customer.id).map((m, i) => ({
+          number: i + 1,
+          machine: machineWords(m),
+          installed: m.installedOn?.slice(0, 4) ?? "unknown",
+          under_contract: !!m.contractId && contractsOfCustomer(customer.id).some((c) => c.id === m.contractId && isRunning(c, TODAY)),
+          ...(m.id === call.machineId ? { the_caller_scanned_it: true } : {}),
+        })),
+      };
+    case "get_contract":
+      return {
+        contracts: contractsOfCustomer(customer.id).map((c) => ({
+          plan: c.plan,
+          status: isRunning(c, TODAY) && c.status === "active" ? "active" : c.status,
+          ends: c.endsOn,
+          next_renewal: c.nextRenewalOn,
+          guaranteed_response_time: RESPONSE[c.plan],
+          included: INCLUDED[c.plan],
+          machines_covered: machinesOfCustomer(customer.id).filter((m) => m.contractId === c.id).length,
+        })),
+      };
+    case "log_breakdown":
+      return logBreakdown(space, call, customer, args.data as z.infer<(typeof SCHEMAS)["log_breakdown"]>);
+  }
 }

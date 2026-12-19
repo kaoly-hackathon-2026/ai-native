@@ -1,2002 +1,1802 @@
 [
  {
-  "symptom": "le groupe froid est à 7-8 au lieu de 3",
-  "type": "Condensing unit",
-  "brand": "Polarys",
-  "top3": [
-   "FLUID-UNI-100",
-   "REGUL-POL-100",
-   "FLUID-UNI-114"
-  ]
- },
- {
-  "symptom": "le frigo fait un bruit bizarre",
-  "type": "Refrigerated cabinet",
-  "brand": "Frigonord",
-  "top3": [
-   "VCOND-FRI-100",
-   "VEVAP-FRI-100",
-   "COMP-FRI-100"
-  ]
- },
- {
-  "symptom": "alarme qui sonne sur le frigo",
-  "type": "Refrigerated cabinet",
-  "brand": "Frigonord",
-  "top3": [
-   "SONDE-UNI-100",
-   "FLUID-UNI-100",
-   "VEVAP-FRI-121"
-  ]
- },
- {
-  "symptom": "le lave-vaisselle ne demarre plus",
-  "type": "Hood dishwasher",
-  "brand": "Vulcane",
-  "top3": [
-   "REGUL-VUL-100",
-   "CONTA-UNI-100",
-   "POMPE-VUL-100"
-  ]
- },
- {
-  "symptom": "le four mixte fuit",
-  "type": "Combi oven",
-  "brand": "Vulcane",
-  "top3": [
-   "ELECV-VUL-100",
-   "JOINT-UNI-100",
-   "GENVA-VUL-100"
-  ]
- },
- {
-  "symptom": "le piano ne vidange plus",
-  "type": "Range cooker",
-  "brand": "Thermaline",
-  "top3": [
-   "CONTA-UNI-100",
-   "CONTA-UNI-163",
-   "CONTA-UNI-121"
-  ]
- },
- {
-  "symptom": "bruit très fort sur le lave-vaisselle",
-  "type": "Hood dishwasher",
-  "brand": "Vulcane",
-  "top3": [
-   "POMPE-VUL-100",
-   "POMPE-THE-100",
-   "POMPE-KAL-100"
-  ]
- },
- {
-  "symptom": "plus rien sur le frigo, ecran eteint",
-  "type": "Refrigerated cabinet",
-  "brand": "Polarys",
-  "top3": [
-   "REGUL-POL-100",
-   "CONDO-UNI-100",
-   "COMP-POL-100"
-  ]
- },
- {
-  "symptom": "la chambre froide fait un bruit bizarre",
-  "type": "Cold room",
-  "brand": "Polarys",
-  "top3": [
-   "VCOND-POL-100",
-   "COMP-POL-100",
-   "VEVAP-POL-100"
-  ]
- },
- {
-  "symptom": "l'armoire froide fait un bruit bizarre",
-  "type": "Refrigerated cabinet",
-  "brand": "Frigonord",
-  "top3": [
-   "VCOND-FRI-100",
-   "VEVAP-FRI-100",
-   "COMP-FRI-100"
-  ]
- },
- {
-  "symptom": "le four mixte ne chauffe plus",
-  "type": "Combi oven",
-  "brand": "Inoxa",
-  "top3": [
-   "GENVA-INO-100",
-   "CONTA-UNI-100",
-   "ELECV-INO-100"
-  ]
- },
- {
-  "symptom": "la saladette ne démarre plus",
-  "type": "Refrigerated prep table",
-  "brand": "Frigonord",
-  "top3": [
-   "CONDO-UNI-100",
-   "COMP-FRI-100",
-   "CONDO-UNI-121"
-  ]
- },
- {
-  "symptom": "la vitrine réfrigérée affiche HI depuis cette nuit",
-  "type": "Refrigerated display",
-  "brand": "Polarys",
+  "input": "la vitrine réfrigérée affiche HI depuis cette nuit TYPE_Vitrine_réfrigérée MARQUE_Polarys",
   "top3": [
    "VEVAP-POL-100",
    "SONDE-UNI-100",
    "REGUL-POL-100"
-  ]
+  ],
+  "truth": "REGUL-POL-100"
  },
  {
-  "symptom": "la machine a glace fait de l'eau au lieu de glaçons",
-  "type": "Ice machine",
-  "brand": "Inoxa",
+  "input": "le four reste froid TYPE_Four_mixte MARQUE_Vulcane",
   "top3": [
-   "ELECV-INO-100",
-   "POMPE-INO-100",
-   "ELECV-INO-107"
-  ]
+   "CONTA-UNI-100",
+   "GENVA-VUL-100",
+   "ELECV-VUL-100"
+  ],
+  "truth": "GENVA-VUL-100"
  },
  {
-  "symptom": "la machine a glace ne fait plus de glace",
-  "type": "Ice machine",
-  "brand": "Inoxa",
-  "top3": [
-   "ELECV-INO-100",
-   "POMPE-INO-100",
-   "REGUL-INO-100"
-  ]
- },
- {
-  "symptom": "la vitrine fuit",
-  "type": "Refrigerated display",
-  "brand": "Polarys",
-  "top3": [
-   "COMP-POL-100",
-   "COMP-POL-121",
-   "REGUL-POL-100"
-  ]
- },
- {
-  "symptom": "la vitrine pâtisserie affiche HI depuis cette nuit",
-  "type": "Refrigerated display",
-  "brand": "Frigonord",
+  "input": "le groupe sur le toit est à 7-8 au lieu de 3 TYPE_Groupe_de_condensation MARQUE_Frigonord",
   "top3": [
    "FLUID-UNI-100",
-   "VEVAP-FRI-100",
-   "REGUL-FRI-100"
-  ]
+   "REGUL-FRI-100",
+   "COMP-FRI-100"
+  ],
+  "truth": "FLUID-UNI-149"
  },
  {
-  "symptom": "le groupe sur le toit ne démarre plus",
-  "type": "Condensing unit",
-  "brand": "Inoxa",
+  "input": "la cellule de refroidissement affiche HI depuis cette nuit TYPE_Cellule_de_refroidissement MARQUE_Inoxa",
   "top3": [
+   "VEVAP-INO-100",
    "REGUL-INO-100",
-   "CONTA-UNI-100",
-   "COMP-INO-100"
-  ]
+   "SONDE-UNI-100"
+  ],
+  "truth": "REGUL-INO-100"
  },
  {
-  "symptom": "la vitrine réfrigérée ne démarre plus",
-  "type": "Refrigerated display",
-  "brand": "Kalda",
-  "top3": [
-   "REGUL-KAL-100",
-   "CONDO-UNI-100",
-   "COMP-KAL-100"
-  ]
- },
- {
-  "symptom": "la machine à glaçons ne produit plus rien",
-  "type": "Ice machine",
-  "brand": "Polarys",
+  "input": "la machine à glaçons ne produit plus rien TYPE_Machine_à_glaçons MARQUE_Polarys",
   "top3": [
    "ELECV-POL-100",
    "POMPE-POL-100",
    "SONDE-UNI-100"
-  ]
+  ],
+  "truth": "ELECV-POL-100"
  },
  {
-  "symptom": "le frigo : la porte ne tient plus",
-  "type": "Refrigerated cabinet",
-  "brand": "Frigonord",
-  "top3": [
-   "JOINT-UNI-100",
-   "CHARN-UNI-100",
-   "JOINT-UNI-149"
-  ]
- },
- {
-  "symptom": "l'armoire froide est à 7-8 au lieu de 3",
-  "type": "Refrigerated cabinet",
-  "brand": "Polarys",
-  "top3": [
-   "SONDE-UNI-100",
-   "REGUL-POL-100",
-   "VEVAP-POL-100"
-  ]
- },
- {
-  "symptom": "l'extraction ne démarre plus",
-  "type": "Extraction hood",
-  "brand": "Vulcane",
-  "top3": [
-   "CONTA-UNI-100",
-   "CONDO-UNI-100",
-   "MOTEX-VUL-100"
-  ]
- },
- {
-  "symptom": "la machine a glace fait de l'eau au lieu de glaçons",
-  "type": "Ice machine",
-  "brand": "Glacéo",
-  "top3": [
-   "POMPE-GLA-100",
-   "ELECV-GLA-100",
-   "ELECV-GLA-107"
-  ]
- },
- {
-  "symptom": "le four n'atteint plus la température, on est en plein service",
-  "type": "Combi oven",
-  "brand": "Thermaline",
-  "top3": [
-   "CONTA-UNI-100",
-   "GENVA-THE-100",
-   "CONTA-UNI-128"
-  ]
- },
- {
-  "symptom": "la plonge reste froid",
-  "type": "Hood dishwasher",
-  "brand": "Vulcane",
-  "top3": [
-   "SURCH-VUL-100",
-   "CONTA-UNI-100",
-   "RESIS-VUL-100"
-  ]
- },
- {
-  "symptom": "l'extraction : l'eau reste au fond",
-  "type": "Extraction hood",
-  "brand": "Kalda",
-  "top3": [
-   "MOTEX-KAL-100",
-   "CONTA-UNI-100",
-   "MOTEX-THE-100"
-  ]
- },
- {
-  "symptom": "l'armoire positive fait un bruit bizarre",
-  "type": "Refrigerated cabinet",
-  "brand": "Polarys",
-  "top3": [
-   "VCOND-POL-100",
-   "VEVAP-POL-100",
-   "COMP-POL-100"
-  ]
- },
- {
-  "symptom": "le ventilateur de le congélateur (chambre) grince",
-  "type": "Freezer room",
-  "brand": "Glacéo",
-  "top3": [
-   "VCOND-GLA-100",
-   "VEVAP-GLA-100",
-   "COMP-GLA-100"
-  ]
- },
- {
-  "symptom": "le ventilateur de la vitrine pâtisserie grince",
-  "type": "Refrigerated display",
-  "brand": "Kalda",
-  "top3": [
-   "VEVAP-KAL-100",
-   "VCOND-KAL-100",
-   "COMP-KAL-100"
-  ]
- },
- {
-  "symptom": "la table froide affiche HI depuis cette nuit",
-  "type": "Refrigerated prep table",
-  "brand": "Inoxa",
-  "top3": [
-   "SONDE-UNI-100",
-   "VEVAP-INO-100",
-   "VEVAP-POL-100"
-  ]
- },
- {
-  "symptom": "la porte de le groupe froid ferme mal",
-  "type": "Condensing unit",
-  "brand": "Glacéo",
-  "top3": [
-   "COMP-GLA-100",
-   "COMP-POL-100",
-   "REGUL-GLA-100"
-  ]
- },
- {
-  "symptom": "le lave vaisselle à capot ne chauffe plus",
-  "type": "Hood dishwasher",
-  "brand": "Vulcane",
-  "top3": [
-   "SURCH-VUL-100",
-   "CONTA-UNI-100",
-   "POMPE-VUL-100"
-  ]
- },
- {
-  "symptom": "la CF neg givre de partout, on a dégivré à la main 2 fois",
-  "type": "Freezer room",
-  "brand": "Glacéo",
-  "top3": [
-   "SONDE-UNI-100",
-   "JOINT-UNI-100",
-   "RESIS-GLA-100"
-  ]
- },
- {
-  "symptom": "le tour réfrigéré ne démarre plus",
-  "type": "Refrigerated prep table",
-  "brand": "Inoxa",
-  "top3": [
-   "CONDO-UNI-100",
-   "CONDO-UNI-142",
-   "COMP-INO-100"
-  ]
- },
- {
-  "symptom": "le four n'atteint plus la température, on est en plein service",
-  "type": "Combi oven",
-  "brand": "Kalda",
-  "top3": [
-   "CONTA-UNI-100",
-   "GENVA-KAL-100",
-   "CONTA-UNI-128"
-  ]
- },
- {
-  "symptom": "bruit très fort sur la hotte",
-  "type": "Extraction hood",
-  "brand": "Thermaline",
-  "top3": [
-   "MOTEX-THE-100",
-   "CONDO-UNI-100",
-   "MOTEX-KAL-100"
-  ]
- },
- {
-  "symptom": "glaçons creux / petits sur la machine à glaçons",
-  "type": "Ice machine",
-  "brand": "Inoxa",
+  "input": "la plonge : l'eau reste au fond TYPE_Lave_vaisselle_à_capot MARQUE_Inoxa",
   "top3": [
    "POMPE-INO-100",
    "ELECV-INO-100",
    "ELECV-INO-114"
-  ]
+  ],
+  "truth": "POMPE-INO-100"
  },
  {
-  "symptom": "la plonge n'atteint plus la température, on est en plein service",
-  "type": "Hood dishwasher",
-  "brand": "Vulcane",
-  "top3": [
-   "CONTA-UNI-100",
-   "SURCH-VUL-100",
-   "CONTA-UNI-156"
-  ]
- },
- {
-  "symptom": "FUITE D'EAU SOUS LA HOTTE",
-  "type": "Extraction hood",
-  "brand": "Inoxa",
-  "top3": [
-   "MOTEX-INO-100",
-   "CONDO-UNI-100",
-   "MOTEX-KAL-100"
-  ]
- },
- {
-  "symptom": "glaçons creux / petits sur la machine a glace",
-  "type": "Ice machine",
-  "brand": "Glacéo",
-  "top3": [
-   "ELECV-GLA-100",
-   "POMPE-GLA-100",
-   "ELECV-GLA-107"
-  ]
- },
- {
-  "symptom": "la machine à glaçons ne fait plus de glace",
-  "type": "Ice machine",
-  "brand": "Polarys",
-  "top3": [
-   "ELECV-POL-100",
-   "REGUL-POL-100",
-   "SONDE-UNI-100"
-  ]
- },
- {
-  "symptom": "le lave-vaisselle ne chauffe plus",
-  "type": "Hood dishwasher",
-  "brand": "Kalda",
-  "top3": [
-   "CONTA-UNI-100",
-   "SURCH-KAL-100",
-   "SURCH-INO-100"
-  ]
- },
- {
-  "symptom": "plus rien sur la vitrine réfrigérée, écran éteint",
-  "type": "Refrigerated display",
-  "brand": "Frigonord",
-  "top3": [
-   "REGUL-FRI-100",
-   "CONDO-UNI-100",
-   "COMP-FRI-100"
-  ]
- },
- {
-  "symptom": "le frigo fait un bruit bizarre",
-  "type": "Refrigerated cabinet",
-  "brand": "Frigonord",
-  "top3": [
-   "VCOND-FRI-100",
-   "VEVAP-FRI-100",
-   "COMP-FRI-100"
-  ]
- },
- {
-  "symptom": "le lave vaisselle à capot ne vidange plus",
-  "type": "Hood dishwasher",
-  "brand": "Thermaline",
-  "top3": [
-   "POMPE-THE-100",
-   "ELECV-THE-100",
-   "BRAS-THE-100"
-  ]
- },
- {
-  "symptom": "plus de glaçons !! on a un evenement ce soir",
-  "type": "Ice machine",
-  "brand": "Kalda",
-  "top3": [
-   "POMPE-KAL-100",
-   "REGUL-KAL-100",
-   "ELECV-KAL-100"
-  ]
- },
- {
-  "symptom": "l'evaporateur de le frigo est en bloc de glace",
-  "type": "Refrigerated cabinet",
-  "brand": "Inoxa",
-  "top3": [
-   "SONDE-UNI-100",
-   "REGUL-INO-100",
-   "JOINT-UNI-100"
-  ]
- },
- {
-  "symptom": "plus rien sur le congélateur (chambre), écran éteint",
-  "type": "Freezer room",
-  "brand": "Glacéo",
-  "top3": [
-   "REGUL-GLA-100",
-   "REGUL-POL-114",
-   "COMP-GLA-100"
-  ]
- },
- {
-  "symptom": "le congélateur (chambre) : la porte ne tient plus",
-  "type": "Freezer room",
-  "brand": "Inoxa",
-  "top3": [
-   "JOINT-UNI-100",
-   "JOINT-UNI-163",
-   "CHARN-UNI-100"
-  ]
- },
- {
-  "symptom": "le lave vaisselle a capot : l'eau reste au fond",
-  "type": "Hood dishwasher",
-  "brand": "Thermaline",
-  "top3": [
-   "ELECV-THE-100",
-   "POMPE-THE-100",
-   "BRAS-THE-100"
-  ]
- },
- {
-  "symptom": "la cellule de refroidissement est à 7-8 au lieu de 3",
-  "type": "Blast chiller",
-  "brand": "Polarys",
-  "top3": [
-   "SONDE-UNI-100",
-   "REGUL-POL-100",
-   "VEVAP-POL-100"
-  ]
- },
- {
-  "symptom": "la plonge ne chauffe plus",
-  "type": "Hood dishwasher",
-  "brand": "Thermaline",
-  "top3": [
-   "CONTA-UNI-100",
-   "SURCH-THE-100",
-   "REGUL-THE-100"
-  ]
- },
- {
-  "symptom": "l'armoire positive affiche HI depuis cette nuit",
-  "type": "Refrigerated cabinet",
-  "brand": "Kalda",
-  "top3": [
-   "VEVAP-KAL-100",
-   "SONDE-UNI-100",
-   "REGUL-KAL-100"
-  ]
- },
- {
-  "symptom": "plus rien sur la chambre froide, écran éteint",
-  "type": "Cold room",
-  "brand": "Polarys",
-  "top3": [
-   "REGUL-POL-100",
-   "COMP-POL-100",
-   "REGUL-POL-121"
-  ]
- },
- {
-  "symptom": "glaçons creux / petits sur la machine a glace",
-  "type": "Ice machine",
-  "brand": "Glacéo",
-  "top3": [
-   "ELECV-GLA-100",
-   "POMPE-GLA-100",
-   "ELECV-GLA-107"
-  ]
- },
- {
-  "symptom": "la chambre froide claqeu au demarrage",
-  "type": "Cold room",
-  "brand": "Frigonord",
-  "top3": [
-   "VEVAP-FRI-100",
-   "VCOND-FRI-100",
-   "REGUL-FRI-100"
-  ]
- },
- {
-  "symptom": "urgence la vitrine réfrigérée plus de froid",
-  "type": "Refrigerated display",
-  "brand": "Kalda",
-  "top3": [
-   "FLUID-UNI-100",
-   "COMP-KAL-100",
-   "CONDO-UNI-100"
-  ]
- },
- {
-  "symptom": "urgence l'armoire positive plus de froid",
-  "type": "Refrigerated cabinet",
-  "brand": "Kalda",
-  "top3": [
-   "COMP-KAL-100",
-   "FLUID-UNI-100",
-   "CONDO-UNI-100"
-  ]
- },
- {
-  "symptom": "le lave-vaisselle ne démarre plus",
-  "type": "Hood dishwasher",
-  "brand": "Thermaline",
-  "top3": [
-   "REGUL-THE-100",
-   "CONTA-UNI-100",
-   "POMPE-THE-100"
-  ]
- },
- {
-  "symptom": "fuite d'eau sous la plonge",
-  "type": "Hood dishwasher",
-  "brand": "Vulcane",
-  "top3": [
-   "ELECV-VUL-100",
-   "POMPE-VUL-100",
-   "ELECV-VUL-135"
-  ]
- },
- {
-  "symptom": "alarme haute temperature sur la chambre froide + , pouvez vous passer",
-  "type": "Cold room",
-  "brand": "Polarys",
-  "top3": [
-   "REGUL-POL-100",
-   "SONDE-UNI-100",
-   "FLUID-UNI-100"
-  ]
- },
- {
-  "symptom": "plus de glaçons !! on a un événement ce soir",
-  "type": "Ice machine",
-  "brand": "Glacéo",
-  "top3": [
-   "ELECV-GLA-100",
-   "POMPE-GLA-100",
-   "REGUL-GLA-100"
-  ]
- },
- {
-  "symptom": "le lave vaisselle  àcapot ne vidange plus",
-  "type": "Hood dishwasher",
-  "brand": "Vulcane",
-  "top3": [
-   "POMPE-VUL-100",
-   "ELECV-VUL-100",
-   "BRAS-VUL-100"
-  ]
- },
- {
-  "symptom": "la CF neg fait un bruit bizarre",
-  "type": "Freezer room",
-  "brand": "Glacéo",
-  "top3": [
-   "VEVAP-GLA-100",
-   "VCOND-GLA-100",
-   "COMP-GLA-100"
-  ]
- },
- {
-  "symptom": "flaque devant le four tous les matins",
-  "type": "Combi oven",
-  "brand": "Thermaline",
-  "top3": [
-   "ELECV-THE-100",
-   "JOINT-UNI-100",
-   "GENVA-THE-100"
-  ]
- },
- {
-  "symptom": "glace sur le ventilo de l'armoire positive",
-  "type": "Refrigerated cabinet",
-  "brand": "Kalda",
-  "top3": [
-   "SONDE-UNI-100",
-   "JOINT-UNI-100",
-   "SONDE-UNI-121"
-  ]
- },
- {
-  "symptom": "LE FOUR MIXTE VIBRE ÉNORMÉMENT",
-  "type": "Combi oven",
-  "brand": "Vulcane",
-  "top3": [
-   "GENVA-VUL-100",
-   "ELECV-VUL-100",
-   "GENVA-KAL-100"
-  ]
- },
- {
-  "symptom": "plus de froid dans le tour réfrigéré, on a de la marchandise dedans",
-  "type": "Refrigerated prep table",
-  "brand": "Frigonord",
-  "top3": [
-   "FLUID-UNI-100",
-   "COMP-FRI-100",
-   "CONDO-UNI-142"
-  ]
- },
- {
-  "symptom": "le four mixte lave mal, verres sales",
-  "type": "Combi oven",
-  "brand": "Vulcane",
-  "top3": [
-   "ELECV-VUL-100",
-   "ELECV-VUL-142",
-   "GENVA-VUL-100"
-  ]
- },
- {
-  "symptom": "la machine a glace ne fait plus de glace",
-  "type": "Ice machine",
-  "brand": "Kalda",
-  "top3": [
-   "ELECV-KAL-100",
-   "POMPE-KAL-100",
-   "REGUL-KAL-100"
-  ]
- },
- {
-  "symptom": "le groupe sur le toit est a 7-8 au lieu de 3",
-  "type": "Condensing unit",
-  "brand": "Frigonord",
-  "top3": [
-   "FLUID-UNI-100",
-   "REGUL-FRI-100",
-   "COMP-FRI-100"
-  ]
- },
- {
-  "symptom": "le lave-vaisselle lave mal, verres sales",
-  "type": "Hood dishwasher",
-  "brand": "Kalda",
-  "top3": [
-   "POMPE-KAL-100",
-   "BRAS-KAL-100",
-   "ELECV-KAL-100"
-  ]
- },
- {
-  "symptom": "la machine a glace ne produit plus rien",
-  "type": "Ice machine",
-  "brand": "Glacéo",
-  "top3": [
-   "ELECV-GLA-100",
-   "REGUL-GLA-100",
-   "POMPE-GLA-100"
-  ]
- },
- {
-  "symptom": "la porte de l'armoire froide ferme mal",
-  "type": "Refrigerated cabinet",
-  "brand": "Kalda",
-  "top3": [
-   "JOINT-UNI-100",
-   "CHARN-UNI-100",
-   "JOINT-UNI-114"
-  ]
- },
- {
-  "symptom": "LA MACHINE À GLAÇONS NE PRODUIT PLUS RIEN",
-  "type": "Ice machine",
-  "brand": "Frigonord",
-  "top3": [
-   "ELECV-FRI-100",
-   "POMPE-FRI-100",
-   "REGUL-FRI-100"
-  ]
- },
- {
-  "symptom": "la machine à glaçons ne produit plus rien",
-  "type": "Ice machine",
-  "brand": "Inoxa",
-  "top3": [
-   "POMPE-INO-100",
-   "ELECV-INO-100",
-   "REGUL-INO-100"
-  ]
- },
- {
-  "symptom": "le lave vaisselle à capot reste froid",
-  "type": "Hood dishwasher",
-  "brand": "Kalda",
-  "top3": [
-   "SURCH-KAL-100",
-   "CONTA-UNI-100",
-   "POMPE-KAL-100"
-  ]
- },
- {
-  "symptom": "le frigo clqaue au démarrage",
-  "type": "Refrigerated cabinet",
-  "brand": "Polarys",
-  "top3": [
-   "VEVAP-POL-100",
-   "VCOND-POL-100",
-   "VCOND-POL-114"
-  ]
- },
- {
-  "symptom": "l'armoire positive est à 12° depuis ce matin !!",
-  "type": "Refrigerated cabinet",
-  "brand": "Inoxa",
-  "top3": [
-   "CONDO-UNI-100",
-   "FLUID-UNI-100",
-   "COMP-INO-100"
-  ]
- },
- {
-  "symptom": "la chambre froide + ne s'allume plus, disjoncte",
-  "type": "Cold room",
-  "brand": "Glacéo",
-  "top3": [
-   "REGUL-GLA-100",
-   "COMP-GLA-100",
-   "REGUL-GLA-107"
-  ]
- },
- {
-  "symptom": "urgence la saladette plsu de froid",
-  "type": "Refrigerated prep table",
-  "brand": "Glacéo",
-  "top3": [
-   "FLUID-UNI-100",
-   "COMP-GLA-100",
-   "CONDO-UNI-100"
-  ]
- },
- {
-  "symptom": "alarme haute temperature sur la chambre froide + , pouvez vous passer",
-  "type": "Cold room",
-  "brand": "Frigonord",
-  "top3": [
-   "VEVAP-FRI-100",
-   "SONDE-UNI-100",
-   "REGUL-FRI-100"
-  ]
- },
- {
-  "symptom": "glaçons creux / petits sur la machine a glace",
-  "type": "Ice machine",
-  "brand": "Kalda",
-  "top3": [
-   "ELECV-KAL-100",
-   "POMPE-KAL-100",
-   "ELECV-KAL-114"
-  ]
- },
- {
-  "symptom": "plus de glaçons !! on a un événement ce soir",
-  "type": "Ice machine",
-  "brand": "Inoxa",
-  "top3": [
-   "ELECV-INO-100",
-   "POMPE-INO-100",
-   "REGUL-INO-100"
-  ]
- },
- {
-  "symptom": "la vitrine est à 7-8 au lieu de 3",
-  "type": "Refrigerated display",
-  "brand": "Frigonord",
-  "top3": [
-   "VEVAP-FRI-100",
-   "REGUL-FRI-100",
-   "SONDE-UNI-100"
-  ]
- },
- {
-  "symptom": "l'évaporateur de la CF neg est en bloc de glace",
-  "type": "Freezer room",
-  "brand": "Kalda",
-  "top3": [
-   "SONDE-UNI-100",
-   "JOINT-UNI-100",
-   "REGUL-KAL-100"
-  ]
- },
- {
-  "symptom": "la cellule givre de partout, on a dégivré à la mai n2 fois",
-  "type": "Blast chiller",
-  "brand": "Kalda",
+  "input": "plus rien sur le congélateur (chambre), écran éteint TYPE_Chambre_froide_négative MARQUE_Kalda",
   "top3": [
    "REGUL-KAL-100",
-   "SONDE-UNI-100",
-   "JOINT-UNI-100"
-  ]
- },
- {
-  "symptom": "LA MACHINE A GLACE FAIT DE L'EAU AU LIEU DE GLAÇONS",
-  "type": "Ice machine",
-  "brand": "Inoxa",
-  "top3": [
-   "ELECV-INO-100",
-   "POMPE-INO-100",
-   "ELECV-INO-107"
-  ]
- },
- {
-  "symptom": "la porte de la chambre froide ferme mal",
-  "type": "Cold room",
-  "brand": "Inoxa",
-  "top3": [
-   "JOINT-UNI-100",
-   "CHARN-UNI-100",
-   "COMP-INO-100"
-  ]
- },
- {
-  "symptom": "la chambre froide lpeine de givre",
-  "type": "Cold room",
-  "brand": "Glacéo",
-  "top3": [
-   "RESIS-GLA-100",
-   "REGUL-GLA-100",
-   "JOINT-UNI-100"
-  ]
- },
- {
-  "symptom": "la machine à glaçons ne produit plus rien",
-  "type": "Ice machine",
-  "brand": "Frigonord",
-  "top3": [
-   "ELECV-FRI-100",
-   "POMPE-FRI-100",
-   "REGUL-FRI-100"
-  ]
- },
- {
-  "symptom": "joint de porte arraché sur la chambre froide négative",
-  "type": "Freezer room",
-  "brand": "Inoxa",
-  "top3": [
-   "JOINT-UNI-100",
-   "CHARN-UNI-100",
-   "JOINT-UNI-107"
-  ]
- },
- {
-  "symptom": "le lave vaisselle à capot fuit",
-  "type": "Hood dishwasher",
-  "brand": "Kalda",
-  "top3": [
-   "POMPE-KAL-100",
-   "ELECV-KAL-100",
-   "ELECV-KAL-128"
-  ]
- },
- {
-  "symptom": "LA CF NEG NE DÉMARRE PLUS",
-  "type": "Freezer room",
-  "brand": "Frigonord",
-  "top3": [
-   "REGUL-FRI-100",
-   "COMP-FRI-100",
-   "RESIS-FRI-100"
-  ]
- },
- {
-  "symptom": "machine a glacon en panne",
-  "type": "Ice machine",
-  "brand": "Polarys",
-  "top3": [
-   "POMPE-POL-100",
-   "ELECV-POL-100",
-   "SONDE-UNI-100"
-  ]
- },
- {
-  "symptom": "machine a glacon en panne",
-  "type": "Ice machine",
-  "brand": "Inoxa",
-  "top3": [
-   "ELECV-INO-100",
-   "REGUL-INO-100",
-   "POMPE-INO-100"
-  ]
- },
- {
-  "symptom": "bruit très fort sur le four",
-  "type": "Combi oven",
-  "brand": "Vulcane",
-  "top3": [
-   "GENVA-VUL-100",
-   "GENVA-INO-100",
-   "GENVA-THE-100"
-  ]
- },
- {
-  "symptom": "alarme qui sonne sur la vitrine refrigeree",
-  "type": "Refrigerated display",
-  "brand": "Kalda",
-  "top3": [
-   "VEVAP-KAL-100",
-   "SONDE-UNI-100",
-   "REGUL-KAL-100"
-  ]
- },
- {
-  "symptom": "la machine a glace fait de l'eau au lieu de glaçons",
-  "type": "Ice machine",
-  "brand": "Glacéo",
-  "top3": [
-   "POMPE-GLA-100",
-   "ELECV-GLA-100",
-   "ELECV-GLA-107"
-  ]
- },
- {
-  "symptom": "la cellule de refroidissement ne demarre plus",
-  "type": "Blast chiller",
-  "brand": "Polarys",
-  "top3": [
-   "REGUL-POL-100",
-   "COMP-POL-107",
-   "REGUL-POL-128"
-  ]
- },
- {
-  "symptom": "la table froide givre de partout, on a dégivré  àla main 2 fois",
-  "type": "Refrigerated prep table",
-  "brand": "Polarys",
-  "top3": [
-   "SONDE-UNI-100",
-   "JOINT-UNI-100",
-   "JOINT-UNI-142"
-  ]
- },
- {
-  "symptom": "la plonge fuit",
-  "type": "Hood dishwasher",
-  "brand": "Kalda",
-  "top3": [
-   "POMPE-KAL-100",
-   "ELECV-KAL-100",
-   "POMPE-INO-128"
-  ]
- },
- {
-  "symptom": "le laev-vaisselle reste froid",
-  "type": "Hood dishwasher",
-  "brand": "Thermaline",
-  "top3": [
-   "CONTA-UNI-100",
-   "SURCH-THE-100",
-   "CONTA-UNI-156"
-  ]
- },
- {
-  "symptom": "bruit très fort sur le four",
-  "type": "Combi oven",
-  "brand": "Thermaline",
-  "top3": [
-   "GENVA-THE-100",
-   "GENVA-INO-100",
-   "GENVA-KAL-100"
-  ]
- },
- {
-  "symptom": "flaque devant le four tous les matins",
-  "type": "Combi oven",
-  "brand": "Kalda",
-  "top3": [
-   "ELECV-KAL-100",
-   "JOINT-UNI-100",
-   "ELECV-KAL-107"
-  ]
- },
- {
-  "symptom": "le tour réfrigéré est à 7-8 au lieu de 3",
-  "type": "Refrigerated prep table",
-  "brand": "Glacéo",
-  "top3": [
-   "SONDE-UNI-100",
-   "VEVAP-GLA-100",
-   "FLUID-UNI-100"
-  ]
- },
- {
-  "symptom": "la machine a glace ne fait plus de galce",
-  "type": "Ice machine",
-  "brand": "Polarys",
-  "top3": [
-   "ELECV-POL-100",
-   "POMPE-POL-100",
-   "REGUL-POL-100"
-  ]
- },
- {
-  "symptom": "JOINT DE PORTE ARRACHÉ SUR LA CHAMBRE FROIDE +",
-  "type": "Cold room",
-  "brand": "Frigonord",
-  "top3": [
-   "JOINT-UNI-100",
-   "CHARN-UNI-100",
-   "JOINT-UNI-170"
-  ]
- },
- {
-  "symptom": "la temperature monte dans la cellule",
-  "type": "Blast chiller",
-  "brand": "Kalda",
-  "top3": [
-   "VEVAP-KAL-100",
-   "SONDE-UNI-100",
-   "REGUL-KAL-100"
-  ]
- },
- {
-  "symptom": "l'armoire positive est à 7-8 au lieu de 3",
-  "type": "Refrigerated cabinet",
-  "brand": "Glacéo",
-  "top3": [
-   "REGUL-GLA-100",
-   "SONDE-UNI-100",
-   "VEVAP-GLA-100"
-  ]
- },
- {
-  "symptom": "la chambre froide est à 12° depuis ce matin !!",
-  "type": "Cold room",
-  "brand": "Kalda",
-  "top3": [
-   "FLUID-UNI-100",
    "COMP-KAL-100",
-   "COMP-KAL-135"
-  ]
+   "REGUL-POL-114"
+  ],
+  "truth": "REGUL-KAL-100"
  },
  {
-  "symptom": "FUITE D'EAU SOUS LE FOUR",
-  "type": "Combi oven",
-  "brand": "Kalda",
-  "top3": [
-   "ELECV-KAL-100",
-   "JOINT-UNI-100",
-   "GENVA-KAL-100"
-  ]
- },
- {
-  "symptom": "plus rien sur l'armoire positive, ecran eteint",
-  "type": "Refrigerated cabinet",
-  "brand": "Inoxa",
-  "top3": [
-   "CONDO-UNI-100",
-   "REGUL-INO-100",
-   "REGUL-INO-114"
-  ]
- },
- {
-  "symptom": "joint de porte arraché sur la CF neg",
-  "type": "Freezer room",
-  "brand": "Kalda",
-  "top3": [
-   "JOINT-UNI-100",
-   "CHARN-UNI-100",
-   "COMP-KAL-100"
-  ]
- },
- {
-  "symptom": "plus rien sur le frigo, ecran eteint",
-  "type": "Refrigerated cabinet",
-  "brand": "Glacéo",
-  "top3": [
-   "CONDO-UNI-100",
-   "REGUL-GLA-100",
-   "REGUL-GLA-107"
-  ]
- },
- {
-  "symptom": "le congélateur (chambre) est à 7-8 au lieu de 3",
-  "type": "Freezer room",
-  "brand": "Inoxa",
-  "top3": [
-   "VEVAP-INO-100",
-   "SONDE-UNI-100",
-   "REGUL-INO-100"
-  ]
- },
- {
-  "symptom": "l'armoire positive ne s'allume plus, disjoncte",
-  "type": "Refrigerated cabinet",
-  "brand": "Inoxa",
-  "top3": [
-   "CONDO-UNI-100",
-   "REGUL-INO-100",
-   "COMP-INO-100"
-  ]
- },
- {
-  "symptom": "le lave-vaisselle fuit",
-  "type": "Hood dishwasher",
-  "brand": "Vulcane",
-  "top3": [
-   "POMPE-VUL-100",
-   "ELECV-VUL-100",
-   "ELECV-VUL-142"
-  ]
- },
- {
-  "symptom": "le groupe sur le toit ne s'allume plus, disjoncte",
-  "type": "Condensing unit",
-  "brand": "Frigonord",
-  "top3": [
-   "CONTA-UNI-100",
-   "REGUL-FRI-100",
-   "COMP-FRI-100"
-  ]
- },
- {
-  "symptom": "le frigo : la porte ne tient plus",
-  "type": "Refrigerated cabinet",
-  "brand": "Frigonord",
-  "top3": [
-   "JOINT-UNI-100",
-   "CHARN-UNI-100",
-   "JOINT-UNI-149"
-  ]
- },
- {
-  "symptom": "plus rien sur l'armoire positive, écran éteint",
-  "type": "Refrigerated cabinet",
-  "brand": "Frigonord",
+  "input": "plus rien sur l'armoire positive, ecran eteint TYPE_Armoire_réfrigérée MARQUE_Frigonord",
   "top3": [
    "CONDO-UNI-100",
    "REGUL-FRI-100",
    "COMP-FRI-100"
-  ]
+  ],
+  "truth": "CONDO-UNI-107"
  },
  {
-  "symptom": "la machine a glace fait de l'eau au lieu de glaçons",
-  "type": "Ice machine",
-  "brand": "Glacéo",
+  "input": "le groupe froid affiche HI depuis cette nuit TYPE_Groupe_de_condensation MARQUE_Inoxa",
   "top3": [
-   "POMPE-GLA-100",
-   "ELECV-GLA-100",
-   "ELECV-GLA-107"
-  ]
- },
- {
-  "symptom": "fuite d'eau sous la plonge",
-  "type": "Hood dishwasher",
-  "brand": "Thermaline",
-  "top3": [
-   "ELECV-THE-100",
-   "POMPE-THE-107",
-   "POMPE-THE-100"
-  ]
- },
- {
-  "symptom": "LE FOUR LAVE MAL, VERRES SALES",
-  "type": "Combi oven",
-  "brand": "Vulcane",
-  "top3": [
-   "ELECV-VUL-100",
-   "ELECV-VUL-142",
-   "ELECV-INO-100"
-  ]
- },
- {
-  "symptom": "le gorupe froid : la porte ne tient plus",
-  "type": "Condensing unit",
-  "brand": "Glacéo",
-  "top3": [
-   "COMP-GLA-100",
-   "JOINT-UNI-100",
-   "CHARN-UNI-100"
-  ]
- },
- {
-  "symptom": "LA TEMPERATURE MONTE DANS LE FRIGO",
-  "type": "Refrigerated cabinet",
-  "brand": "Frigonord",
-  "top3": [
-   "SONDE-UNI-100",
-   "VEVAP-FRI-100",
-   "FLUID-UNI-100"
-  ]
- },
- {
-  "symptom": "urgence la CF neg plus de froid",
-  "type": "Freezer room",
-  "brand": "Polarys",
-  "top3": [
-   "COMP-POL-100",
+   "REGUL-INO-100",
    "FLUID-UNI-100",
-   "FLUID-UNI-142"
-  ]
+   "COMP-INO-100"
+  ],
+  "truth": "REGUL-INO-114"
  },
  {
-  "symptom": "la chambre froide negative n edemarre plus",
-  "type": "Freezer room",
-  "brand": "Polarys",
-  "top3": [
-   "REGUL-POL-100",
-   "VCOND-POL-100",
-   "VEVAP-POL-100"
-  ]
- },
- {
-  "symptom": "la machine a glace ne fait plus de glace",
-  "type": "Ice machine",
-  "brand": "Frigonord",
-  "top3": [
-   "POMPE-FRI-100",
-   "ELECV-FRI-100",
-   "SONDE-UNI-100"
-  ]
- },
- {
-  "symptom": "la porte de l'armoire froide ferme mal",
-  "type": "Refrigerated cabinet",
-  "brand": "Inoxa",
-  "top3": [
-   "JOINT-UNI-100",
-   "CHARN-UNI-100",
-   "JOINT-UNI-114"
-  ]
- },
- {
-  "symptom": "la CF neg givre de partout, on a dégivré à la main 2 fois",
-  "type": "Freezer room",
-  "brand": "Inoxa",
-  "top3": [
-   "SONDE-UNI-100",
-   "JOINT-UNI-100",
-   "REGUL-INO-100"
-  ]
- },
- {
-  "symptom": "flaque devant le piano tous les matins",
-  "type": "Range cooker",
-  "brand": "Kalda",
-  "top3": [
-   "CONTA-UNI-100",
-   "CONTA-UNI-114",
-   "CONTA-UNI-135"
-  ]
- },
- {
-  "symptom": "la CF positive pleine de givre",
-  "type": "Cold room",
-  "brand": "Frigonord",
-  "top3": [
-   "REGUL-FRI-100",
-   "SONDE-UNI-100",
-   "JOINT-UNI-100"
-  ]
- },
- {
-  "symptom": "la vitrine claque au démarrage",
-  "type": "Refrigerated display",
-  "brand": "Kalda",
-  "top3": [
-   "VEVAP-KAL-100",
-   "VCOND-KAL-100",
-   "COMP-KAL-100"
-  ]
- },
- {
-  "symptom": "alarme qui sonne sur le frigo",
-  "type": "Refrigerated cabinet",
-  "brand": "Polarys",
-  "top3": [
-   "SONDE-UNI-100",
-   "VEVAP-POL-100",
-   "REGUL-POL-100"
-  ]
- },
- {
-  "symptom": "bruit de ferraille sur le frigo",
-  "type": "Refrigerated cabinet",
-  "brand": "Inoxa",
-  "top3": [
-   "VEVAP-INO-100",
-   "COMP-INO-100",
-   "VCOND-INO-100"
-  ]
- },
- {
-  "symptom": "la vitrine pâtisserie claque au démarrage",
-  "type": "Refrigerated display",
-  "brand": "Frigonord",
-  "top3": [
-   "VEVAP-FRI-100",
-   "VCOND-FRI-100",
-   "VCOND-FRI-107"
-  ]
- },
- {
-  "symptom": "la chambre froide negative pleine de givre",
-  "type": "Freezer room",
-  "brand": "Kalda",
+  "input": "le congélateur (chambre) pleine de givre TYPE_Chambre_froide_négative MARQUE_Kalda",
   "top3": [
    "REGUL-KAL-100",
    "RESIS-KAL-100",
    "SONDE-UNI-100"
-  ]
+  ],
+  "truth": "RESIS-KAL-100"
  },
  {
-  "symptom": "l'armoire positive chauffe, la marchandise va partir",
-  "type": "Refrigerated cabinet",
-  "brand": "Frigonord",
+  "input": "la temperature monte dans le frigo TYPE_Armoire_réfrigérée MARQUE_Frigonord",
   "top3": [
-   "FLUID-UNI-100",
-   "VCOND-FRI-100",
-   "COMP-FRI-100"
-  ]
+   "SONDE-UNI-100",
+   "VEVAP-FRI-100",
+   "FLUID-UNI-100"
+  ],
+  "truth": "REGUL-FRI-128"
  },
  {
-  "symptom": "le lave vaisselle à capot ne s'allume plus, disjoncte",
-  "type": "Hood dishwasher",
-  "brand": "Kalda",
+  "input": "LE FOUR MIXTE VIBRE ÉNORMÉMENT TYPE_Four_mixte MARQUE_Vulcane",
   "top3": [
-   "CONTA-UNI-100",
-   "REGUL-KAL-100",
-   "CONTA-UNI-149"
-  ]
+   "GENVA-VUL-100",
+   "ELECV-VUL-100",
+   "GENVA-KAL-100"
+  ],
+  "truth": "GENVA-VUL-100"
  },
  {
-  "symptom": "glaçons creux / petits sur la machine à glaçons",
-  "type": "Ice machine",
-  "brand": "Frigonord",
+  "input": "la saladette givre de partout, on a dégivré à la main 2 fois TYPE_Saladette_table_réfrigérée MARQUE_Inoxa",
   "top3": [
-   "ELECV-FRI-100",
-   "POMPE-FRI-100",
-   "ELECV-FRI-114"
-  ]
- },
- {
-  "symptom": "LA PORTE DE LA CELLULE FERME MAL",
-  "type": "Blast chiller",
-  "brand": "Frigonord",
-  "top3": [
+   "SONDE-UNI-100",
    "JOINT-UNI-100",
-   "JOINT-UNI-128",
-   "COMP-FRI-100"
-  ]
+   "JOINT-UNI-142"
+  ],
+  "truth": "JOINT-UNI-100"
  },
  {
-  "symptom": "plus de froid dans la vitrine pâtisserie, on a de la marchandise dedans",
-  "type": "Refrigerated display",
-  "brand": "Kalda",
+  "input": "plus de froid dans l'armoire positive, on a de la marchandise dedans TYPE_Armoire_réfrigérée MARQUE_Frigonord",
   "top3": [
+   "VCOND-FRI-100",
    "FLUID-UNI-100",
-   "COMP-KAL-100",
-   "VCOND-KAL-100"
-  ]
+   "COMP-FRI-100"
+  ],
+  "truth": "FLUID-UNI-100"
  },
  {
-  "symptom": "la saladette ne s'allume plus, disjoncte",
-  "type": "Refrigerated prep table",
-  "brand": "Glacéo",
-  "top3": [
-   "CONDO-UNI-100",
-   "CONDO-UNI-135",
-   "CONDO-UNI-128"
-  ]
- },
- {
-  "symptom": "le congélateur (chambre) ne s'allume plus, disjoncte",
-  "type": "Freezer room",
-  "brand": "Glacéo",
-  "top3": [
-   "REGUL-GLA-121",
-   "REGUL-GLA-100",
-   "REGUL-GLA-107"
-  ]
- },
- {
-  "symptom": "les feux lave mal, verres sales",
-  "type": "Range cooker",
-  "brand": "Kalda",
-  "top3": [
-   "CONTA-UNI-100",
-   "CONTA-UNI-149",
-   "CONTA-UNI-135"
-  ]
- },
- {
-  "symptom": "glaçons creux / petits sur la machine à glaçons",
-  "type": "Ice machine",
-  "brand": "Polarys",
+  "input": "la machine a glace fait de l'eau au lieu de glaçons TYPE_Machine_à_glaçons MARQUE_Polarys",
   "top3": [
    "ELECV-POL-100",
    "POMPE-POL-100",
    "POMPE-POL-135"
-  ]
+  ],
+  "truth": "ELECV-POL-100"
  },
  {
-  "symptom": "l'évaporateur de la vitrine pâtisserie est en bloc de glace",
-  "type": "Refrigerated display",
-  "brand": "Glacéo",
+  "input": "la machine à glaçons ne fait plus de glace TYPE_Machine_à_glaçons MARQUE_Frigonord",
+  "top3": [
+   "ELECV-FRI-100",
+   "POMPE-FRI-100",
+   "SONDE-UNI-100"
+  ],
+  "truth": "POMPE-FRI-100"
+ },
+ {
+  "input": "LE GROUPE FROID NE S'ALLUME PLUS, DISJONCTE TYPE_Groupe_de_condensation MARQUE_Inoxa",
+  "top3": [
+   "CONTA-UNI-100",
+   "REGUL-INO-100",
+   "COMP-INO-100"
+  ],
+  "truth": "CONTA-UNI-100"
+ },
+ {
+  "input": "la machine a glace afit de l'eau au lieu de glaçons TYPE_Machine_à_glaçons MARQUE_Frigonord",
+  "top3": [
+   "ELECV-FRI-100",
+   "POMPE-FRI-100",
+   "ELECV-FRI-128"
+  ],
+  "truth": "ELECV-FRI-114"
+ },
+ {
+  "input": "alarme qui sonne sur la saladette TYPE_Saladette_table_réfrigérée MARQUE_Glacéo",
+  "top3": [
+   "VEVAP-GLA-100",
+   "FLUID-UNI-100",
+   "SONDE-UNI-100"
+  ],
+  "truth": "VEVAP-GLA-100"
+ },
+ {
+  "input": "le l'armoire froide ne descend plus en dessous de 9 degrés TYPE_Armoire_réfrigérée MARQUE_Polarys",
+  "top3": [
+   "COMP-POL-100",
+   "FLUID-UNI-100",
+   "CONDO-UNI-100"
+  ],
+  "truth": "VCOND-POL-100"
+ },
+ {
+  "input": "la porte de la vitrine réfrigérée ferme mal TYPE_Vitrine_réfrigérée MARQUE_Inoxa",
+  "top3": [
+   "COMP-INO-100",
+   "REGUL-INO-100",
+   "COMP-GLA-100"
+  ],
+  "truth": "COMP-INO-100"
+ },
+ {
+  "input": "la polnge ne chauffe plus TYPE_Lave_vaisselle_à_capot MARQUE_Thermaline",
+  "top3": [
+   "SURCH-THE-100",
+   "CONTA-UNI-100",
+   "POMPE-THE-100"
+  ],
+  "truth": "CONTA-UNI-100"
+ },
+ {
+  "input": "le frigo : la porte ne tient plus TYPE_Armoire_réfrigérée MARQUE_Frigonord",
+  "top3": [
+   "JOINT-UNI-100",
+   "CHARN-UNI-100",
+   "JOINT-UNI-149"
+  ],
+  "truth": "JOINT-UNI-100"
+ },
+ {
+  "input": "la vitrine pâtisserie claque au démarrage TYPE_Vitrine_réfrigérée MARQUE_Glacéo",
+  "top3": [
+   "VCOND-GLA-100",
+   "VEVAP-GLA-100",
+   "COMP-GLA-100"
+  ],
+  "truth": "VCOND-GLA-100"
+ },
+ {
+  "input": "la porte de la CF neg ferme mal TYPE_Chambre_froide_négative MARQUE_Polarys",
+  "top3": [
+   "JOINT-UNI-100",
+   "JOINT-UNI-156",
+   "CHARN-UNI-100"
+  ],
+  "truth": "JOINT-UNI-128"
+ },
+ {
+  "input": "machine a glacon en panne TYPE_Machine_à_glaçons MARQUE_Kalda",
+  "top3": [
+   "POMPE-KAL-100",
+   "ELECV-KAL-100",
+   "REGUL-KAL-100"
+  ],
+  "truth": "ELECV-KAL-100"
+ },
+ {
+  "input": "l'évaporateur de la vitrine réfrigérée est en bloc de glace TYPE_Vitrine_réfrigérée MARQUE_Glacéo",
   "top3": [
    "SONDE-UNI-100",
    "REGUL-GLA-100",
    "SONDE-UNI-114"
-  ]
+  ],
+  "truth": "SONDE-UNI-100"
  },
  {
-  "symptom": "la saladette est a 7-8 au lieu de 3",
-  "type": "Refrigerated prep table",
-  "brand": "Glacéo",
+  "input": "fuite d'eau sous le groupe sur le toit TYPE_Groupe_de_condensation MARQUE_Frigonord",
   "top3": [
-   "VEVAP-GLA-100",
-   "SONDE-UNI-100",
-   "FLUID-UNI-100"
-  ]
- },
- {
-  "symptom": "glace sur le ventilo de la vitrine pâtisserie",
-  "type": "Refrigerated display",
-  "brand": "Frigonord",
-  "top3": [
-   "REGUL-FRI-100",
-   "SONDE-UNI-100",
-   "SONDE-UNI-107"
-  ]
- },
- {
-  "symptom": "le four mixte reste froid",
-  "type": "Combi oven",
-  "brand": "Inoxa",
-  "top3": [
-   "CONTA-UNI-100",
-   "GENVA-INO-100",
-   "ELECV-INO-100"
-  ]
- },
- {
-  "symptom": "l'extraction ne vidange plus",
-  "type": "Extraction hood",
-  "brand": "Vulcane",
-  "top3": [
-   "MOTEX-VUL-100",
-   "CONDO-UNI-100",
-   "CONTA-UNI-100"
-  ]
- },
- {
-  "symptom": "alarme haute temperature sur le congélateur (chambre) , pouvez vous passer",
-  "type": "Freezer room",
-  "brand": "Kalda",
-  "top3": [
-   "VEVAP-KAL-100",
-   "SONDE-UNI-100",
-   "REGUL-KAL-100"
-  ]
- },
- {
-  "symptom": "la machine a glace fait de l'eau au lieu de glaçons",
-  "type": "Ice machine",
-  "brand": "Glacéo",
-  "top3": [
-   "POMPE-GLA-100",
-   "ELECV-GLA-100",
-   "ELECV-GLA-107"
-  ]
- },
- {
-  "symptom": "l'armoire froide : la porte ne tient plus",
-  "type": "Refrigerated cabinet",
-  "brand": "Frigonord",
-  "top3": [
-   "JOINT-UNI-100",
-   "CHARN-UNI-100",
-   "JOINT-UNI-121"
-  ]
- },
- {
-  "symptom": "le la CF neg ne descend plus en dessous de 9 degrés",
-  "type": "Freezer room",
-  "brand": "Kalda",
-  "top3": [
-   "COMP-KAL-100",
-   "FLUID-UNI-100",
-   "FLUID-UNI-156"
-  ]
- },
- {
-  "symptom": "la vitrine est à 7-8 au lieu de 3",
-  "type": "Refrigerated display",
-  "brand": "Polarys",
-  "top3": [
-   "REGUL-POL-100",
-   "SONDE-UNI-100",
-   "VEVAP-POL-100"
-  ]
- },
- {
-  "symptom": "LA TABLE FROIDE : LA PORTE NE TIENT PLUS",
-  "type": "Refrigerated prep table",
-  "brand": "Frigonord",
-  "top3": [
-   "JOINT-UNI-100",
-   "JOINT-UNI-142",
-   "COMP-FRI-100"
-  ]
- },
- {
-  "symptom": "alarme haute temperature sur la vitrine pâtisserie , pouvez vous passer",
-  "type": "Refrigerated display",
-  "brand": "Frigonord",
-  "top3": [
-   "REGUL-FRI-100",
-   "VEVAP-FRI-100",
-   "SONDE-UNI-100"
-  ]
- },
- {
-  "symptom": "plus de glaçons !! on a un événement ce soir",
-  "type": "Ice machine",
-  "brand": "Frigonord",
-  "top3": [
-   "ELECV-FRI-100",
-   "POMPE-FRI-100",
-   "SONDE-UNI-100"
-  ]
- },
- {
-  "symptom": "la vitrine pâtisserie ne démarre plus",
-  "type": "Refrigerated display",
-  "brand": "Inoxa",
-  "top3": [
-   "REGUL-INO-100",
-   "CONDO-UNI-100",
-   "COMP-INO-100"
-  ]
- },
- {
-  "symptom": "JOINT DE PORTE ARRACHÉ SUR LE FRIGO",
-  "type": "Refrigerated cabinet",
-  "brand": "Frigonord",
-  "top3": [
-   "JOINT-UNI-100",
-   "CHARN-UNI-100",
-   "JOINT-UNI-149"
-  ]
- },
- {
-  "symptom": "le four lave mal, verres sales",
-  "type": "Combi oven",
-  "brand": "Vulcane",
-  "top3": [
-   "ELECV-VUL-100",
-   "ELECV-VUL-142",
-   "ELECV-INO-100"
-  ]
- },
- {
-  "symptom": "L'ARMOIRE POSITIVE NE DÉMARRE PLUS",
-  "type": "Refrigerated cabinet",
-  "brand": "Glacéo",
-  "top3": [
-   "REGUL-GLA-100",
-   "CONDO-UNI-100",
-   "REGUL-GLA-121"
-  ]
- },
- {
-  "symptom": "la machine a glace fait de l'eau au lieu de glaçons",
-  "type": "Ice machine",
-  "brand": "Inoxa",
-  "top3": [
-   "ELECV-INO-100",
-   "POMPE-INO-100",
-   "ELECV-INO-107"
-  ]
- },
- {
-  "symptom": "la chambre froide négative est à 12° depuis ce matin !!",
-  "type": "Freezer room",
-  "brand": "Kalda",
-  "top3": [
-   "FLUID-UNI-100",
-   "VCOND-POL-100",
-   "VCOND-KAL-100"
-  ]
- },
- {
-  "symptom": "la chambre froide + : la porte ne tient plus",
-  "type": "Cold room",
-  "brand": "Kalda",
-  "top3": [
-   "JOINT-UNI-100",
-   "CHARN-UNI-100",
-   "JOINT-UNI-170"
-  ]
- },
- {
-  "symptom": "joint de porte arraché sur l'armoire positive",
-  "type": "Refrigerated cabinet",
-  "brand": "Frigonord",
-  "top3": [
-   "JOINT-UNI-100",
-   "CHARN-UNI-100",
-   "JOINT-UNI-149"
-  ]
- },
- {
-  "symptom": "la vitrine : la porte ne tient plus",
-  "type": "Refrigerated display",
-  "brand": "Frigonord",
-  "top3": [
-   "COMP-FRI-135",
    "COMP-FRI-100",
-   "REGUL-FRI-100"
-  ]
- },
- {
-  "symptom": "LE CONGÉLATEUR (CHAMBRE) FUIT",
-  "type": "Freezer room",
-  "brand": "Kalda",
-  "top3": [
    "FILTR-UNI-100",
-   "COMP-KAL-100",
-   "REGUL-KAL-100"
-  ]
+   "FILTR-UNI-156"
+  ],
+  "truth": "FILTR-UNI-100"
  },
  {
-  "symptom": "LA CHAMBRE FROIDE + CHAUFFE, LA MARCHANDISE VA PARTIR",
-  "type": "Cold room",
-  "brand": "Inoxa",
+  "input": "la vitrine pâtisserie claqeu au démarrage TYPE_Vitrine_réfrigérée MARQUE_Inoxa",
   "top3": [
-   "COMP-INO-100",
-   "FLUID-UNI-100",
-   "VCOND-INO-100"
-  ]
+   "VCOND-INO-100",
+   "VEVAP-INO-100",
+   "COMP-INO-100"
+  ],
+  "truth": "VEVAP-INO-100"
  },
  {
-  "symptom": "plus rien sur le groupe sur le toit, écran éteint",
-  "type": "Condensing unit",
-  "brand": "Glacéo",
-  "top3": [
-   "REGUL-GLA-100",
-   "CONTA-UNI-100",
-   "COMP-GLA-100"
-  ]
- },
- {
-  "symptom": "la CF neg est a 7-8 au lieu de 3",
-  "type": "Freezer room",
-  "brand": "Kalda",
-  "top3": [
-   "SONDE-UNI-100",
-   "FLUID-UNI-100",
-   "REGUL-KAL-100"
-  ]
- },
- {
-  "symptom": "fuite d'eau sous la chambre froide",
-  "type": "Cold room",
-  "brand": "Polarys",
-  "top3": [
-   "FILTR-UNI-100",
-   "COMP-POL-100",
-   "RESIS-GLA-100"
-  ]
- },
- {
-  "symptom": "l'extraction ne démarre plus",
-  "type": "Extraction hood",
-  "brand": "Vulcane",
+  "input": "le groupe sur le toit ne démarre plus TYPE_Groupe_de_condensation MARQUE_Kalda",
   "top3": [
    "CONTA-UNI-100",
+   "REGUL-KAL-100",
+   "COMP-KAL-100"
+  ],
+  "truth": "CONTA-UNI-100"
+ },
+ {
+  "input": "le frigo ne démarre plus TYPE_Armoire_réfrigérée MARQUE_Polarys",
+  "top3": [
    "CONDO-UNI-100",
-   "MOTEX-VUL-100"
-  ]
+   "REGUL-POL-100",
+   "COMP-POL-107"
+  ],
+  "truth": "REGUL-POL-114"
  },
  {
-  "symptom": "LA CF NEG PLEINE DE GIVRE",
-  "type": "Freezer room",
-  "brand": "Frigonord",
+  "input": "la CF positive fait un bruit bizarre TYPE_Chambre_froide_positive MARQUE_Polarys",
   "top3": [
-   "RESIS-FRI-100",
-   "SONDE-UNI-100",
-   "REGUL-FRI-100"
-  ]
+   "VCOND-POL-100",
+   "VEVAP-POL-100",
+   "VCOND-GLA-100"
+  ],
+  "truth": "VEVAP-POL-100"
  },
  {
-  "symptom": "glaçons creux / petits sur la machine à glaçons",
-  "type": "Ice machine",
-  "brand": "Inoxa",
+  "input": "joint de porte arrache sur la cellule TYPE_Cellule_de_refroidissement MARQUE_Polarys",
   "top3": [
-   "POMPE-INO-100",
-   "ELECV-INO-100",
-   "ELECV-INO-114"
-  ]
- },
- {
-  "symptom": "joint de porte arrache sur le groupe froid",
-  "type": "Condensing unit",
-  "brand": "Kalda",
-  "top3": [
-   "COMP-KAL-100",
    "JOINT-UNI-100",
-   "VCOND-KAL-100"
-  ]
+   "COMP-POL-100",
+   "JOINT-UNI-135"
+  ],
+  "truth": "JOINT-UNI-100"
  },
  {
-  "symptom": "la vitrine est à 7-8 au lieu de 3",
-  "type": "Refrigerated display",
-  "brand": "Polarys",
+  "input": "LE FOUR MIXTE VIBRE ÉNORMÉMENT TYPE_Four_mixte MARQUE_Vulcane",
+  "top3": [
+   "GENVA-VUL-100",
+   "ELECV-VUL-100",
+   "GENVA-KAL-100"
+  ],
+  "truth": "GENVA-VUL-100"
+ },
+ {
+  "input": "la plonge ne chauffe plus TYPE_Lave_vaisselle_à_capot MARQUE_Inoxa",
+  "top3": [
+   "CONTA-UNI-100",
+   "SURCH-INO-100",
+   "POMPE-INO-100"
+  ],
+  "truth": "SURCH-INO-128"
+ },
+ {
+  "input": "la machine a glace ne fait plus de glace TYPE_Machine_à_glaçons MARQUE_Polarys",
+  "top3": [
+   "ELECV-POL-100",
+   "REGUL-POL-100",
+   "POMPE-POL-100"
+  ],
+  "truth": "POMPE-POL-135"
+ },
+ {
+  "input": "L'ÉVAPORATEUR DE LE TOUR RÉFRIGÉRÉ EST EN BLOC DE GLACE TYPE_Saladette_table_réfrigérée MARQUE_Polarys",
+  "top3": [
+   "SONDE-UNI-100",
+   "JOINT-UNI-100",
+   "SONDE-UNI-107"
+  ],
+  "truth": "SONDE-UNI-100"
+ },
+ {
+  "input": "la ported e le frigo ferme mal TYPE_Armoire_réfrigérée MARQUE_Kalda",
+  "top3": [
+   "JOINT-UNI-100",
+   "COMP-KAL-100",
+   "CHARN-UNI-100"
+  ],
+  "truth": "CHARN-UNI-100"
+ },
+ {
+  "input": "la vitrine réfrigérée ne s'allume plus, disjoncte TYPE_Vitrine_réfrigérée MARQUE_Polarys",
   "top3": [
    "REGUL-POL-100",
-   "SONDE-UNI-100",
-   "VEVAP-POL-100"
-  ]
+   "CONDO-UNI-100",
+   "COMP-POL-100"
+  ],
+  "truth": "COMP-POL-100"
  },
  {
-  "symptom": "plus rien sur la cellule de refroidissement, écran éteint",
-  "type": "Blast chiller",
-  "brand": "Kalda",
+  "input": "bruit tres fort sur le four mixte TYPE_Four_mixte MARQUE_Thermaline",
   "top3": [
-   "REGUL-KAL-100",
-   "REGUL-KAL-114",
-   "COMP-KAL-100"
-  ]
+   "GENVA-THE-100",
+   "GENVA-INO-100",
+   "GENVA-VUL-100"
+  ],
+  "truth": "GENVA-THE-100"
  },
  {
-  "symptom": "plus de froid dans la CF positive, on a de la marchandise dedans",
-  "type": "Cold room",
-  "brand": "Polarys",
+  "input": "le piano vibre énormément TYPE_Fourneau_plaque MARQUE_Vulcane",
+  "top3": [
+   "CONTA-UNI-100",
+   "CONTA-UNI-163",
+   "CONTA-UNI-107"
+  ],
+  "truth": "CONTA-UNI-100"
+ },
+ {
+  "input": "la vitrine pâtisserie ne demarre plus TYPE_Vitrine_réfrigérée MARQUE_Polarys",
+  "top3": [
+   "CONDO-UNI-100",
+   "COMP-POL-100",
+   "REGUL-POL-100"
+  ],
+  "truth": "REGUL-POL-100"
+ },
+ {
+  "input": "plus rien sur l'armoire positive, écran éteint TYPE_Armoire_réfrigérée MARQUE_Frigonord",
+  "top3": [
+   "CONDO-UNI-100",
+   "REGUL-FRI-100",
+   "COMP-FRI-100"
+  ],
+  "truth": "REGUL-FRI-100"
+ },
+ {
+  "input": "alarme qui sonne sur la saladette TYPE_Saladette_table_réfrigérée MARQUE_Inoxa",
   "top3": [
    "FLUID-UNI-100",
-   "VCOND-POL-100",
-   "COMP-POL-100"
-  ]
+   "VEVAP-INO-100",
+   "SONDE-UNI-100"
+  ],
+  "truth": "SONDE-UNI-100"
  },
  {
-  "symptom": "glace sur le ventilo de l'armoire froide",
-  "type": "Refrigerated cabinet",
-  "brand": "Kalda",
+  "input": "glace sur le ventilo de l'armoire froide TYPE_Armoire_réfrigérée MARQUE_Kalda",
   "top3": [
    "SONDE-UNI-100",
    "REGUL-KAL-100",
    "JOINT-UNI-100"
-  ]
+  ],
+  "truth": "REGUL-KAL-100"
  },
  {
-  "symptom": "la saladette ne démarre plus",
-  "type": "Refrigerated prep table",
-  "brand": "Inoxa",
+  "input": "LE VENTILATEUR DE LE FRIGO GRINCE TYPE_Armoire_réfrigérée MARQUE_Glacéo",
+  "top3": [
+   "VEVAP-GLA-100",
+   "VCOND-GLA-100",
+   "COMP-GLA-100"
+  ],
+  "truth": "VCOND-GLA-100"
+ },
+ {
+  "input": "le le frigo ne descend plus en dessous de 9 degrés TYPE_Armoire_réfrigérée MARQUE_Glacéo",
+  "top3": [
+   "FLUID-UNI-100",
+   "VCOND-GLA-100",
+   "FLUID-UNI-156"
+  ],
+  "truth": "FLUID-UNI-100"
+ },
+ {
+  "input": "le tour réfrigéré pleine de givre TYPE_Saladette_table_réfrigérée MARQUE_Glacéo",
+  "top3": [
+   "SONDE-UNI-100",
+   "JOINT-UNI-100",
+   "SONDE-UNI-107"
+  ],
+  "truth": "SONDE-UNI-100"
+ },
+ {
+  "input": "plus rien sur la vitrine,é cran éteint TYPE_Vitrine_réfrigérée MARQUE_Glacéo",
+  "top3": [
+   "REGUL-GLA-100",
+   "CONDO-UNI-100",
+   "COMP-GLA-100"
+  ],
+  "truth": "REGUL-GLA-100"
+ },
+ {
+  "input": "joint de porte arracéh sur la table froide TYPE_Saladette_table_réfrigérée MARQUE_Kalda",
+  "top3": [
+   "JOINT-UNI-100",
+   "VEVAP-KAL-100",
+   "COMP-KAL-100"
+  ],
+  "truth": "JOINT-UNI-100"
+ },
+ {
+  "input": "le piano ne s'allume plus, disjoncte TYPE_Fourneau_plaque MARQUE_Thermaline",
+  "top3": [
+   "CONTA-UNI-100",
+   "CONTA-UNI-149",
+   "CONTA-UNI-128"
+  ],
+  "truth": "CONTA-UNI-100"
+ },
+ {
+  "input": "l'armoire positive est à 7-8 au lieu de 3 TYPE_Armoire_réfrigérée MARQUE_Glacéo",
+  "top3": [
+   "REGUL-GLA-100",
+   "SONDE-UNI-100",
+   "VEVAP-GLA-100"
+  ],
+  "truth": "VEVAP-GLA-100"
+ },
+ {
+  "input": "l'armoire positive pleine de givre TYPE_Armoire_réfrigérée MARQUE_Kalda",
+  "top3": [
+   "SONDE-UNI-100",
+   "JOINT-UNI-100",
+   "REGUL-KAL-100"
+  ],
+  "truth": "JOINT-UNI-100"
+ },
+ {
+  "input": "urgence al chambre froide negative plus de froid TYPE_Chambre_froide_négative MARQUE_Kalda",
+  "top3": [
+   "FLUID-UNI-100",
+   "COMP-KAL-100",
+   "REGUL-KAL-100"
+  ],
+  "truth": "FLUID-UNI-100"
+ },
+ {
+  "input": "urgence la vitrine réfrigérée plus de froid TYPE_Vitrine_réfrigérée MARQUE_Kalda",
+  "top3": [
+   "FLUID-UNI-100",
+   "COMP-KAL-100",
+   "CONDO-UNI-100"
+  ],
+  "truth": "CONDO-UNI-128"
+ },
+ {
+  "input": "plus rien sur le four, écran éteint TYPE_Four_mixte MARQUE_Inoxa",
+  "top3": [
+   "REGUL-INO-100",
+   "CONTA-UNI-100",
+   "REGUL-INO-107"
+  ],
+  "truth": "CONTA-UNI-100"
+ },
+ {
+  "input": "LA CHAMBRE FROIDE NÉGATIVE AFFICHE HI DEPUIS CETTE NUTI TYPE_Chambre_froide_négative MARQUE_Polarys",
+  "top3": [
+   "VEVAP-POL-100",
+   "SONDE-UNI-100",
+   "REGUL-POL-100"
+  ],
+  "truth": "REGUL-POL-100"
+ },
+ {
+  "input": "la machine a glace ne fait plus de glace TYPE_Machine_à_glaçons MARQUE_Glacéo",
+  "top3": [
+   "ELECV-GLA-100",
+   "POMPE-GLA-100",
+   "SONDE-UNI-100"
+  ],
+  "truth": "ELECV-GLA-100"
+ },
+ {
+  "input": "LA MACHINE À GLAÇONS FAIT DE L'EAU AU LIEU DE GLAÇONS TYPE_Machine_à_glaçons MARQUE_Glacéo",
+  "top3": [
+   "ELECV-GLA-100",
+   "POMPE-GLA-100",
+   "ELECV-FRI-100"
+  ],
+  "truth": "POMPE-GLA-100"
+ },
+ {
+  "input": "le frigo ne s'allume plus, disjoncte TYPE_Armoire_réfrigérée MARQUE_Frigonord",
   "top3": [
    "CONDO-UNI-100",
-   "COMP-INO-100",
-   "REGUL-INO-100"
-  ]
+   "REGUL-FRI-100",
+   "COMP-FRI-100"
+  ],
+  "truth": "REGUL-FRI-100"
  },
  {
-  "symptom": "le frigo ne démarre plus",
-  "type": "Refrigerated cabinet",
-  "brand": "Glacéo",
+  "input": "le groupe froid ne démarre plus TYPE_Groupe_de_condensation MARQUE_Polarys",
+  "top3": [
+   "CONTA-UNI-100",
+   "REGUL-POL-100",
+   "COMP-POL-100"
+  ],
+  "truth": "REGUL-POL-100"
+ },
+ {
+  "input": "GLACE SUR LE VENTILO DE LE FRIGO TYPE_Armoire_réfrigérée MARQUE_Inoxa",
+  "top3": [
+   "REGUL-INO-100",
+   "SONDE-UNI-100",
+   "JOINT-UNI-100"
+  ],
+  "truth": "JOINT-UNI-100"
+ },
+ {
+  "input": "joint de porte arraché sur la CF neg TYPE_Chambre_froide_négative MARQUE_Polarys",
+  "top3": [
+   "JOINT-UNI-100",
+   "CHARN-UNI-100",
+   "COMP-POL-100"
+  ],
+  "truth": "JOINT-UNI-100"
+ },
+ {
+  "input": "alarme haute temperature sur le groupe froid , pouvez vou spasser TYPE_Groupe_de_condensation MARQUE_Glacéo",
+  "top3": [
+   "REGUL-GLA-100",
+   "FLUID-UNI-100",
+   "VCOND-GLA-100"
+  ],
+  "truth": "REGUL-GLA-114"
+ },
+ {
+  "input": "la machine à glaçons ne produit plus rien TYPE_Machine_à_glaçons MARQUE_Inoxa",
+  "top3": [
+   "POMPE-INO-100",
+   "ELECV-INO-100",
+   "REGUL-INO-100"
+  ],
+  "truth": "REGUL-INO-100"
+ },
+ {
+  "input": "L'ÉVAPORATEUR DE LA VITRINE EST EN BLOC DE GLACE TYPE_Vitrine_réfrigérée MARQUE_Kalda",
+  "top3": [
+   "SONDE-UNI-100",
+   "REGUL-KAL-100",
+   "SONDE-UNI-114"
+  ],
+  "truth": "SONDE-UNI-107"
+ },
+ {
+  "input": "fuite d'eau sous la plonge TYPE_Lave_vaisselle_à_capot MARQUE_Thermaline",
+  "top3": [
+   "ELECV-THE-100",
+   "POMPE-THE-107",
+   "POMPE-THE-100"
+  ],
+  "truth": "ELECV-THE-100"
+ },
+ {
+  "input": "urgence le frigo plus de froid TYPE_Armoire_réfrigérée MARQUE_Kalda",
+  "top3": [
+   "CONDO-UNI-100",
+   "COMP-KAL-100",
+   "FLUID-UNI-100"
+  ],
+  "truth": "COMP-KAL-107"
+ },
+ {
+  "input": "le frigo ne démarre plus TYPE_Armoire_réfrigérée MARQUE_Glacéo",
   "top3": [
    "REGUL-GLA-100",
    "CONDO-UNI-100",
    "REGUL-GLA-107"
-  ]
+  ],
+  "truth": "REGUL-GLA-100"
  },
  {
-  "symptom": "le lave-vaisselle fuit",
-  "type": "Hood dishwasher",
-  "brand": "Vulcane",
+  "input": "bruit très fort sur le lave vaisselle à capot TYPE_Lave_vaisselle_à_capot MARQUE_Inoxa",
   "top3": [
-   "POMPE-VUL-100",
-   "ELECV-VUL-100",
-   "ELECV-VUL-142"
-  ]
+   "POMPE-INO-100",
+   "POMPE-INO-114",
+   "POMPE-INO-128"
+  ],
+  "truth": "POMPE-INO-100"
  },
  {
-  "symptom": "plus rien sur la vitrine pâtisserie, écran éetint",
-  "type": "Refrigerated display",
-  "brand": "Glacéo",
+  "input": "bruit de ferraille sur la vitrine TYPE_Vitrine_réfrigérée MARQUE_Frigonord",
   "top3": [
-   "REGUL-GLA-100",
-   "COMP-GLA-100",
-   "CONDO-UNI-100"
-  ]
- },
- {
-  "symptom": "le tour refrigere ne s'allume plus, disjoncte",
-  "type": "Refrigerated prep table",
-  "brand": "Frigonord",
-  "top3": [
-   "CONDO-UNI-100",
+   "VEVAP-FRI-100",
    "COMP-FRI-100",
-   "CONDO-UNI-107"
-  ]
+   "VCOND-FRI-100"
+  ],
+  "truth": "VCOND-FRI-142"
  },
  {
-  "symptom": "l'armoire positive givre de partout, on a dégivré à la main 2 fois",
-  "type": "Refrigerated cabinet",
-  "brand": "Frigonord",
+  "input": "le four lave mal, verres sales TYPE_Four_mixte MARQUE_Kalda",
   "top3": [
-   "SONDE-UNI-100",
-   "REGUL-FRI-100",
-   "JOINT-UNI-100"
-  ]
+   "ELECV-KAL-100",
+   "ELECV-INO-100",
+   "ELECV-KAL-114"
+  ],
+  "truth": "ELECV-KAL-100"
  },
  {
-  "symptom": "le tour refrigere fait un bruit bizarre",
-  "type": "Refrigerated prep table",
-  "brand": "Kalda",
+  "input": "flaque devant le groupe froid tous les matins TYPE_Groupe_de_condensation MARQUE_Polarys",
   "top3": [
-   "VEVAP-KAL-100",
-   "VEVAP-KAL-114",
-   "VEVAP-INO-100"
-  ]
+   "FILTR-UNI-100",
+   "COMP-POL-100",
+   "FILTR-UNI-156"
+  ],
+  "truth": "FILTR-UNI-100"
  },
  {
-  "symptom": "la cellule de refroidissement givre de partout, on a dégivré à la main 2 fois",
-  "type": "Blast chiller",
-  "brand": "Polarys",
-  "top3": [
-   "SONDE-UNI-100",
-   "REGUL-POL-100",
-   "JOINT-UNI-100"
-  ]
- },
- {
-  "symptom": "la porte de la chambre froide négative ferme mal",
-  "type": "Freezer room",
-  "brand": "Inoxa",
+  "input": "la CF positive : la porte ne tient plus TYPE_Chambre_froide_positive MARQUE_Polarys",
   "top3": [
    "JOINT-UNI-100",
    "CHARN-UNI-100",
-   "COMP-INO-100"
-  ]
+   "CHARN-UNI-128"
+  ],
+  "truth": "CHARN-UNI-128"
  },
  {
-  "symptom": "plus de froid dans l'armoire froide, on a de la marchandise dedans",
-  "type": "Refrigerated cabinet",
-  "brand": "Inoxa",
+  "input": "la vitrine réfrigérée givre de partout, on a dégivré à la main 2 fois TYPE_Vitrine_réfrigérée MARQUE_Inoxa",
+  "top3": [
+   "SONDE-UNI-100",
+   "REGUL-INO-100",
+   "REGUL-KAL-100"
+  ],
+  "truth": "SONDE-UNI-114"
+ },
+ {
+  "input": "la vitrine réfrigérée chauffe, la marchandise va partir TYPE_Vitrine_réfrigérée MARQUE_Glacéo",
   "top3": [
    "FLUID-UNI-100",
-   "COMP-INO-100",
-   "VCOND-INO-100"
-  ]
+   "COMP-GLA-100",
+   "CONDO-UNI-100"
+  ],
+  "truth": "FLUID-UNI-100"
  },
  {
-  "symptom": "flaque devant l'extraction tous les matins",
-  "type": "Extraction hood",
-  "brand": "Kalda",
+  "input": "flaque devant le tour réfrigéré tous les matins TYPE_Saladette_table_réfrigérée MARQUE_Kalda",
   "top3": [
-   "MOTEX-KAL-100",
    "COMP-KAL-100",
-   "MOTEX-THE-100"
-  ]
+   "COMP-INO-100",
+   "JOINT-UNI-100"
+  ],
+  "truth": "COMP-KAL-100"
  },
  {
-  "symptom": "le lave vaisselle à capot ne démarre plus",
-  "type": "Hood dishwasher",
-  "brand": "Inoxa",
+  "input": "le congélateur (chambre) : la porte ne tient plus TYPE_Chambre_froide_négative MARQUE_Frigonord",
+  "top3": [
+   "JOINT-UNI-100",
+   "CHARN-UNI-100",
+   "JOINT-UNI-163"
+  ],
+  "truth": "JOINT-UNI-100"
+ },
+ {
+  "input": "URGENCE LA CELLULE PLUS DE FROID TYPE_Cellule_de_refroidissement MARQUE_Kalda",
+  "top3": [
+   "FLUID-UNI-100",
+   "COMP-KAL-100",
+   "COMP-INO-114"
+  ],
+  "truth": "FLUID-UNI-100"
+ },
+ {
+  "input": "la vitrine refrigeree ne demarre plus TYPE_Vitrine_réfrigérée MARQUE_Glacéo",
+  "top3": [
+   "REGUL-GLA-100",
+   "CONDO-UNI-100",
+   "COMP-GLA-100"
+  ],
+  "truth": "COMP-GLA-114"
+ },
+ {
+  "input": "la machine à glaçons ne produit plus rien TYPE_Machine_à_glaçons MARQUE_Frigonord",
+  "top3": [
+   "ELECV-FRI-100",
+   "POMPE-FRI-100",
+   "REGUL-FRI-100"
+  ],
+  "truth": "POMPE-FRI-100"
+ },
+ {
+  "input": "plus de glaçons !! on a un événement c esoir TYPE_Machine_à_glaçons MARQUE_Frigonord",
+  "top3": [
+   "ELECV-FRI-100",
+   "POMPE-FRI-100",
+   "SONDE-UNI-100"
+  ],
+  "truth": "SONDE-UNI-100"
+ },
+ {
+  "input": "la temperature monte dans la chambre froide TYPE_Chambre_froide_positive MARQUE_Glacéo",
+  "top3": [
+   "REGUL-GLA-100",
+   "VEVAP-GLA-100",
+   "FLUID-UNI-100"
+  ],
+  "truth": "VEVAP-GLA-100"
+ },
+ {
+  "input": "flaque devant le tour érfrigéré tous les matins TYPE_Saladette_table_réfrigérée MARQUE_Inoxa",
+  "top3": [
+   "COMP-INO-100",
+   "FILTR-UNI-100",
+   "JOINT-UNI-100"
+  ],
+  "truth": "COMP-INO-100"
+ },
+ {
+  "input": "la machine à glaçons ne fait plus de glace TYPE_Machine_à_glaçons MARQUE_Glacéo",
+  "top3": [
+   "ELECV-GLA-100",
+   "POMPE-GLA-100",
+   "SONDE-UNI-100"
+  ],
+  "truth": "POMPE-GLA-107"
+ },
+ {
+  "input": "LE LE FRIGO NE DESCEND PLUS EN DESSOUS DE 9 DEGRÉS TYPE_Armoire_réfrigérée MARQUE_Frigonord",
+  "top3": [
+   "FLUID-UNI-100",
+   "COMP-FRI-100",
+   "FLUID-UNI-156"
+  ],
+  "truth": "VCOND-FRI-100"
+ },
+ {
+  "input": "plus rien sur la vitrine, écran éteint TYPE_Vitrine_réfrigérée MARQUE_Polarys",
+  "top3": [
+   "CONDO-UNI-100",
+   "REGUL-POL-100",
+   "COMP-POL-100"
+  ],
+  "truth": "CONDO-UNI-100"
+ },
+ {
+  "input": "bruit très fort sur le four TYPE_Four_mixte MARQUE_Vulcane",
+  "top3": [
+   "GENVA-VUL-100",
+   "GENVA-INO-100",
+   "GENVA-THE-100"
+  ],
+  "truth": "GENVA-VUL-100"
+ },
+ {
+  "input": "le le frigo ne descend plus en dessous de 9 degrés TYPE_Armoire_réfrigérée MARQUE_Polarys",
+  "top3": [
+   "FLUID-UNI-100",
+   "COMP-POL-100",
+   "FLUID-UNI-156"
+  ],
+  "truth": "FLUID-UNI-100"
+ },
+ {
+  "input": "plus rien sur la vitrine réfrigérée, écran éteint TYPE_Vitrine_réfrigérée MARQUE_Kalda",
+  "top3": [
+   "COMP-KAL-100",
+   "CONDO-UNI-100",
+   "REGUL-KAL-100"
+  ],
+  "truth": "REGUL-KAL-100"
+ },
+ {
+  "input": "la porte de la cellule ferme mal TYPE_Cellule_de_refroidissement MARQUE_Glacéo",
+  "top3": [
+   "JOINT-UNI-100",
+   "COMP-GLA-100",
+   "JOINT-UNI-128"
+  ],
+  "truth": "JOINT-UNI-100"
+ },
+ {
+  "input": "glace sur le ventilo de la vitrine TYPE_Vitrine_réfrigérée MARQUE_Glacéo",
+  "top3": [
+   "SONDE-UNI-100",
+   "REGUL-GLA-100",
+   "COMP-GLA-100"
+  ],
+  "truth": "SONDE-UNI-100"
+ },
+ {
+  "input": "la vitrine réfrigérée affiche HI depuis cette nuit TYPE_Vitrine_réfrigérée MARQUE_Glacéo",
+  "top3": [
+   "VEVAP-GLA-100",
+   "SONDE-UNI-100",
+   "SONDE-UNI-114"
+  ],
+  "truth": "VEVAP-GLA-100"
+ },
+ {
+  "input": "machine a glacon en panne TYPE_Machine_à_glaçons MARQUE_Glacéo",
+  "top3": [
+   "POMPE-GLA-100",
+   "ELECV-GLA-100",
+   "REGUL-GLA-100"
+  ],
+  "truth": "ELECV-GLA-100"
+ },
+ {
+  "input": "la porte de le groupe sur le toit ferme mal TYPE_Groupe_de_condensation MARQUE_Glacéo",
+  "top3": [
+   "COMP-GLA-100",
+   "REGUL-GLA-100",
+   "COMP-POL-100"
+  ],
+  "truth": "COMP-GLA-100"
+ },
+ {
+  "input": "la cellule ne s'allume plus, disjoncte TYPE_Cellule_de_refroidissement MARQUE_Frigonord",
+  "top3": [
+   "COMP-FRI-100",
+   "REGUL-FRI-100",
+   "COMP-FRI-128"
+  ],
+  "truth": "REGUL-FRI-100"
+ },
+ {
+  "input": "le congélateur (chambre) est à 12° depuis ce amtin !! TYPE_Chambre_froide_négative MARQUE_Polarys",
+  "top3": [
+   "FLUID-UNI-100",
+   "VCOND-POL-100",
+   "COMP-POL-100"
+  ],
+  "truth": "COMP-POL-121"
+ },
+ {
+  "input": "glaçons creux / petits sur l amachine à glaçons TYPE_Machine_à_glaçons MARQUE_Kalda",
+  "top3": [
+   "ELECV-KAL-100",
+   "POMPE-KAL-100",
+   "ELECV-KAL-121"
+  ],
+  "truth": "POMPE-KAL-100"
+ },
+ {
+  "input": "l'armoire positive : la porte ne tient plus TYPE_Armoire_réfrigérée MARQUE_Polarys",
+  "top3": [
+   "JOINT-UNI-100",
+   "CHARN-UNI-100",
+   "JOINT-UNI-121"
+  ],
+  "truth": "JOINT-UNI-135"
+ },
+ {
+  "input": "le lave vaisselle à capot ne démarre plus TYPE_Lave_vaisselle_à_capot MARQUE_Inoxa",
   "top3": [
    "CONTA-UNI-100",
    "REGUL-INO-100",
    "REGUL-INO-107"
-  ]
+  ],
+  "truth": "REGUL-INO-100"
  },
  {
-  "symptom": "machine a glacon en panne",
-  "type": "Ice machine",
-  "brand": "Polarys",
+  "input": "la porte de la chambre froide + ferme mal TYPE_Chambre_froide_positive MARQUE_Frigonord",
   "top3": [
-   "POMPE-POL-100",
-   "ELECV-POL-100",
-   "SONDE-UNI-100"
-  ]
+   "JOINT-UNI-100",
+   "CHARN-UNI-100",
+   "JOINT-UNI-142"
+  ],
+  "truth": "CHARN-UNI-121"
  },
  {
-  "symptom": "la machine à glaçons fait de l'eau au lieu de glaçons",
-  "type": "Ice machine",
-  "brand": "Frigonord",
+  "input": "glace sur le ventilo de la saladette TYPE_Saladette_table_réfrigérée MARQUE_Kalda",
+  "top3": [
+   "SONDE-UNI-100",
+   "JOINT-UNI-100",
+   "SONDE-UNI-107"
+  ],
+  "truth": "JOINT-UNI-107"
+ },
+ {
+  "input": "le four mixte ne vidange plus TYPE_Four_mixte MARQUE_Inoxa",
+  "top3": [
+   "ELECV-INO-100",
+   "ELECV-INO-114",
+   "GENVA-INO-100"
+  ],
+  "truth": "ELECV-INO-100"
+ },
+ {
+  "input": "plus rien sur la cellule de refroidissement, écran éteint TYPE_Cellule_de_refroidissement MARQUE_Polarys",
+  "top3": [
+   "REGUL-POL-100",
+   "REGUL-POL-107",
+   "REGUL-INO-100"
+  ],
+  "truth": "REGUL-POL-100"
+ },
+ {
+  "input": "la chambre froide givre de partout, on a dégivré à la main 2 fois TYPE_Chambre_froide_positive MARQUE_Inoxa",
+  "top3": [
+   "RESIS-INO-100",
+   "REGUL-INO-100",
+   "JOINT-UNI-100"
+  ],
+  "truth": "RESIS-INO-121"
+ },
+ {
+  "input": "la vitrine réfrigérée est à 12° depuis ce matin !! TYPE_Vitrine_réfrigérée MARQUE_Glacéo",
+  "top3": [
+   "FLUID-UNI-100",
+   "COMP-GLA-100",
+   "VCOND-GLA-100"
+  ],
+  "truth": "VCOND-GLA-100"
+ },
+ {
+  "input": "le groupe sur le toit ne s'allume plus, disjoncte TYPE_Groupe_de_condensation MARQUE_Frigonord",
+  "top3": [
+   "CONTA-UNI-100",
+   "REGUL-FRI-100",
+   "COMP-FRI-100"
+  ],
+  "truth": "CONTA-UNI-100"
+ },
+ {
+  "input": "la temperature monte dans la celulle TYPE_Cellule_de_refroidissement MARQUE_Inoxa",
+  "top3": [
+   "VEVAP-INO-100",
+   "SONDE-UNI-100",
+   "REGUL-INO-100"
+  ],
+  "truth": "SONDE-UNI-100"
+ },
+ {
+  "input": "plus rien sur les feux, écran éteint TYPE_Fourneau_plaque MARQUE_Thermaline",
+  "top3": [
+   "CONTA-UNI-100",
+   "CONTA-UNI-135",
+   "CONTA-UNI-163"
+  ],
+  "truth": "CONTA-UNI-100"
+ },
+ {
+  "input": "URGENCE LA VITRINE PLUS DE FROID TYPE_Vitrine_réfrigérée MARQUE_Inoxa",
+  "top3": [
+   "COMP-INO-100",
+   "FLUID-UNI-100",
+   "CONDO-UNI-100"
+  ],
+  "truth": "CONDO-UNI-107"
+ },
+ {
+  "input": "les feux futi TYPE_Fourneau_plaque MARQUE_Vulcane",
+  "top3": [
+   "CONTA-UNI-100",
+   "CONTA-UNI-163",
+   "CONTA-UNI-107"
+  ],
+  "truth": "CONTA-UNI-100"
+ },
+ {
+  "input": "plus rien sur la chambre froide +, écran éteint TYPE_Chambre_froide_positive MARQUE_Frigonord",
+  "top3": [
+   "REGUL-FRI-100",
+   "COMP-FRI-100",
+   "REGUL-FRI-114"
+  ],
+  "truth": "REGUL-FRI-100"
+ },
+ {
+  "input": "plus de glaçons !! on a un événement ce soir TYPE_Machine_à_glaçons MARQUE_Frigonord",
+  "top3": [
+   "ELECV-FRI-100",
+   "POMPE-FRI-100",
+   "SONDE-UNI-100"
+  ],
+  "truth": "POMPE-FRI-100"
+ },
+ {
+  "input": "flaque devant le lave-vaisselle tous les matins TYPE_Lave_vaisselle_à_capot MARQUE_Kalda",
+  "top3": [
+   "ELECV-KAL-100",
+   "POMPE-KAL-121",
+   "POMPE-KAL-100"
+  ],
+  "truth": "POMPE-KAL-142"
+ },
+ {
+  "input": "le frigo claque au demarrage TYPE_Armoire_réfrigérée MARQUE_Inoxa",
+  "top3": [
+   "VEVAP-INO-100",
+   "VCOND-INO-100",
+   "COMP-INO-100"
+  ],
+  "truth": "VCOND-INO-100"
+ },
+ {
+  "input": "la chambre froide négative : la porte ne tient plus TYPE_Chambre_froide_négative MARQUE_Polarys",
+  "top3": [
+   "CHARN-UNI-100",
+   "JOINT-UNI-100",
+   "JOINT-UNI-149"
+  ],
+  "truth": "JOINT-UNI-114"
+ },
+ {
+  "input": "alarme haute temperatur esur la chambre froide , pouvez vous passer TYPE_Chambre_froide_positive MARQUE_Polarys",
+  "top3": [
+   "REGUL-POL-100",
+   "FLUID-UNI-100",
+   "VEVAP-KAL-100"
+  ],
+  "truth": "REGUL-POL-100"
+ },
+ {
+  "input": "MACHINE A GLACON EN PANNE TYPE_Machine_à_glaçons MARQUE_Frigonord",
+  "top3": [
+   "POMPE-FRI-100",
+   "ELECV-FRI-100",
+   "SONDE-UNI-100"
+  ],
+  "truth": "POMPE-FRI-100"
+ },
+ {
+  "input": "flaque devant le groupe froid tous les matins TYPE_Groupe_de_condensation MARQUE_Kalda",
+  "top3": [
+   "FILTR-UNI-100",
+   "COMP-KAL-100",
+   "FILTR-UNI-156"
+  ],
+  "truth": "FILTR-UNI-163"
+ },
+ {
+  "input": "l'armoire positive ne s'allume plus, disjoncte TYPE_Armoire_réfrigérée MARQUE_Kalda",
+  "top3": [
+   "REGUL-KAL-100",
+   "CONDO-UNI-100",
+   "COMP-KAL-100"
+  ],
+  "truth": "CONDO-UNI-100"
+ },
+ {
+  "input": "la CF positive ne s'allume plus, disjoncte TYPE_Chambre_froide_positive MARQUE_Glacéo",
+  "top3": [
+   "REGUL-GLA-100",
+   "REGUL-GLA-121",
+   "COMP-GLA-100"
+  ],
+  "truth": "REGUL-GLA-100"
+ },
+ {
+  "input": "plus rien sur le lave-vaisselle, écran éteint TYPE_Lave_vaisselle_à_capot MARQUE_Kalda",
+  "top3": [
+   "CONTA-UNI-100",
+   "REGUL-KAL-100",
+   "REGUL-VUL-100"
+  ],
+  "truth": "REGUL-KAL-100"
+ },
+ {
+  "input": "le groupe sur le toit pleine de givre TYPE_Groupe_de_condensation MARQUE_Polarys",
+  "top3": [
+   "REGUL-POL-100",
+   "COMP-POL-100",
+   "REGUL-FRI-100"
+  ],
+  "truth": "REGUL-POL-100"
+ },
+ {
+  "input": "LA TEMPERATURE MONTE DANS L'ARMOIRE POSITIVE TYPE_Armoire_réfrigérée MARQUE_Kalda",
+  "top3": [
+   "VEVAP-KAL-100",
+   "SONDE-UNI-100",
+   "REGUL-KAL-100"
+  ],
+  "truth": "VEVAP-KAL-100"
+ },
+ {
+  "input": "la vitrine ne démarre plus TYPE_Vitrine_réfrigérée MARQUE_Polarys",
+  "top3": [
+   "CONDO-UNI-100",
+   "REGUL-POL-100",
+   "COMP-POL-107"
+  ],
+  "truth": "CONDO-UNI-114"
+ },
+ {
+  "input": "le four reste froid TYPE_Four_mixte MARQUE_Inoxa",
+  "top3": [
+   "CONTA-UNI-100",
+   "GENVA-INO-100",
+   "GENVA-KAL-100"
+  ],
+  "truth": "CONTA-UNI-100"
+ },
+ {
+  "input": "PLUS RIEN SUR LA CELLULE DE REFROIDISSEMENT, ÉCRAN ÉTEINT TYPE_Cellule_de_refroidissement MARQUE_Glacéo",
+  "top3": [
+   "REGUL-GLA-100",
+   "COMP-GLA-100",
+   "REGUL-INO-100"
+  ],
+  "truth": "REGUL-GLA-100"
+ },
+ {
+  "input": "plus rien sur la CF positive, écran éteint TYPE_Chambre_froide_positive MARQUE_Frigonord",
+  "top3": [
+   "REGUL-FRI-100",
+   "COMP-FRI-100",
+   "CONDO-UNI-100"
+  ],
+  "truth": "REGUL-FRI-100"
+ },
+ {
+  "input": "flaque devant le four imxte tous les matins TYPE_Four_mixte MARQUE_Inoxa",
+  "top3": [
+   "ELECV-INO-100",
+   "JOINT-UNI-100",
+   "ELECV-INO-107"
+  ],
+  "truth": "JOINT-UNI-100"
+ },
+ {
+  "input": "glace sur le ventilod e l'armoire positive TYPE_Armoire_réfrigérée MARQUE_Frigonord",
+  "top3": [
+   "REGUL-FRI-100",
+   "JOINT-UNI-100",
+   "SONDE-UNI-100"
+  ],
+  "truth": "REGUL-FRI-100"
+ },
+ {
+  "input": "glaçons creux / petits sur la machine à glaçons TYPE_Machine_à_glaçons MARQUE_Frigonord",
   "top3": [
    "ELECV-FRI-100",
    "POMPE-FRI-100",
    "ELECV-FRI-114"
-  ]
+  ],
+  "truth": "ELECV-FRI-100"
  },
  {
-  "symptom": "bruit de ferraille sur la chambre froide négative",
-  "type": "Freezer room",
-  "brand": "Kalda",
+  "input": "fuite d'eau sous la vitrine pâtisserie TYPE_Vitrine_réfrigérée MARQUE_Frigonord",
   "top3": [
-   "VEVAP-KAL-100",
-   "VCOND-KAL-100",
-   "VEVAP-POL-100"
-  ]
+   "COMP-FRI-100",
+   "REGUL-FRI-100",
+   "COMP-FRI-135"
+  ],
+  "truth": "COMP-FRI-128"
  },
  {
-  "symptom": "LA PORTE DE LE TOUR RÉFIRGÉRÉ FERME MAL",
-  "type": "Refrigerated prep table",
-  "brand": "Frigonord",
+  "input": "la temperature monte dans la table froide TYPE_Saladette_table_réfrigérée MARQUE_Polarys",
+  "top3": [
+   "VEVAP-POL-100",
+   "SONDE-UNI-100",
+   "FLUID-UNI-100"
+  ],
+  "truth": "SONDE-UNI-100"
+ },
+ {
+  "input": "la table froide ne refroidit plus du tout TYPE_Saladette_table_réfrigérée MARQUE_Frigonord",
+  "top3": [
+   "CONDO-UNI-100",
+   "COMP-FRI-100",
+   "FLUID-UNI-100"
+  ],
+  "truth": "FLUID-UNI-100"
+ },
+ {
+  "input": "LA VITRINE FUIT TYPE_Vitrine_réfrigérée MARQUE_Frigonord",
+  "top3": [
+   "COMP-FRI-100",
+   "COMP-FRI-107",
+   "REGUL-FRI-100"
+  ],
+  "truth": "COMP-FRI-100"
+ },
+ {
+  "input": "le frigo ne s'allume plus, disjoncte TYPE_Armoire_réfrigérée MARQUE_Kalda",
+  "top3": [
+   "CONDO-UNI-100",
+   "REGUL-KAL-100",
+   "REGUL-KAL-107"
+  ],
+  "truth": "CONDO-UNI-100"
+ },
+ {
+  "input": "le le tour réfrigéré ne descend plus en dessous de 9 degrés TYPE_Saladette_table_réfrigérée MARQUE_Glacéo",
+  "top3": [
+   "FLUID-UNI-100",
+   "CONDO-UNI-142",
+   "CONDO-UNI-100"
+  ],
+  "truth": "COMP-GLA-100"
+ },
+ {
+  "input": "flaque devant le lave vaisselle à capot tous les matins TYPE_Lave_vaisselle_à_capot MARQUE_Kalda",
+  "top3": [
+   "ELECV-KAL-100",
+   "POMPE-KAL-100",
+   "POMPE-KAL-121"
+  ],
+  "truth": "ELECV-KAL-100"
+ },
+ {
+  "input": "la chambre froide : la porte ne tient plus TYPE_Chambre_froide_positive MARQUE_Frigonord",
   "top3": [
    "JOINT-UNI-100",
-   "JOINT-UNI-128",
-   "COMP-FRI-100"
-  ]
+   "CHARN-UNI-100",
+   "JOINT-UNI-170"
+  ],
+  "truth": "JOINT-UNI-100"
  },
  {
-  "symptom": "la porte de l'armoire froide ferme mal",
-  "type": "Refrigerated cabinet",
-  "brand": "Frigonord",
+  "input": "alarme qui sonne sur le frigo TYPE_Armoire_réfrigérée MARQUE_Frigonord",
+  "top3": [
+   "SONDE-UNI-100",
+   "FLUID-UNI-100",
+   "VEVAP-FRI-121"
+  ],
+  "truth": "FLUID-UNI-100"
+ },
+ {
+  "input": "plsu rien sur le congélateur (chambre), écran éteint TYPE_Chambre_froide_négative MARQUE_Kalda",
+  "top3": [
+   "REGUL-KAL-100",
+   "COMP-KAL-100",
+   "REGUL-POL-114"
+  ],
+  "truth": "REGUL-KAL-100"
+ },
+ {
+  "input": "le le groupe sur le toit ne descend plus en dessous de 9 degrés TYPE_Groupe_de_condensation MARQUE_Glacéo",
+  "top3": [
+   "FLUID-UNI-100",
+   "COMP-GLA-100",
+   "VCOND-GLA-100"
+  ],
+  "truth": "COMP-GLA-107"
+ },
+ {
+  "input": "le frigo clqaue au démarrage TYPE_Armoire_réfrigérée MARQUE_Polarys",
+  "top3": [
+   "VEVAP-POL-100",
+   "VCOND-POL-100",
+   "VCOND-POL-114"
+  ],
+  "truth": "VCOND-POL-107"
+ },
+ {
+  "input": "GLAÇONS CREUX / PETITS SUR LA MACHINE A GLACE TYPE_Machine_à_glaçons MARQUE_Inoxa",
+  "top3": [
+   "ELECV-INO-100",
+   "POMPE-INO-100",
+   "ELECV-INO-114"
+  ],
+  "truth": "ELECV-INO-100"
+ },
+ {
+  "input": "la porte de l'armoire froide ferme mal TYPE_Armoire_réfrigérée MARQUE_Frigonord",
   "top3": [
    "JOINT-UNI-100",
    "CHARN-UNI-100",
    "JOINT-UNI-156"
-  ]
+  ],
+  "truth": "JOINT-UNI-100"
+ },
+ {
+  "input": "le four mixte ne s'allume plus, disjoncte TYPE_Four_mixte MARQUE_Inoxa",
+  "top3": [
+   "CONTA-UNI-100",
+   "REGUL-INO-100",
+   "REGUL-INO-114"
+  ],
+  "truth": "CONTA-UNI-100"
+ },
+ {
+  "input": "bruit de ferraille sur l'armoire froide TYPE_Armoire_réfrigérée MARQUE_Polarys",
+  "top3": [
+   "VEVAP-POL-100",
+   "VCOND-POL-100",
+   "COMP-POL-100"
+  ],
+  "truth": "VCOND-POL-100"
+ },
+ {
+  "input": "la chambre froide ne démarre plus TYPE_Chambre_froide_positive MARQUE_Kalda",
+  "top3": [
+   "REGUL-KAL-100",
+   "COMP-KAL-100",
+   "REGUL-KAL-114"
+  ],
+  "truth": "REGUL-KAL-114"
+ },
+ {
+  "input": "la plonge vibre énormément TYPE_Lave_vaisselle_à_capot MARQUE_Vulcane",
+  "top3": [
+   "POMPE-VUL-100",
+   "ELECV-VUL-100",
+   "POMPE-THE-100"
+  ],
+  "truth": "POMPE-VUL-100"
+ },
+ {
+  "input": "flaque devant la plonge tous les matins TYPE_Lave_vaisselle_à_capot MARQUE_Vulcane",
+  "top3": [
+   "POMPE-VUL-100",
+   "ELECV-VUL-100",
+   "ELECV-VUL-114"
+  ],
+  "truth": "POMPE-VUL-100"
+ },
+ {
+  "input": "la machine a glaçons ne produit plus rien TYPE_Machine_à_glaçons MARQUE_Glacéo",
+  "top3": [
+   "POMPE-GLA-100",
+   "ELECV-GLA-100",
+   "REGUL-GLA-100"
+  ],
+  "truth": "POMPE-GLA-100"
+ },
+ {
+  "input": "plus de froid dans le frigo, on a de la marchandise dedans TYPE_Armoire_réfrigérée MARQUE_Glacéo",
+  "top3": [
+   "COMP-GLA-100",
+   "FLUID-UNI-100",
+   "CONDO-UNI-100"
+  ],
+  "truth": "FLUID-UNI-100"
+ },
+ {
+  "input": "la vitrine pâtisserie ne démarre plus TYPE_Vitrine_réfrigérée MARQUE_Inoxa",
+  "top3": [
+   "REGUL-INO-100",
+   "CONDO-UNI-100",
+   "COMP-INO-100"
+  ],
+  "truth": "REGUL-INO-107"
+ },
+ {
+  "input": "FLAQUE DEVANT LE FOUR MIXTE TOUS LES MATINS TYPE_Four_mixte MARQUE_Vulcane",
+  "top3": [
+   "ELECV-VUL-100",
+   "JOINT-UNI-100",
+   "ELECV-VUL-142"
+  ],
+  "truth": "JOINT-UNI-100"
+ },
+ {
+  "input": "le ventilateur de la vitrine pâtisserie grince TYPE_Vitrine_réfrigérée MARQUE_Frigonord",
+  "top3": [
+   "VEVAP-FRI-100",
+   "VCOND-FRI-100",
+   "COMP-FRI-100"
+  ],
+  "truth": "VCOND-FRI-100"
+ },
+ {
+  "input": "l amachine a glace ne produit plus rien TYPE_Machine_à_glaçons MARQUE_Glacéo",
+  "top3": [
+   "REGUL-GLA-100",
+   "ELECV-GLA-100",
+   "POMPE-GLA-100"
+  ],
+  "truth": "ELECV-GLA-100"
+ },
+ {
+  "input": "plus rien sur le groupe froid, écran éteint TYPE_Groupe_de_condensation MARQUE_Polarys",
+  "top3": [
+   "REGUL-POL-100",
+   "COMP-POL-100",
+   "CONTA-UNI-100"
+  ],
+  "truth": "REGUL-POL-100"
+ },
+ {
+  "input": "PLUS RIEN SUR LA VITRINE PÂTISSERIE, ÉCRAN ÉTEINT TYPE_Vitrine_réfrigérée MARQUE_Frigonord",
+  "top3": [
+   "REGUL-FRI-100",
+   "CONDO-UNI-100",
+   "COMP-FRI-100"
+  ],
+  "truth": "REGUL-FRI-100"
+ },
+ {
+  "input": "le congélateur (chambre) est à 7-8 au lieu de 3 TYPE_Chambre_froide_négative MARQUE_Inoxa",
+  "top3": [
+   "VEVAP-INO-100",
+   "SONDE-UNI-100",
+   "REGUL-INO-100"
+  ],
+  "truth": "REGUL-INO-100"
+ },
+ {
+  "input": "l'évaporateur de la cellule est en bloc de glace TYPE_Cellule_de_refroidissement MARQUE_Polarys",
+  "top3": [
+   "SONDE-UNI-100",
+   "REGUL-POL-100",
+   "REGUL-POL-114"
+  ],
+  "truth": "JOINT-UNI-100"
+ },
+ {
+  "input": "la vitrine réfrigérée ne démarre plus TYPE_Vitrine_réfrigérée MARQUE_Kalda",
+  "top3": [
+   "REGUL-KAL-100",
+   "CONDO-UNI-100",
+   "COMP-KAL-100"
+  ],
+  "truth": "CONDO-UNI-100"
+ },
+ {
+  "input": "la machine à glaçons fait de l'eau au lieu de glaçons TYPE_Machine_à_glaçons MARQUE_Inoxa",
+  "top3": [
+   "ELECV-INO-100",
+   "POMPE-INO-100",
+   "ELECV-INO-107"
+  ],
+  "truth": "POMPE-INO-100"
+ },
+ {
+  "input": "le groupe sur le toit fait un bruit bizarre TYPE_Groupe_de_condensation MARQUE_Frigonord",
+  "top3": [
+   "VCOND-FRI-100",
+   "COMP-FRI-100",
+   "VCOND-INO-121"
+  ],
+  "truth": "VCOND-FRI-100"
+ },
+ {
+  "input": "la CF positive ne s'allume plus, disjoncte TYPE_Chambre_froide_positive MARQUE_Kalda",
+  "top3": [
+   "REGUL-KAL-100",
+   "COMP-KAL-100",
+   "REGUL-KAL-114"
+  ],
+  "truth": "REGUL-KAL-100"
+ },
+ {
+  "input": "bruit de ferraille sur l'armoire froide TYPE_Armoire_réfrigérée MARQUE_Kalda",
+  "top3": [
+   "VCOND-KAL-100",
+   "VEVAP-KAL-100",
+   "REGUL-KAL-100"
+  ],
+  "truth": "VEVAP-KAL-100"
+ },
+ {
+  "input": "plus rien sur la cellule de refroidissement, écran éteint TYPE_Cellule_de_refroidissement MARQUE_Glacéo",
+  "top3": [
+   "REGUL-GLA-100",
+   "COMP-GLA-100",
+   "REGUL-INO-100"
+  ],
+  "truth": "COMP-GLA-107"
+ },
+ {
+  "input": "le ventilateur de l'armoire froide grince TYPE_Armoire_réfrigérée MARQUE_Polarys",
+  "top3": [
+   "VCOND-POL-100",
+   "VCOND-KAL-100",
+   "VEVAP-POL-100"
+  ],
+  "truth": "COMP-POL-100"
+ },
+ {
+  "input": "alarme qu isonne sur la vitrine TYPE_Vitrine_réfrigérée MARQUE_Kalda",
+  "top3": [
+   "COMP-KAL-100",
+   "VEVAP-KAL-100",
+   "REGUL-KAL-100"
+  ],
+  "truth": "SONDE-UNI-100"
+ },
+ {
+  "input": "la porte de l'armoire froide ferme mal TYPE_Armoire_réfrigérée MARQUE_Glacéo",
+  "top3": [
+   "JOINT-UNI-100",
+   "CHARN-UNI-100",
+   "JOINT-UNI-156"
+  ],
+  "truth": "JOINT-UNI-100"
+ },
+ {
+  "input": "le lave-vaisselle ne demarre plus TYPE_Lave_vaisselle_à_capot MARQUE_Thermaline",
+  "top3": [
+   "REGUL-THE-100",
+   "CONTA-UNI-100",
+   "POMPE-THE-100"
+  ],
+  "truth": "CONTA-UNI-114"
+ },
+ {
+  "input": "plus de glaçons !! on a un événement ce soir TYPE_Machine_à_glaçons MARQUE_Frigonord",
+  "top3": [
+   "ELECV-FRI-100",
+   "POMPE-FRI-100",
+   "SONDE-UNI-100"
+  ],
+  "truth": "SONDE-UNI-100"
+ },
+ {
+  "input": "glace sur le ventilo de la chambre froide + TYPE_Chambre_froide_positive MARQUE_Polarys",
+  "top3": [
+   "REGUL-POL-100",
+   "JOINT-UNI-100",
+   "SONDE-UNI-100"
+  ],
+  "truth": "REGUL-POL-100"
+ },
+ {
+  "input": "le lave vaisselle à capot n'atteint plus la température, on est en plein service TYPE_Lave_vaisselle_à_capot MARQUE_Inoxa",
+  "top3": [
+   "CONTA-UNI-100",
+   "SURCH-INO-100",
+   "RESIS-INO-100"
+  ],
+  "truth": "CONTA-UNI-100"
+ },
+ {
+  "input": "plus rien sur le four mixte, écran éteint TYPE_Four_mixte MARQUE_Vulcane",
+  "top3": [
+   "CONTA-UNI-100",
+   "REGUL-VUL-100",
+   "GENVA-VUL-100"
+  ],
+  "truth": "REGUL-VUL-156"
+ },
+ {
+  "input": "la plonge lave mal, verres sales TYPE_Lave_vaisselle_à_capot MARQUE_Inoxa",
+  "top3": [
+   "BRAS-INO-100",
+   "ELECV-INO-100",
+   "POMPE-INO-100"
+  ],
+  "truth": "POMPE-INO-100"
+ },
+ {
+  "input": "la machine a glaçons ne produit plus rien TYPE_Machine_à_glaçons MARQUE_Inoxa",
+  "top3": [
+   "POMPE-INO-100",
+   "ELECV-INO-100",
+   "REGUL-INO-100"
+  ],
+  "truth": "POMPE-INO-100"
+ },
+ {
+  "input": "la machine a glace ne fait plus de glace TYPE_Machine_à_glaçons MARQUE_Frigonord",
+  "top3": [
+   "POMPE-FRI-100",
+   "ELECV-FRI-100",
+   "SONDE-UNI-100"
+  ],
+  "truth": "POMPE-FRI-100"
+ },
+ {
+  "input": "URGENCE LE TOUR RÉRFIGÉRÉ PLUS DE FROID TYPE_Saladette_table_réfrigérée MARQUE_Kalda",
+  "top3": [
+   "FLUID-UNI-100",
+   "COMP-KAL-100",
+   "VEVAP-KAL-100"
+  ],
+  "truth": "CONDO-UNI-100"
+ },
+ {
+  "input": "plus rien sur la chambre froide négative, écran éteint TYPE_Chambre_froide_négative MARQUE_Glacéo",
+  "top3": [
+   "REGUL-GLA-100",
+   "COMP-GLA-100",
+   "REGUL-KAL-100"
+  ],
+  "truth": "REGUL-GLA-100"
+ },
+ {
+  "input": "le lave vaisselle à capot ne chauffe plus TYPE_Lave_vaisselle_à_capot MARQUE_Inoxa",
+  "top3": [
+   "SURCH-INO-100",
+   "CONTA-UNI-100",
+   "CONTA-UNI-114"
+  ],
+  "truth": "SURCH-INO-100"
+ },
+ {
+  "input": "la vitrine pâtisserie ne demarre plus TYPE_Vitrine_réfrigérée MARQUE_Glacéo",
+  "top3": [
+   "REGUL-GLA-100",
+   "CONDO-UNI-100",
+   "COMP-GLA-100"
+  ],
+  "truth": "CONDO-UNI-100"
+ },
+ {
+  "input": "le frigo claque au démarraeg TYPE_Armoire_réfrigérée MARQUE_Kalda",
+  "top3": [
+   "VEVAP-KAL-100",
+   "VCOND-KAL-100",
+   "COMP-KAL-100"
+  ],
+  "truth": "VCOND-KAL-100"
+ },
+ {
+  "input": "l'armoire froide givre de partout, on a dégivré à la main 2 fois TYPE_Armoire_réfrigérée MARQUE_Glacéo",
+  "top3": [
+   "SONDE-UNI-100",
+   "JOINT-UNI-100",
+   "REGUL-GLA-100"
+  ],
+  "truth": "SONDE-UNI-100"
+ },
+ {
+  "input": "flaque devant l'armoire froide tous les matins TYPE_Armoire_réfrigérée MARQUE_Frigonord",
+  "top3": [
+   "COMP-FRI-100",
+   "COMP-KAL-100",
+   "COMP-INO-100"
+  ],
+  "truth": "COMP-FRI-100"
+ },
+ {
+  "input": "machine a glacon en panne TYPE_Machine_à_glaçons MARQUE_Polarys",
+  "top3": [
+   "POMPE-POL-100",
+   "ELECV-POL-100",
+   "SONDE-UNI-100"
+  ],
+  "truth": "ELECV-POL-100"
+ },
+ {
+  "input": "glaçons creux / petits sur la machine a glace TYPE_Machine_à_glaçons MARQUE_Inoxa",
+  "top3": [
+   "ELECV-INO-100",
+   "POMPE-INO-100",
+   "ELECV-INO-114"
+  ],
+  "truth": "ELECV-INO-100"
+ },
+ {
+  "input": "FUITE D'EAU SOUS LE FRIGO TYPE_Armoire_réfrigérée MARQUE_Inoxa",
+  "top3": [
+   "COMP-INO-100",
+   "VEVAP-INO-100",
+   "FILTR-UNI-100"
+  ],
+  "truth": "COMP-INO-100"
+ },
+ {
+  "input": "la vitrine pâtisserie ne démarre plus TYPE_Vitrine_réfrigérée MARQUE_Frigonord",
+  "top3": [
+   "REGUL-FRI-100",
+   "CONDO-UNI-100",
+   "COMP-FRI-100"
+  ],
+  "truth": "CONDO-UNI-100"
+ },
+ {
+  "input": "machine a glacon en panne TYPE_Machine_à_glaçons MARQUE_Frigonord",
+  "top3": [
+   "POMPE-FRI-100",
+   "ELECV-FRI-100",
+   "SONDE-UNI-100"
+  ],
+  "truth": "POMPE-FRI-100"
+ },
+ {
+  "input": "joint de porte arrache sur la table froide TYPE_Saladette_table_réfrigérée MARQUE_Frigonord",
+  "top3": [
+   "JOINT-UNI-100",
+   "COMP-FRI-100",
+   "JOINT-UNI-107"
+  ],
+  "truth": "JOINT-UNI-142"
+ },
+ {
+  "input": "bruit de ferraille sur la cellule de refroidissement TYPE_Cellule_de_refroidissement MARQUE_Frigonord",
+  "top3": [
+   "VEVAP-FRI-100",
+   "VEVAP-FRI-114",
+   "COMP-FRI-100"
+  ],
+  "truth": "VEVAP-FRI-100"
+ },
+ {
+  "input": "bruit de ferraille sur l'armoire froide TYPE_Armoire_réfrigérée MARQUE_Frigonord",
+  "top3": [
+   "VEVAP-FRI-100",
+   "VCOND-FRI-100",
+   "VCOND-FRI-107"
+  ],
+  "truth": "VEVAP-FRI-100"
+ },
+ {
+  "input": "le frigo : la porte ne tient plus TYPE_Armoire_réfrigérée MARQUE_Inoxa",
+  "top3": [
+   "JOINT-UNI-100",
+   "CHARN-UNI-100",
+   "COMP-INO-100"
+  ],
+  "truth": "JOINT-UNI-100"
+ },
+ {
+  "input": "l'armoire froide : la porte ne tient plus TYPE_Armoire_réfrigérée MARQUE_Inoxa",
+  "top3": [
+   "JOINT-UNI-100",
+   "CHARN-UNI-100",
+   "JOINT-UNI-121"
+  ],
+  "truth": "CHARN-UNI-100"
+ },
+ {
+  "input": "LE FOUR NE S'ALLUME PLUS, DISJONCTE TYPE_Four_mixte MARQUE_Inoxa",
+  "top3": [
+   "CONTA-UNI-100",
+   "REGUL-INO-100",
+   "REGUL-INO-114"
+  ],
+  "truth": "CONTA-UNI-121"
+ },
+ {
+  "input": "le la vitrine ne descend plus en dessous de 9 degrés TYPE_Vitrine_réfrigérée MARQUE_Frigonord",
+  "top3": [
+   "CONDO-UNI-100",
+   "FLUID-UNI-100",
+   "COMP-FRI-100"
+  ],
+  "truth": "COMP-FRI-128"
+ },
+ {
+  "input": "le groupe froid claque au démarraeg TYPE_Groupe_de_condensation MARQUE_Frigonord",
+  "top3": [
+   "VCOND-FRI-100",
+   "COMP-FRI-100",
+   "REGUL-FRI-100"
+  ],
+  "truth": "VCOND-FRI-142"
+ },
+ {
+  "input": "JOINT DE PORTE ARRACHÉ SUR LA VITRINE RÉFRIGÉRÉE TYPE_Vitrine_réfrigérée MARQUE_Glacéo",
+  "top3": [
+   "COMP-GLA-100",
+   "COMP-GLA-114",
+   "JOINT-UNI-100"
+  ],
+  "truth": "COMP-GLA-121"
+ },
+ {
+  "input": "alarme haute temperature sur le congélateur (chambre) , pouvez vous passer TYPE_Chambre_froide_négative MARQUE_Kalda",
+  "top3": [
+   "VEVAP-KAL-100",
+   "SONDE-UNI-100",
+   "REGUL-KAL-100"
+  ],
+  "truth": "FLUID-UNI-100"
+ },
+ {
+  "input": "la porte de le groupe froid ferme mal TYPE_Groupe_de_condensation MARQUE_Glacéo",
+  "top3": [
+   "COMP-GLA-100",
+   "COMP-POL-100",
+   "REGUL-GLA-100"
+  ],
+  "truth": "COMP-GLA-100"
  }
 ]
