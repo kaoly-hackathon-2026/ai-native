@@ -12,6 +12,7 @@
     "types": "next typegen && tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
+    "test:voice": "VOICE_LIVE=1 node --env-file=.env.local node_modules/vitest/vitest.mjs run tests/voice/live.test.ts",
     "check": "npm run types && npm run lint && npm run test"
   },
   "dependencies": {
