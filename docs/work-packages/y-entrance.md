@@ -22,7 +22,7 @@ One thick `live`-blue route runs across the ground and **links the four places i
 | 1 | A restaurant front with an awning, a phone ringing above it | Customer | `/call` | "Call Brévane" · "Get your real time slot, or report a breakdown." |
 | 2 | **The van**, on the route, larger than the rest | Technician | `/route/E097` | "My next stop" · the real next stop from the data ("13:30 · Grand Hôtel des Voyageurs Sud 49") · **`<Tag tone="live">Start here</Tag>`** |
 | 3 | An office building with a screen on its wall | Office | `/activity` | "Today, live" · "51 visits planned today, in Paris and Lyon" (from the data) |
-| 4 | A desk with an open letter, the snowflake on it | Marion, CEO | `/monday` | "This Monday's message" · "Three amounts, three decisions" |
+| 4 | A desk with an open letter, the snowflake on it | Accounts and collections | `/office` | "Invoices and reminders" · the overdue amount never chased, from `followUps()` |
 
 - Each place has a **bubble pinned above it** by a thin stem: who (small, `muted`), the title (large, medium), one line, an arrow. White, round, shadowed. The technician's is larger and carries the only colour.
 - **The whole place and its bubble are one link.** Hover or focus lifts the object a few pixels, thickens the route under it and turns its bubble's arrow blue. `data-sound="open"`.

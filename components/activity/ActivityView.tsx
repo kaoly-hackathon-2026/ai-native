@@ -36,7 +36,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const bySlot = (a: Stop, b: Stop) => a.slot.localeCompare(b.slot);
 
 /** The scheduler's one view: the day on the map, and what needs a person in one floating panel. */
-export function ActivityView({ stops: initial, context, today, mayBeDone = {} }: { stops: Stop[]; context: PlanningContext; today: string; mayBeDone?: Record<string, EarlierReturn> }) {
+export function ActivityView({ stops: initial, context: planning, today, mayBeDone = {} }: { stops: Stop[]; context: PlanningContext; today: string; mayBeDone?: Record<string, EarlierReturn> }) {
   const { events, error, send } = useLiveEvents("Office");
   const days = useMemo(() => [...new Set(initial.map((s) => s.date))].sort(), [initial]);
   const [branch, setBranch] = useState<BranchFilter>("all");
@@ -53,11 +53,16 @@ export function ActivityView({ stops: initial, context, today, mayBeDone = {} }:
 
   const stops = useMemo(() => applyEvents(initial, events), [initial, events]);
   const reported = useMemo(() => reportedStopIds(events), [events]);
-  const logged = useMemo(() => events.filter((e): e is Logged => e.kind === "breakdown_logged").slice(-3).reverse(), [events]);
+  const calls = useMemo(() => events.filter((e): e is Logged => e.kind === "breakdown_logged").slice(-12), [events]);
+  // Breakdowns logged by the phone assistant and not booked yet: the three latest.
+  const logged = useMemo(() => {
+    const booked = new Set(events.flatMap((e) => (e.kind === "breakdown_scheduled" ? [e.loggedId] : [])));
+    return calls.filter((e) => !booked.has(e.id)).slice(-3).reverse();
+  }, [calls, events]);
 
-  // A breakdown logged by the phone assistant: find where the customer is, once.
+  // A breakdown logged by the phone assistant: find where the customer is, once. Booked ones too, to show their visit on the map.
   useEffect(() => {
-    for (const { customerId, machineId } of logged) {
+    for (const { customerId, machineId } of calls) {
       if (asked.current.has(customerId)) continue;
       asked.current.add(customerId);
       const query = new URLSearchParams({ customer: customerId, ...(machineId ? { machine: machineId } : {}) });
@@ -66,11 +71,17 @@ export function ActivityView({ stops: initial, context, today, mayBeDone = {} }:
         .then((found) => found && setLookups((known) => ({ ...known, [customerId]: found })))
         .catch(() => asked.current.delete(customerId));
     }
-  }, [logged]);
+  }, [calls]);
+
+  // Customers who called are not all in today's schedule: what the lookup found joins what the planning knows.
+  const context = useMemo<PlanningContext>(
+    () => ({ ...planning, customers: { ...Object.fromEntries(Object.entries(lookups).map(([id, found]) => [id, found.customer])), ...planning.customers } }),
+    [planning, lookups],
+  );
 
   const decisions = useMemo(
-    () => decisionsOf({ stops, context, logged, lookups, events, mayBeDone, day, reported, branch }),
-    [stops, context, logged, lookups, events, mayBeDone, day, reported, branch],
+    () => decisionsOf({ stops, context, logged, lookups, events, mayBeDone, day, reported, branch, days }),
+    [stops, context, logged, lookups, events, mayBeDone, day, reported, branch, days],
   );
   const current = decisions.find((d) => d.id === selected) ?? null;
   const place = useCallback((stop: Stop | undefined): Point | null => {
@@ -149,6 +160,7 @@ export function ActivityView({ stops: initial, context, today, mayBeDone = {} }:
     setFocused(null);
     if (decision.kind === "group") setDay(decision.group.date);
     if (decision.kind === "part") setDay(decision.item.stop.date);
+    if (decision.kind === "logged" && decision.options[0]) setDay(decision.options[0].date);
   };
 
   /** Saved first; then the sound, the folded card and the map follow. */
@@ -286,7 +298,25 @@ export function ActivityView({ stops: initial, context, today, mayBeDone = {} }:
                           send({ kind: "trip_checked", stopId: decision.stop.id, answer }),
                         )
                       }
-                      onAccept={() => {
+                      onAccept={(option) => {
+                        if (decision.kind === "logged" && option && decision.branch) {
+                          const { event, branch: home } = decision;
+                          const name = lookups[event.customerId]?.customer.name ?? "The customer";
+                          void commit(decision, `${name}: visit booked ${dayLabel(option.date)}, ${option.slot.slice(0, 5)}, with ${technicianName(context, option.technicianId).replace(/\.$/, "")}.`, async () => {
+                            await send({
+                              kind: "breakdown_scheduled",
+                              loggedId: event.id,
+                              customerId: event.customerId,
+                              machineId: event.machineId,
+                              priority: event.priority,
+                              branch: home,
+                              technicianId: option.technicianId,
+                              date: option.date,
+                              slot: option.slot,
+                            });
+                            setDay(option.date);
+                          });
+                        }
                         if (decision.kind === "part")
                           void commit(decision, `Return scheduled for ${context.customers[decision.item.stop.customerId]?.name}.`, () => send({ kind: "return_scheduled", stopId: decision.item.stop.id }));
                         if (decision.kind === "group")

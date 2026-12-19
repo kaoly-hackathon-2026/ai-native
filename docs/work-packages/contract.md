@@ -51,7 +51,7 @@ A discreet button resets the space. Spaces expire after 24 h.
 | `/labels` | Printable QR codes | C |
 | `/call` | Customer: talk to the assistant | E |
 | `/activity` | Scheduler, management | F |
-| `/office` | Drafts to approve | G |
+| `/office` | Invoices and reminders (accounts and collections) | G |
 | `/monday` | Marion's message | G |
 | `POST /api/report`, `/api/transcribe` | | D |
 | `POST /api/assistant`, `/api/assistant/speech` | Start a call or say something; speak the last answer | E |

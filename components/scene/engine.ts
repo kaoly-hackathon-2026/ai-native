@@ -323,6 +323,8 @@ export function startEngine(input: EngineInput): Engine {
   let running = false;
   let failed = false;
   let last = performance.now();
+  let drawnSize: [number, number] = [0, 0];
+  let ratio = renderer.getPixelRatio();
   const speed = { time: 0, frames: 0 };
   const pulseOne = new Object3D();
 
@@ -331,7 +333,10 @@ export function startEngine(input: EngineInput): Engine {
     const { frame, animated } = input.read();
     width = Math.max(canvas.clientWidth, 1);
     height = Math.max(canvas.clientHeight, 1);
-    renderer.setSize(width, height, false);
+    if (width !== drawnSize[0] || height !== drawnSize[1]) {
+      drawnSize = [width, height];
+      renderer.setSize(width, height, false);
+    }
 
     // Vans first: a followed van moves the camera.
     const vanLength = current ? SIZE.van * growth(current.scale, width, height) * current.scale : SIZE.van;
@@ -529,9 +534,11 @@ export function startEngine(input: EngineInput): Engine {
       speed.time += step;
       speed.frames += 1;
       if (speed.time >= SLOW.window) {
-        if (speed.time / speed.frames > SLOW.frame) {
-          failed = true;
-          input.onFail();
+        // A slow device draws fewer pixels: the film never stops half way for a still page.
+        if (speed.time / speed.frames > SLOW.frame && ratio > 1) {
+          ratio = Math.max(1, ratio - 0.5);
+          renderer.setPixelRatio(ratio);
+          drawnSize = [0, 0];
         }
         speed.time = speed.frames = 0;
       }

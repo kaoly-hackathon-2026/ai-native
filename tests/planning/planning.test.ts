@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { allStops, getStop } from "@/lib/data";
+import { allCustomers, allStops, getStop } from "@/lib/data";
+import { bookingOptions } from "@/lib/planning/booking";
 import { findGroups } from "@/lib/planning/grouping";
 import { suggestGroups, planningContext } from "@/lib/planning/group";
-import { applyEvents, MAX_PER_DAY, requiredSkill } from "@/lib/planning/plan";
+import { applyEvents, bookedStopId, MAX_PER_DAY, requiredSkill } from "@/lib/planning/plan";
 import { releasableReturns } from "@/lib/planning/stock";
 import type { EventContent, LiveEvent, Stop } from "@/lib/types";
 
@@ -10,18 +11,29 @@ const stops = allStops();
 const context = planningContext(stops);
 const event = (content: EventContent): LiveEvent => ({ id: crypto.randomUUID(), at: "2026-12-01T09:30:00Z", author: "test", ...content }) as LiveEvent;
 
-describe("parts already in the warehouse", () => {
-  it("finds 17 of the 43 waiting visits, after keeping stock for scheduled returns (scripts/hidden_findings.py)", () => {
+describe("parts already in the company", () => {
+  it("finds 24 of the 43 waiting visits, after keeping stock for scheduled returns (scripts/hidden_findings.py)", () => {
     const found = releasableReturns(stops, context);
     expect(stops.filter((s) => s.status === "waiting_for_part")).toHaveLength(43);
-    expect(found).toHaveLength(17);
-    expect(found.filter((r) => r.stop.priority === "P1")).toHaveLength(6);
-    expect(found.filter((r) => r.from === r.stop.branch)).toHaveLength(14);
+    expect(found).toHaveLength(24);
+    expect(found.filter((r) => r.stop.priority === "P1")).toHaveLength(9);
+    expect(found.filter((r) => !r.van && r.from === r.stop.branch)).toHaveLength(14);
+    expect(found.filter((r) => !r.van && r.from !== r.stop.branch)).toHaveLength(3);
+    expect(found.filter((r) => r.van)).toHaveLength(7);
+  });
+
+  it("takes from a colleague's van only what it holds above its kit, in the same branch", () => {
+    for (const r of releasableReturns(stops, context).filter((r) => r.van)) {
+      expect(r.van).not.toBe(r.stop.technicianId);
+      expect(context.technicians[r.van!]?.branch).toBe(r.stop.branch);
+      expect(r.unitsLeft).toBeGreaterThanOrEqual(0);
+      expect(r.unitsLeft).toBeLessThan(context.vanSpare[r.part]![r.van!]!);
+    }
   });
 
   it("never promises the same unit twice", () => {
     const used = new Map<string, number>();
-    for (const r of releasableReturns(stops, context)) used.set(`${r.part}|${r.from}`, (used.get(`${r.part}|${r.from}`) ?? 0) + 1);
+    for (const r of releasableReturns(stops, context).filter((r) => !r.van)) used.set(`${r.part}|${r.from}`, (used.get(`${r.part}|${r.from}`) ?? 0) + 1);
     const reserved = stops.filter((s) => s.type === "return" && s.status === "scheduled" && s.expectedPart).length;
     expect(reserved).toBeGreaterThan(0);
     for (const [key, count] of used) {
@@ -35,7 +47,7 @@ describe("parts already in the warehouse", () => {
     const after = applyEvents(stops, [event({ kind: "return_scheduled", stopId: first.stop.id })]);
     expect(after.find((s) => s.id === first.stop.id)?.status).toBe("scheduled");
     expect(releasableReturns(after, context).map((r) => r.stop.id)).not.toContain(first.stop.id);
-    expect(releasableReturns(after, context).length).toBeLessThanOrEqual(16);
+    expect(releasableReturns(after, context).length).toBeLessThanOrEqual(23);
   });
 });
 
@@ -107,5 +119,38 @@ describe("groups of visits", () => {
   it("never moves a visit waiting for a part or in progress", () => {
     const moved = groups.flatMap((g) => g.moves.map((m) => ofStop(m.stopId)));
     expect(moved.every((s: Stop) => s.status === "scheduled")).toBe(true);
+  });
+});
+
+describe("booking a breakdown logged by the phone assistant", () => {
+  const days = [...new Set(stops.map((s) => s.date))].sort();
+  const customer = allCustomers().find((c) => c.branch === "Lyon")!;
+  const base = { stops, context, branch: customer.branch, at: customer, days } as const;
+
+  it("offers free slots of the customer's branch and trade, never one already taken or started", () => {
+    const options = bookingOptions({ ...base, machineType: "Combi oven", priority: "P1" });
+    expect(options.length).toBeGreaterThan(0);
+    for (const o of options) {
+      const technician = context.technicians[o.technicianId]!;
+      expect(technician.branch).toBe("Lyon");
+      expect(technician.skill).toBe("kitchen");
+      expect(stops.some((s) => s.technicianId === o.technicianId && s.date === o.date && s.slot === o.slot)).toBe(false);
+      expect(o.date > "2026-12-01" || o.slot >= "10:00").toBe(true);
+    }
+  });
+
+  it("keeps today for urgent breakdowns", () => {
+    for (const o of bookingOptions({ ...base, machineType: null, priority: "P2" })) expect(o.date > "2026-12-01").toBe(true);
+  });
+
+  it("adds the booked visit to the schedule once, and the phone assistant then sees it", () => {
+    const option = bookingOptions({ ...base, machineType: null, priority: "P1" })[0]!;
+    const logged = event({ kind: "breakdown_logged", customerId: customer.id, machineId: null, symptom: "La vitrine ne refroidit plus", priority: "P1", parts: [] });
+    const booked = event({ kind: "breakdown_scheduled", loggedId: logged.id, customerId: customer.id, machineId: null, priority: "P1", branch: "Lyon", ...option });
+    const after = applyEvents(stops, [logged, booked, booked]);
+    const added = after.filter((s) => s.id === bookedStopId(logged.id));
+    expect(added).toHaveLength(1);
+    expect(added[0]).toMatchObject({ customerId: customer.id, technicianId: option.technicianId, date: option.date, slot: option.slot, type: "breakdown", frenchNote: "La vitrine ne refroidit plus" });
+    expect(after).toHaveLength(stops.length + 1);
   });
 });

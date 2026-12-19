@@ -94,8 +94,8 @@ Fictional 150-person French company installing and repairing commercial refriger
 
 1. **Field**: a web page, "my next stop", with one big button to report. Replaces paper and the Paris app. Scans the machine's QR code, gives **one** suggestion for the customer.
 2. **Phone assistant**: answers customers, gives the real slot, logs breakdowns, chooses the parts to load.
-3. **Office**: one live activity view, plus drafts (invoices, follow-ups, renewals) a human approves.
-4. **Marion**: one Monday message.
+3. **Office**: one live activity view. A breakdown logged by the phone assistant is booked there: the code proposes a technician and a slot, a person accepts.
+4. **Accounts and collections**: invoices, reminders, renewals, written as drafts a person approves. Marion's Monday message stays at `/monday`, reached from there.
 
 **The model understands, the code calculates.** A human approves anything that commits the company. Nothing is sent to fictional contacts.
 

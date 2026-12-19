@@ -7,6 +7,7 @@ import { Icon } from "@/components/ui/Icon";
 import { SoundToggle } from "@/components/ui/Sounds";
 import { TODAY } from "@/lib/clock";
 import { getCustomer, stopsOn } from "@/lib/data";
+import { followUps } from "@/lib/followups/facts";
 
 export const metadata: Metadata = { title: "The app · coldflow.ai" };
 
@@ -22,6 +23,7 @@ export default function AppEntrance() {
   const hints = {
     technician: first && customer ? `${first.slot.slice(0, 5)} · ${customer}` : "Today's route, stop by stop",
     office: `${stopsOn(TODAY).length} visits planned today, in Paris and Lyon`,
+    accounts: `€${Math.round(followUps().totals.neverChased.inclVat / 1000)}k overdue and never chased`,
   };
 
   return (

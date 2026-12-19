@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { IconBadge, Tag } from "@/components/ui/Tag";
 import { longDate } from "@/lib/format";
+import type { BookingOption } from "@/lib/planning/booking";
 import { technicianName, WAREHOUSE, type PlanningContext } from "@/lib/planning/plan";
 import type { Priority, Stop } from "@/lib/types";
 import { LOOK, type Decision, type Lookup } from "./decisions";
@@ -30,10 +32,14 @@ export function DecisionCard({
   open: boolean;
   busy: boolean;
   onToggle: () => void;
-  onAccept: () => void;
+  /** For a breakdown just logged, the booking option the office chose. */
+  onAccept: (option?: BookingOption) => void;
   onAnswer: (answer: "keep" | "already_done") => void;
 }) {
   const look = LOOK[decision.kind];
+  const [pick, setPick] = useState(0);
+  const options = decision.kind === "logged" ? decision.options : [];
+  const option = options[pick % Math.max(options.length, 1)];
   const { sentence, detail, tag } = words(decision, context, stops, lookup, open);
   const show = (
     <Button look="quiet" onClick={onToggle} aria-pressed={open} className="text-ink">
@@ -57,6 +63,25 @@ export function DecisionCard({
         </span>
       </button>
       {detail && <div className="flex flex-col gap-1 pl-12 text-muted max-[420px]:pl-0">{detail}</div>}
+      {decision.kind === "logged" && (
+        <div aria-live="polite" className="ml-12 flex items-start gap-3 rounded-block bg-live-soft px-3 py-2.5 text-ink max-[420px]:ml-0">
+          <Icon name="calendar" size={20} className="mt-0.5 shrink-0 text-live" />
+          {option ? (
+            <span>
+              <span className="font-medium">
+                {longDate(option.date)}, {option.slot.replace("-", " to ")} · {technicianName(context, option.technicianId)}
+              </span>
+              <br />
+              <span className="text-muted">
+                {option.km === null ? "Free that day." : option.km <= 1 ? "Already working next door that day." : `Already working ${option.km} km away that day.`}
+                {options.length > 1 ? ` Option ${(pick % options.length) + 1} of ${options.length}.` : ""}
+              </span>
+            </span>
+          ) : (
+            <span className="text-muted">{lookup ? "No free slot this week for the right technician. Call the customer back." : "Finding the customer…"}</span>
+          )}
+        </div>
+      )}
       <div className="flex flex-wrap items-center gap-2 pl-12 max-[420px]:pl-0">
         {decision.kind === "check" ? (
           <>
@@ -68,10 +93,23 @@ export function DecisionCard({
             </Button>
           </>
         ) : decision.kind === "logged" ? (
-          show
+          <>
+            {option && (
+              <Button look="primary" onClick={() => onAccept(option)} disabled={busy} className="min-h-11 px-4 text-base">
+                {busy ? "Saving" : "Book this visit"}
+              </Button>
+            )}
+            {options.length > 1 && (
+              <Button look="quiet" onClick={() => setPick((n) => n + 1)} disabled={busy} className="text-ink">
+                <Icon name="clock" size={18} />
+                Another option
+              </Button>
+            )}
+            {show}
+          </>
         ) : (
           <>
-            <Button look={open ? "primary" : "secondary"} onClick={onAccept} disabled={busy} className="min-h-11 px-4 text-base">
+            <Button look={open ? "primary" : "secondary"} onClick={() => onAccept()} disabled={busy} className="min-h-11 px-4 text-base">
               {busy ? "Saving" : decision.kind === "part" ? "Schedule the return" : "Accept the group"}
             </Button>
             {show}
@@ -124,10 +162,14 @@ function words(decision: Decision, context: PlanningContext, stops: Stop[], look
     }
     case "part": {
       const { item } = decision;
+      const part = (context.partNames[item.part] ?? "part").toLowerCase();
+      const customer = context.customers[item.stop.customerId]?.name;
       const place = item.from === item.stop.branch ? WAREHOUSE[item.from] : `${WAREHOUSE[item.from]}, at the other branch`;
       return {
-        tag: "Part in stock",
-        sentence: `The ${(context.partNames[item.part] ?? "part").toLowerCase()} for ${context.customers[item.stop.customerId]?.name} is in ${place}. Schedule the return.`,
+        tag: item.van ? "Part in a van" : "Part in stock",
+        sentence: item.van
+          ? `${technicianName(context, item.van)} has a spare ${part} in their van, for ${customer}. Schedule the return.`
+          : `The ${part} for ${customer} is in ${place}. Schedule the return.`,
         detail: (
           <p>
             {PRIORITY[item.stop.priority]} · {when(item.stop, context)}

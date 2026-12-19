@@ -1,5 +1,6 @@
 import type { IconName } from "@/components/ui/Icon";
 import type { Tone } from "@/components/ui/Tag";
+import { bookingOptions, type BookingOption } from "@/lib/planning/booking";
 import { findGroups, type StopGroup } from "@/lib/planning/grouping";
 import type { PlanningContext } from "@/lib/planning/plan";
 import { releasableReturns, type ReleasableReturn } from "@/lib/planning/stock";
@@ -22,7 +23,8 @@ export interface EarlierReturn {
 }
 
 export type Decision =
-  | { kind: "logged"; id: string; branch: Branch | null; event: Logged }
+  /** options: ways to book it, best first; empty until the customer is found, or when no slot is free. */
+  | { kind: "logged"; id: string; branch: Branch | null; event: Logged; options: BookingOption[] }
   | { kind: "part"; id: string; branch: Branch; item: ReleasableReturn }
   | { kind: "group"; id: string; branch: Branch; group: StopGroup }
   | { kind: "check"; id: string; branch: Branch; stop: Stop; earlier: EarlierReturn };
@@ -49,6 +51,7 @@ export function decisionsOf({
   day,
   reported,
   branch,
+  days,
 }: {
   stops: Stop[];
   context: PlanningContext;
@@ -59,10 +62,18 @@ export function decisionsOf({
   day: string;
   reported: Set<string>;
   branch: BranchFilter;
+  /** The days of the schedule, in order: a breakdown is booked on one of them. */
+  days: readonly string[];
 }): Decision[] {
   const parts = releasableReturns(stops, context).map((item): Decision => ({ kind: "part", id: `part-${item.stop.id}`, branch: item.stop.branch, item }));
   const groups = findGroups(stops, context).map((group): Decision => ({ kind: "group", id: group.id, branch: group.branch, group }));
-  const entries = logged.map((event): Decision => ({ kind: "logged", id: `logged-${event.id}`, branch: lookups[event.customerId]?.customer.branch ?? null, event }));
+  const entries = logged.map((event): Decision => {
+    const found = lookups[event.customerId];
+    const options = found
+      ? bookingOptions({ stops, context, branch: found.customer.branch, machineType: found.machine?.type ?? null, priority: event.priority, at: found.customer, days })
+      : [];
+    return { kind: "logged", id: `logged-${event.id}`, branch: found?.customer.branch ?? null, event, options };
+  });
   const urgent = parts.filter((d) => d.kind === "part" && d.item.stop.priority === "P1");
   const later = parts.filter((d) => !urgent.includes(d));
   // Only the day on screen, and only until the office has answered. The stop itself never leaves the schedule.

@@ -28,6 +28,7 @@ const technicians = once(() => indexBy(load<Technician[]>("technicians.json"), (
 const parts = once(() => indexBy(load<Part[]>("parts.json"), (p) => p.ref));
 const stops = once(() => indexBy(load<Stop[]>("stops.json"), (s) => s.id));
 const vans = once(() => load<Record<string, Record<string, number>>>("vans.json"));
+const spareByVan = once(() => load<Record<string, Record<string, number>>>("van-spare.json"));
 const visitShards = new Map<bigint, Record<string, PastVisit[]>>();
 
 export const getCustomer = (id: string) => customers().get(id) ?? null;
@@ -53,6 +54,9 @@ export const stopsOn = (date: string, technicianId?: string) =>
 
 /** Quantity of a part in a technician's van, from the November 2026 inventory. */
 export const vanStock = (technicianId: string, ref: string) => vans()[technicianId]?.[ref] ?? 0;
+
+/** Units of a part a technician's van holds above its kit target: what a colleague may take without breaking the kit. */
+export const vanSpare = (technicianId: string, ref: string) => spareByVan()[technicianId]?.[ref] ?? 0;
 
 const simplify = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
