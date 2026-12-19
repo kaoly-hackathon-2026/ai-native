@@ -1,4 +1,4 @@
-import { Shadow, Volume, at, onLeftWall, onRightWall, onRoof } from "./iso";
+import { Shadow, Volume, at, onLeftWall, onRightWall } from "./iso";
 
 /** Each place stands on the bottom centre of its drawing, so the page can pin it to a point of the route. */
 const FRAME = "block overflow-visible fill-none stroke-ink [stroke-width:1.2]";
@@ -65,7 +65,7 @@ export function Van({ className = "" }: { className?: string }) {
   );
 }
 
-/** The office: a building with the day's screen on its wall. */
+/** The management: the head office, with the day's screen on its wall. */
 export function Office({ className = "" }: { className?: string }) {
   const windows = [14, 36, 58, 80].flatMap((v) => [10, 33, 56].map((u) => ({ u, v })));
   return (
@@ -83,27 +83,6 @@ export function Office({ className = "" }: { className?: string }) {
         <path d="M17 52l12 9 10-5 12 14 12-4" className="stroke-live [stroke-width:3.5]" />
         <circle cx={63} cy={66} r={3.5} className="fill-page stroke-none" />
       </g>
-    </svg>
-  );
-}
-
-/** The accounts desk: invoices and reminders, a letter standing open on it. */
-export function Desk({ className = "" }: { className?: string }) {
-  return (
-    <svg aria-hidden viewBox="-90 -96 180 146" className={`${FRAME} ${className}`} strokeLinejoin="round" strokeLinecap="round">
-      <Shadow x={-52} y={-42} w={104} d={84} reach={6} />
-      <Volume x={-52} y={-42} w={104} d={84} h={5} />
-      <Shadow x={-34} y={-18} w={68} d={36} reach={5} />
-      <Volume x={-34} y={-18} z={5} w={5} d={36} h={26} />
-      <Volume x={29} y={-18} z={5} w={5} d={36} h={26} />
-      <Volume x={-36} y={-20} z={31} w={72} d={40} h={4} />
-      <g transform={onRoof(-36, -20, 35)}>
-        <rect x={40} y={10} width={24} height={20} rx={1.5} className="fill-page" />
-        <path d="M40 10l12 10 12-10" />
-      </g>
-      <rect x={-19} y={-90} width={38} height={50} rx={4} className="fill-page" />
-      <image href="/brand/mark.svg" x={-10} y={-85} width={20} height={20} />
-      <path d="M-11 -59h22M-11 -53h22M-11 -47h13" className="stroke-ink/45" />
     </svg>
   );
 }

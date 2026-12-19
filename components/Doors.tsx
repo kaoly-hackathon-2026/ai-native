@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { Desk, Office, Restaurant, Van } from "@/components/entrance/places";
+import { Office, Restaurant, Van } from "@/components/entrance/places";
 import { SCENE, SPOTS, type PlaceId } from "@/components/entrance/route";
 import { Scene, SCENE_STYLES } from "@/components/entrance/Scene";
 import { Icon } from "@/components/ui/Icon";
@@ -9,8 +9,7 @@ import { Tag } from "@/components/ui/Tag";
 /** One real line per door, read from Brévane's data by the page: never a made-up preview. */
 export interface DoorHints {
   technician: string;
-  office: string;
-  accounts: string;
+  management: string;
 }
 
 interface Door {
@@ -24,12 +23,11 @@ interface Door {
   ready: boolean;
 }
 
-/** In the order of a repair's life: the customer calls, the technician goes, the office books, accounts bill and chase. */
+/** In the order of a repair's life: the customer calls, the technician goes, the management approves and decides. */
 const DOORS: Door[] = [
   { id: "customer", href: "/call", who: "Customer", title: "Call Brévane", line: () => "Get your real time slot, or report a breakdown.", place: Restaurant, ready: true },
   { id: "technician", href: "/route/E097", who: "Technician", title: "My next stop", line: (hints) => hints.technician, place: Van, ready: true },
-  { id: "office", href: "/activity", who: "Office", title: "Today, live", line: (hints) => hints.office, place: Office, ready: true },
-  { id: "ceo", href: "/office", who: "Accounts and collections", title: "Invoices and reminders", line: (hints) => hints.accounts, place: Desk, ready: true },
+  { id: "management", href: "/monday", who: "Management", title: "Marion’s page", line: (hints) => hints.management, place: Office, ready: true },
 ];
 
 /** The one door to take first. */
@@ -37,7 +35,7 @@ const FIRST: PlaceId = "technician";
 
 /**
  * The ways into the app, one per person, standing along the route of a repair.
- * On a wide screen they are places in the model, each with its bubble; on a phone, four stops hanging from the same blue line.
+ * On a wide screen they are places in the model, each with its bubble; on a phone, three stops hanging from the same blue line.
  */
 export function Doors({ hints }: { hints: DoorHints }) {
   const open = DOORS.filter((door) => door.ready);
