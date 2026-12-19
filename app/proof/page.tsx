@@ -13,7 +13,7 @@ export default function ProofPage() {
         <div className="flex max-w-3xl flex-col gap-4">
           <h1 className="text-4xl font-medium tracking-tight sm:text-5xl">How we check our numbers</h1>
           <p className="text-lg text-muted">
-            Our engine prices 300 visits Brévane really invoiced, then we compare. The checks run on our server when you press the button. No AI model takes part,
+            Our engine prices visits Brévane really invoiced, then we compare. The checks run on our server when you press the button. No AI model takes part,
             and nothing here is written in advance.
           </p>
         </div>
