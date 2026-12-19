@@ -112,6 +112,7 @@ export function ReportFlow({
   author,
   suggestion,
   send,
+  onConfirm,
   onDone,
 }: {
   stopId: string;
@@ -121,6 +122,8 @@ export function ReportFlow({
   /** Chosen by the engine for this stop, shown once the report is confirmed. */
   suggestion: Suggestion | null;
   send: (event: ClientEvent) => Promise<unknown>;
+  /** Called just before the report is saved: from then on, the live events list this stop as reported. */
+  onConfirm: () => void;
   onDone: () => void;
 }) {
   const { language, t } = useLanguage();
@@ -194,6 +197,7 @@ export function ReportFlow({
 
   async function confirm(result: Result) {
     setSaving(true);
+    onConfirm();
     try {
       await confirmReport(stopId, author, result.report, signature);
       play("success");
