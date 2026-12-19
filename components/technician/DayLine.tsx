@@ -6,7 +6,8 @@ import { Icon } from "@/components/ui/Icon";
  * Each row draws its own piece of the line, above and below its node, so rows of any height join up.
  */
 
-export type NodeKind = "done" | "now" | "later" | "finished";
+/** Sent: the stop in focus whose report has just reached the office. */
+export type NodeKind = "done" | "now" | "sent" | "later" | "finished";
 /** Done: the part of the route already driven. Ahead: still to drive, paler, with chevrons. Finished: the whole day, green. */
 export type Stretch = "done" | "ahead" | "finished";
 
@@ -14,7 +15,7 @@ export type Stretch = "done" | "ahead" | "finished";
 export const ROW_GAP = "1rem";
 
 /** Where each kind of node sits, from the top of its row: the centre of the line's turn. */
-const CENTRE: Record<NodeKind, string> = { done: "1.75rem", now: "2.625rem", later: "2.25rem", finished: "2.625rem" };
+const CENTRE: Record<NodeKind, string> = { done: "1.75rem", now: "2.625rem", sent: "2.625rem", later: "2.25rem", finished: "2.625rem" };
 
 function Piece({ stretch, top, bottom }: { stretch: Stretch; top: string; bottom: string }) {
   const id = useId();
@@ -42,10 +43,10 @@ function Node({ kind }: { kind: NodeKind }) {
         <Icon name="van" size={26} />
       </span>
     );
-  if (kind === "done" || kind === "finished")
+  if (kind === "done" || kind === "finished" || kind === "sent")
     return (
-      <span className={`grid place-items-center rounded-full bg-kept text-on-accent shadow-[0_0_0_4px_var(--color-page)] ${kind === "finished" ? "size-12" : "size-8"}`}>
-        <Icon name="check" size={kind === "finished" ? 26 : 18} className="stroke-[2.4]" />
+      <span className={`grid place-items-center rounded-full bg-kept text-on-accent shadow-[0_0_0_4px_var(--color-page)] ${kind === "done" ? "size-8" : "size-12"} ${kind === "sent" ? "animate-pop" : ""}`}>
+        <Icon name="check" size={kind === "done" ? 18 : 26} className="stroke-[2.4]" />
       </span>
     );
   return <span className="block size-6 rounded-full border-[5px] border-live bg-page shadow-[0_0_0_3px_var(--color-surface)]" />;

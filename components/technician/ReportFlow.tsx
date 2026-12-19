@@ -1,19 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/Button";
-import { Block } from "@/components/ui/Card";
-import { Icon } from "@/components/ui/Icon";
-import { Level, Light } from "@/components/ui/Light";
+import { Icon, type IconName } from "@/components/ui/Icon";
 import { Notice } from "@/components/ui/Notice";
 import { Snowflake } from "@/components/ui/Snowflake";
-import { euros, longDate } from "@/lib/format";
+import { IconBadge, Tag, type Tone } from "@/components/ui/Tag";
 import type { ClientEvent } from "@/lib/events";
-import type { Invoice, InvoiceLine, Report, Suggestion, Warranty } from "@/lib/types";
+import type { Outcome, Suggestion, Warranty } from "@/lib/types";
 import { play } from "@/lib/sound";
 import { useLanguage } from "@/lib/use-language";
+import { Receipt } from "./Receipt";
 import { CallFailed, confirmReport, transcribe, understandReport, warrantyOf, type Pending, type Understood } from "./report-api";
+import { ReportThread, type Stage } from "./ReportThread";
 import { SignaturePad } from "./SignaturePad";
+import { useLoudness } from "./use-loudness";
 import { useRecorder } from "./use-recorder";
 
 /** A report understood, with the warranty on its parts: null when no part is concerned, "unknown" when the check failed. */
@@ -35,113 +37,90 @@ export const REPORT_ANCHOR = "report";
 
 type T = (english: string, french: string) => string;
 
-function understoodSentence(report: Report, t: T) {
-  const outcome = {
-    resolved: t("Fixed", "Réparé"),
-    part_needed: t("A part is needed", "Une pièce est à commander"),
-    unresolved: t("Not fixed yet", "Pas encore réparé"),
-    quote_needed: t("A quote is needed", "Un devis est à faire"),
-    customer_absent: t("Customer absent", "Client absent"),
-  }[report.outcome];
-  const parts = report.parts.reduce((sum, part) => sum + part.quantity, 0);
-  const pieces = [outcome];
-  if (report.durationMin !== null) pieces.push(t(`${report.durationMin} minutes on site`, `${report.durationMin} minutes sur place`));
-  if (parts > 0) pieces.push(parts === 1 ? t("1 part fitted", "1 pièce posée") : t(`${parts} parts fitted`, `${parts} pièces posées`));
-  return `${pieces.join(", ")}.`;
+const OUTCOME: Record<Outcome, { tone: Tone; icon: IconName; words: (t: T) => string }> = {
+  resolved: { tone: "kept", icon: "check", words: (t) => t("Fixed", "Réparé") },
+  part_needed: { tone: "wait", icon: "hourglass", words: (t) => t("A part is needed", "Une pièce est à commander") },
+  quote_needed: { tone: "wait", icon: "hourglass", words: (t) => t("A quote is needed", "Un devis est à faire") },
+  unresolved: { tone: "plain", icon: "wrench", words: (t) => t("Not fixed yet", "Pas encore réparé") },
+  customer_absent: { tone: "plain", icon: "user", words: (t) => t("Customer absent", "Client absent") },
+};
+
+/** The step's main buttons, fixed at the bottom of the screen where a thumb reaches them. */
+function BottomBar({ children }: { children: ReactNode }) {
+  return createPortal(
+    <div className="glass-thin fixed inset-x-0 bottom-0 z-30 rounded-none border-x-0 border-b-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className="mx-auto flex w-full max-w-[30rem] flex-col items-stretch gap-1 px-4 pt-3">{children}</div>
+    </div>,
+    document.body,
+  );
 }
 
-function Line({ line, language, shown }: { line: InvoiceLine; language: "en" | "fr"; shown: boolean }) {
+/** One fact understood from the report, with its icon tile. */
+function Fact({ icon, label, children }: { icon: IconName; label: string; children: ReactNode }) {
   return (
-    <li className={`flex flex-col gap-1 border-b border-line py-4 last:border-b-0 ${shown ? "animate-rise" : "opacity-0"}`}>
-      <div className="flex items-baseline justify-between gap-4 text-lg">
-        <span className="min-w-0 text-pretty">
-          {line.label}
-          {line.quantity !== 1 && <span className="text-muted"> × {line.quantity.toLocaleString(language === "fr" ? "fr-FR" : "en-GB")}</span>}
-        </span>
-        <span className="shrink-0 font-medium tracking-tight tabular-nums">{euros(line.total, language)}</span>
+    <li className="flex items-start gap-3.5">
+      <IconBadge name={icon} />
+      <div className="min-w-0 flex-1 pt-0.5">
+        <p className="text-sm font-medium text-muted">{label}</p>
+        <div className="text-lg text-pretty">{children}</div>
       </div>
-      <p className="text-base text-muted">{line.rule}</p>
     </li>
   );
 }
 
-const calm = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-/** Time between two lines of the invoice appearing. */
-const LINE_EVERY = 240;
-
-/**
- * The invoice, built line by line under the technician's eyes. Every line and the total are on the page from the start:
- * only their entrance is staged, so nothing waits for it. The light fills from coral to green as lines arrive.
- */
-function InvoiceLines({ invoice, language, t }: { invoice: Invoice; language: "en" | "fr"; t: T }) {
-  const lines = [...invoice.lines, ...invoice.covered.map((line) => ({ ...line, total: 0 }))];
-  const [shown, setShown] = useState(() => (calm() ? lines.length : 0));
-
-  useEffect(() => {
-    if (shown >= lines.length) return;
-    const timer = setTimeout(() => {
-      setShown((n) => n + 1);
-      play("tick");
-    }, LINE_EVERY);
-    return () => clearTimeout(timer);
-  }, [shown, lines.length]);
-
-  return (
-    <section aria-label={t("Invoice", "Facture")} className="flex flex-col">
-      <ul>
-        {lines.map((line, i) => (
-          <Line key={i} line={line} language={language} shown={i < shown} />
-        ))}
-      </ul>
-      <Level value={lines.length ? shown / lines.length : 1} className="mt-2" />
-      <div className="mt-6 flex items-end justify-between gap-4">
-        <span className="pb-1 text-lg">{t("Total excl. VAT", "Total HT")}</span>
-        <span className="figure text-5xl">{euros(invoice.totalExclVat, language)}</span>
-      </div>
-      <p className="mt-2 text-right text-base text-muted">
-        {t(`${euros(invoice.totalInclVat, language)} incl. VAT`, `${euros(invoice.totalInclVat, language)} TTC`)}
-      </p>
-    </section>
-  );
-}
-
-/** Tap, speak, tap: the technician's words become a checked invoice, then one suggestion for the customer. */
+/** Tap, speak, tap: the technician's words become a checked invoice, signed by the customer, then one suggestion for them. */
 export function ReportFlow({
   stopId,
   technicianId,
   author,
+  machine,
   suggestion,
+  next,
   send,
   onConfirm,
   onDone,
+  shown = true,
 }: {
   stopId: string;
   technicianId: string;
   /** Who signs the report in the live activity. */
   author: string;
+  /** The machine planned for this visit, to name it when the report is about it. */
+  machine: { id: string; name: string } | null;
   /** Chosen by the engine for this stop, shown once the report is confirmed. */
   suggestion: Suggestion | null;
+  /** The stop after this one, named on the last button. */
+  next: { time: string; customer: string } | null;
   send: (event: ClientEvent) => Promise<unknown>;
   /** Called just before the report is saved: from then on, the live events list this stop as reported. */
   onConfirm: () => void;
   onDone: () => void;
+  /** False while the technician looks back at the stop: the report waits, and its buttons leave the bottom of the screen. */
+  shown?: boolean;
 }) {
   const { language, t } = useLanguage();
   const recorder = useRecorder();
+  const ring = useRef<HTMLSpanElement>(null);
+  useLoudness(recorder.stream, ring);
   const [step, setStep] = useState<Step>({ name: "ready" });
+  /** Where the report stands on its three-step line. */
+  const [stage, setStage] = useState<Stage>("say");
   /** Everything said so far about this stop, as the server understood it: the first account, then answers to questions. */
   const [words, setWords] = useState("");
   /** The question waiting for an answer: the next words complete the same report. */
   const [pending, setPending] = useState<Pending | null>(null);
   /** The last words sent, kept so a failed attempt can be edited instead of typed again. */
   const [lastSent, setLastSent] = useState("");
+  /** The words being read right now, shown so the technician sees they were heard. Empty while a recording is transcribed. */
+  const [heard, setHeard] = useState("");
   const [saving, setSaving] = useState(false);
   const [signature, setSignature] = useState<string | null>(null);
+  const recording = recorder.state === "recording";
 
   // Each new step starts at the top of the screen, so the answer is never below the fold.
   useEffect(() => {
     if (step.name !== "ready" && step.name !== "typing") document.getElementById(REPORT_ANCHOR)?.scrollIntoView({ block: "start", behavior: "smooth" });
-  }, [step.name]);
+  }, [step.name, stage]);
 
   const problemText = (error: unknown) => {
     if (!(error instanceof CallFailed)) return t("That did not work. Nothing is lost: try again.", "Ça n'a pas marché. Rien n'est perdu : réessayez.");
@@ -163,12 +142,14 @@ export function ReportFlow({
 
   async function understand(text: string, reply: Pending | null) {
     setLastSent(text);
+    setHeard(text);
     setStep({ name: "working" });
     try {
       const result = await withWarranty(await understandReport(stopId, text, language, reply));
       const { transcript, question } = result.report;
       setWords(transcript);
       setPending(question ? { transcript, question } : null);
+      setStage("check");
       setStep({ name: "result", result });
     } catch (error) {
       setStep({ name: "failed", problem: problemText(error), retry: () => void understand(text, reply) });
@@ -176,6 +157,7 @@ export function ReportFlow({
   }
 
   async function fromAudio(audio: Blob, reply: Pending | null) {
+    setHeard("");
     setStep({ name: "working" });
     try {
       const text = await transcribe(audio, language);
@@ -187,7 +169,8 @@ export function ReportFlow({
   }
 
   async function toggleRecording() {
-    if (recorder.state === "recording") {
+    if (recording) {
+      // No sound here: the microphone is still open until the recording stops.
       void fromAudio(await recorder.stop(), pending);
     } else {
       play("open");
@@ -201,6 +184,7 @@ export function ReportFlow({
     try {
       await confirmReport(stopId, author, result.report, signature);
       play("success");
+      setStage("sent");
       setStep(suggestion ? { name: "suggestion", suggestion } : { name: "done" });
     } catch (error) {
       setStep({ name: "failed", problem: problemText(error), retry: () => setStep({ name: "result", result }) });
@@ -229,71 +213,95 @@ export function ReportFlow({
         ? t("This phone cannot record here. Type instead.", "Ce téléphone ne peut pas enregistrer ici. Écrivez plutôt.")
         : null;
 
-  /** One button to speak. While it listens it turns into a round stop button with a calm ring: no waveform, the level is not measured. */
-  const speakButton = (label: string, hint?: string) =>
-    recorder.state === "recording" ? (
-      <div className="flex flex-col items-center gap-5 py-4">
-        <span className="relative grid size-28 place-items-center">
-          <Light still className="-inset-8 motion-safe:animate-breathe" />
-          <span aria-hidden className="absolute inset-0 rounded-full border border-ink/30 motion-safe:animate-ring" />
-          <span aria-hidden className="absolute inset-0 rounded-full border border-ink/30 [animation-delay:0.9s] motion-safe:animate-ring" />
-          <button
-            type="button"
-            data-sound="none"
-            onClick={() => {
-              play("tap");
-              void toggleRecording();
-            }}
-            aria-live="polite"
-            className="press relative flex size-28 flex-col items-center justify-center gap-2 rounded-full bg-ink text-lg font-medium text-on-ink shadow-float select-none"
-          >
-            <span aria-hidden className="size-5 rounded-[5px] bg-on-ink" />
-            {t("Done", "Terminé")}
-          </button>
-        </span>
-        {hint && (
-          <p role="status" className="relative max-w-xs text-center text-lg text-pretty">
-            {hint}
-          </p>
-        )}
-      </div>
-    ) : (
-      <Button data-sound="none" onClick={() => void toggleRecording()} className="min-h-20 w-full text-xl" aria-live="polite">
-        <Icon name="mic" size={28} />
-        {label}
+  /** The one round button to speak. While it listens, a blue ring follows the real loudness of the voice; one press stops. */
+  const micButton = (label: string) => (
+    <div className="flex flex-col items-center gap-5 pt-3">
+      <span className="relative grid size-28 place-items-center">
+        {recording && <span ref={ring} aria-hidden className="absolute -inset-1 rounded-full bg-live-soft ring-[6px] ring-live transition-transform duration-75 ease-out" />}
+        <button
+          type="button"
+          data-sound="none"
+          onClick={() => void toggleRecording()}
+          aria-label={recording ? t("Done, stop recording", "Terminé, arrêter l'enregistrement") : label}
+          className="press relative grid size-28 place-items-center rounded-full bg-ink text-on-ink shadow-float select-none hover:bg-ink/88"
+        >
+          {recording ? <span aria-hidden className="size-8 rounded-[0.5rem] bg-on-ink" /> : <Icon name="mic" size={44} />}
+        </button>
+      </span>
+      <span aria-hidden className="text-lg font-medium">
+        {recording ? t("Done", "Terminé") : label}
+      </span>
+    </div>
+  );
+
+  const typeInstead = (draft = "") =>
+    !recording && (
+      <Button look="quiet" onClick={() => setStep({ name: "typing", draft })} className="min-h-14 self-center text-lg">
+        <Icon name="keyboard" />
+        {t("Type instead", "Écrire plutôt")}
       </Button>
     );
 
-  const typeInstead = (draft = "") => (
-    <Button look="quiet" onClick={() => setStep({ name: "typing", draft })} className="min-h-14 self-center text-lg">
-      <Icon name="keyboard" />
-      {t("Type instead", "Écrire plutôt")}
-    </Button>
+  const listening = recording && (
+    <div className="flex flex-col items-start gap-3">
+      <Tag tone="live" icon="mic">
+        {t("Listening", "J'écoute")}
+      </Tag>
+      <p role="status" className="text-lg text-pretty">
+        {t("Listening. Say what you did, the parts and the time spent.", "J'écoute. Dites ce que vous avez fait, les pièces et le temps passé.")}
+      </p>
+    </div>
   );
 
-  if (step.name === "typing") {
-    return (
+  /** What the step shows, and the buttons it keeps at the bottom. */
+  let body: ReactNode = null;
+  let bar: ReactNode = null;
+  /** Room left at the end, so the fixed buttons never hide the last line. */
+  let room = "h-36";
+
+  if (step.name === "ready") {
+    body = (
+      <div className="flex flex-col gap-5 pt-2">
+        <h2 className="text-3xl font-medium tracking-tight text-balance">{t("What did you do?", "Qu'avez-vous fait ?")}</h2>
+        {microphoneProblem && <Notice>{microphoneProblem}</Notice>}
+        {listening}
+      </div>
+    );
+    bar = (
+      <>
+        {micButton(t("Report", "Raconter"))}
+        {typeInstead()}
+      </>
+    );
+    room = "h-64";
+  } else if (step.name === "typing") {
+    body = (
       <form
-        className="flex animate-rise flex-col gap-4"
+        id="report-form"
+        className="flex flex-col gap-4 pt-2"
         onSubmit={(event) => {
           event.preventDefault();
           const text = step.draft.trim();
           if (text) void understand(text, pending);
         }}
       >
-        <label htmlFor="report-text" className="text-2xl font-medium tracking-tight">
-          {t("What did you do?", "Qu'avez-vous fait ?")}
+        <label htmlFor="report-text" className="text-3xl font-medium tracking-tight text-balance">
+          {pending ? pending.question : t("What did you do?", "Qu'avez-vous fait ?")}
         </label>
         <textarea
           id="report-text"
           autoFocus
-          rows={5}
+          rows={6}
           value={step.draft}
           onChange={(event) => setStep({ name: "typing", draft: event.target.value })}
           placeholder={t("Pump replaced, 45 minutes, it makes ice again.", "Pompe changée, trois quarts d'heure, ça refait des glaçons.")}
-          className="rounded-block border border-line bg-surface p-4 text-lg placeholder:text-muted focus:border-muted focus:bg-page"
+          className="rounded-block border border-line bg-surface p-4 text-lg placeholder:text-muted focus:border-live focus:bg-page"
         />
-        <Button type="submit" disabled={!step.draft.trim()} className="min-h-16 w-full">
+      </form>
+    );
+    bar = (
+      <>
+        <Button type="submit" form="report-form" disabled={!step.draft.trim()} className="min-h-16 w-full text-xl">
           {t("Send", "Envoyer")}
           <Icon name="arrow" />
         </Button>
@@ -301,158 +309,219 @@ export function ReportFlow({
           <Icon name="mic" />
           {t("Speak instead", "Parler plutôt")}
         </Button>
-      </form>
+      </>
     );
-  }
-
-  if (step.name === "working") {
-    return (
-      <div role="status" className="flex animate-fade flex-col items-center gap-5 py-10">
-        <Snowflake size={56} turn />
-        <p className="text-xl text-muted">{t("Reading your report…", "Lecture de votre rapport…")}</p>
+  } else if (step.name === "working") {
+    body = (
+      <div role="status" className="flex animate-fade flex-col items-center gap-6 py-8 text-center">
+        {heard && (
+          <blockquote className="w-full rounded-block bg-surface p-4 text-left text-lg text-pretty">
+            <span className="sr-only">{t("You said:", "Vous avez dit :")} </span>“{heard}”
+          </blockquote>
+        )}
+        <Snowflake size={64} turn />
+        <p className="text-xl">{t("Reading your report…", "Lecture de votre rapport…")}</p>
       </div>
     );
-  }
-
-  if (step.name === "failed") {
-    return (
-      <div className="flex flex-col gap-4">
+    room = "h-4";
+  } else if (step.name === "failed") {
+    body = (
+      <div className="flex flex-col gap-4 pt-2">
         <Notice>{step.problem}</Notice>
-        <Button onClick={step.retry} className="min-h-16 w-full">
+        {lastSent && (
+          <figure className="flex items-start gap-3.5">
+            <IconBadge name="chat" />
+            <div className="min-w-0 pt-0.5">
+              <figcaption className="text-sm font-medium text-muted">{t("What you said, kept", "Ce que vous avez dit, gardé")}</figcaption>
+              <blockquote className="text-lg text-pretty">“{lastSent}”</blockquote>
+            </div>
+          </figure>
+        )}
+      </div>
+    );
+    bar = (
+      <>
+        <Button onClick={step.retry} className="min-h-16 w-full text-xl">
           <Icon name="replay" />
           {t("Try again", "Réessayer")}
         </Button>
         {typeInstead(lastSent)}
+      </>
+    );
+  } else if (step.name === "result" && step.result.report.question) {
+    const { report } = step.result;
+    body = (
+      <div className="flex flex-col gap-5 pt-2">
+        <div className="-mx-2 flex items-start gap-3.5 rounded-block bg-wait-soft p-3">
+          <span className="grid size-12 shrink-0 place-items-center rounded-block bg-page text-wait">
+            <Icon name="chat" />
+          </span>
+          <div className="min-w-0">
+            <p className="flex min-h-8 items-center text-sm font-medium">{t("One question", "Une question")}</p>
+            <p className="text-2xl font-medium tracking-tight text-pretty">{report.question}</p>
+          </div>
+        </div>
+        {microphoneProblem && <Notice>{microphoneProblem}</Notice>}
+        {listening}
       </div>
     );
-  }
-
-  if (step.name === "result") {
+    bar = (
+      <>
+        {micButton(t("Answer", "Répondre"))}
+        {typeInstead()}
+      </>
+    );
+    room = "h-64";
+  } else if (step.name === "result" && stage !== "sign") {
     const { report, invoice, warranty } = step.result;
-    if (report.question) {
-      return (
-        <div className="flex animate-rise flex-col gap-6">
-          <p className="text-3xl font-medium tracking-tight text-balance">{report.question}</p>
-          {microphoneProblem && <Notice>{microphoneProblem}</Notice>}
-          {speakButton(t("Answer", "Répondre"))}
-          {recorder.state !== "recording" && typeInstead()}
-        </div>
-      );
-    }
-    return (
-      <div className="flex flex-col gap-6">
-        <p className="flex animate-rise items-start gap-3 text-2xl font-medium tracking-tight text-pretty">
-          <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-surface">
-            <Icon name="check" size={20} />
-          </span>
-          {understoodSentence(report, t)}
-        </p>
-        <InvoiceLines invoice={invoice} language={language} t={t} />
-        {invoice.toCheck.length > 0 && (
-          <Block className="flex items-start gap-4">
-            <Icon name="doc" className="mt-0.5 text-muted" />
-            <div className="min-w-0">
-              <h3 className="font-medium">{t("The office will check", "Le bureau vérifiera")}</h3>
-              <ul className="mt-2 list-disc pl-5 text-muted">
-                {invoice.toCheck.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
-          </Block>
-        )}
-        {warranty === "unknown" && (
-          <Notice>{t("The warranty could not be checked. The office will check it.", "La garantie n'a pas pu être vérifiée. Le bureau la vérifiera.")}</Notice>
-        )}
-        {warranty && warranty !== "unknown" && (
-          <Block className="flex items-start gap-4">
-            <Icon name="shield" className="mt-0.5 text-muted" />
-            <div className="min-w-0">
-              <h3 className="font-medium">
-                {warranty.eligible
-                  ? t(`Under ${warranty.manufacturer} warranty`, `Sous garantie ${warranty.manufacturer}`)
-                  : t("No warranty", "Pas de garantie")}
-              </h3>
-              <p className="mt-1 text-muted">
-                {warranty.eligible && warranty.claimBefore
-                  ? t(
-                      `${euros(warranty.expectedAmount, language)} back if claimed before ${longDate(warranty.claimBefore, language)}.`,
-                      `${euros(warranty.expectedAmount, language)} récupérés si réclamé avant le ${longDate(warranty.claimBefore, language)}.`,
-                    )
-                  : warranty.reason}
-              </p>
-            </div>
-          </Block>
-        )}
-        <SignaturePad onChange={setSignature} />
-        <Button onClick={() => void confirm(step.result)} disabled={saving} className="min-h-20 w-full text-xl">
-          <Icon name="check" size={28} />
+    const outcome = OUTCOME[report.outcome];
+    body = (
+      <div className="flex flex-col gap-6 pt-2">
+        <section className="flex flex-col gap-4">
+          <h2 className="text-sm font-medium text-muted">{t("What I understood", "Ce que j'ai compris")}</h2>
+          <ul className="stagger flex flex-col gap-4">
+            <Fact icon="cold" label={t("Machine", "Machine")}>
+              {report.machineId === null ? (
+                <Tag tone="wait" icon="hourglass">
+                  {t("Not known", "Inconnue")}
+                </Tag>
+              ) : machine && report.machineId === machine.id ? (
+                machine.name
+              ) : (
+                t("Another machine of this customer", "Une autre machine de ce client")
+              )}
+            </Fact>
+            <Fact icon="check" label={t("Result", "Résultat")}>
+              <Tag tone={outcome.tone} icon={outcome.icon}>
+                {outcome.words(t)}
+              </Tag>
+            </Fact>
+            <Fact icon="clock" label={t("Time on site", "Temps sur place")}>
+              {report.durationMin === null ? (
+                <Tag tone="wait" icon="hourglass">
+                  {t("Not said", "Non précisé")}
+                </Tag>
+              ) : (
+                <span className="text-2xl tabular-nums">{t(`${report.durationMin} minutes`, `${report.durationMin} minutes`)}</span>
+              )}
+            </Fact>
+            {report.parts.length > 0 && (
+              <Fact icon="box" label={t("Parts fitted", "Pièces posées")}>
+                <ul>
+                  {report.parts.map((part, i) => (
+                    <li key={i}>
+                      {part.quantity !== 1 && `${part.quantity} × `}
+                      <span lang="fr">“{part.quote}”</span>
+                    </li>
+                  ))}
+                </ul>
+              </Fact>
+            )}
+          </ul>
+        </section>
+        <Receipt invoice={invoice} warranty={warranty} language={language} t={t} />
+      </div>
+    );
+    bar = (
+      <>
+        <Button
+          onClick={() => {
+            setStage("sign");
+          }}
+          className="min-h-16 w-full text-xl"
+        >
+          <Icon name="check" size={26} />
           {t("Looks right", "C'est bon")}
         </Button>
         <Button
           look="quiet"
           onClick={() => {
             setPending(null);
+            setStage("say");
             setStep({ name: "typing", draft: words });
           }}
           className="min-h-14 self-center text-lg"
         >
           {t("Fix something", "Corriger")}
         </Button>
+      </>
+    );
+  } else if (step.name === "result") {
+    const { result } = step;
+    body = (
+      <div className="flex flex-col gap-4 pt-2">
+        <h2 className="text-3xl font-medium tracking-tight text-balance">{t("Hand the phone to the customer", "Tendez le téléphone au client")}</h2>
+        <SignaturePad initial={signature} onChange={setSignature} />
       </div>
     );
-  }
-
-  if (step.name === "suggestion") {
+    bar = (
+      <>
+        <Button onClick={() => void confirm(result)} disabled={saving} className="min-h-16 w-full text-xl">
+          <Icon name="send" size={26} />
+          {signature ? t("Send the report", "Envoyer le rapport") : t("Send without a signature", "Envoyer sans signature")}
+        </Button>
+        <Button look="quiet" onClick={() => setStage("check")} disabled={saving} className="min-h-14 self-center text-lg">
+          <Icon name="back" />
+          {t("Back to the invoice", "Retour à la facture")}
+        </Button>
+      </>
+    );
+  } else if (step.name === "suggestion") {
     const { suggestion } = step;
-    return (
-      <div className="flex animate-rise flex-col gap-5">
-        {/* The light leans to green: something the customer keeps. It frames the offer, the words stay on white. */}
-        <div className="relative overflow-hidden rounded-block">
-          <Light level={1} still className="inset-0" />
-          <div className="relative m-2.5 flex flex-col gap-3 rounded-[0.75rem] bg-page/75 p-5">
-            <p className="flex items-center gap-2 text-base text-muted">
-              <Icon name="spark" size={20} />
-              {t("Before you leave, suggest this", "Avant de partir, proposez ceci")}
-            </p>
-            <h3 className="text-3xl font-medium tracking-tight text-balance">{suggestion.title}</h3>
-            <p className="text-lg text-pretty">{suggestion.reason}</p>
-          </div>
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <Button onClick={() => void answerSuggestion(suggestion, "interested")} disabled={saving} className="min-h-16 px-4">
-            {t("Interested", "Intéressé")}
-          </Button>
-          <Button look="secondary" onClick={() => void answerSuggestion(suggestion, "not_now")} disabled={saving} className="min-h-16 px-4">
-            {t("Not now", "Pas maintenant")}
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
-  if (step.name === "done") {
-    return (
-      <div className="flex animate-rise flex-col gap-6">
-        <p className="flex items-center gap-4 text-2xl font-medium tracking-tight">
-          <span className="grid size-12 shrink-0 animate-pop place-items-center rounded-full bg-glow-high">
-            <Icon name="check" size={26} />
-          </span>
-          {t("Report sent to the office.", "Rapport envoyé au bureau.")}
+    body = (
+      <section className="flex animate-rise flex-col gap-4 pt-2">
+        <p className="flex items-center gap-3 text-sm font-medium text-muted">
+          <IconBadge name="spark" tone="live" />
+          {t("Before you leave, suggest this", "Avant de partir, proposez ceci")}
         </p>
-        <Button onClick={onDone} className="min-h-20 w-full text-xl">
-          {t("Next stop", "Arrêt suivant")}
-          <Icon name="arrow" size={28} />
+        <h2 className="text-3xl font-medium tracking-tight text-balance">{suggestion.title}</h2>
+        <p className="text-lg text-pretty">{suggestion.reason}</p>
+      </section>
+    );
+    bar = (
+      <div className="grid grid-cols-2 gap-3 pb-1">
+        <Button onClick={() => void answerSuggestion(suggestion, "interested")} disabled={saving} className="min-h-16 px-3 whitespace-nowrap">
+          {t("Interested", "Intéressé")}
+        </Button>
+        <Button look="secondary" onClick={() => void answerSuggestion(suggestion, "not_now")} disabled={saving} className="min-h-16 px-3 whitespace-nowrap">
+          {t("Not now", "Pas maintenant")}
         </Button>
       </div>
+    );
+  } else {
+    body = (
+      <div className="flex flex-col items-center gap-5 py-6 text-center">
+        <span className="grid size-20 animate-pop place-items-center rounded-full bg-kept text-on-accent shadow-[0_0_0_8px_var(--color-kept-soft)]">
+          <Icon name="check" size={40} className="stroke-[2.2]" />
+        </span>
+        <p role="status" className="text-3xl font-medium tracking-tight text-balance">
+          {t("Report sent to the office.", "Rapport envoyé au bureau.")}
+        </p>
+      </div>
+    );
+    bar = (
+      <Button onClick={onDone} className="mb-1 min-h-16 w-full justify-between px-6 text-xl">
+        <span className="flex min-w-0 flex-col items-start text-left leading-tight">
+          <span>{t("Next stop", "Arrêt suivant")}</span>
+          {next && (
+            <span className="max-w-full truncate text-base font-normal text-on-ink/80">
+              {next.time} · {next.customer}
+            </span>
+          )}
+        </span>
+        <Icon name="arrow" size={28} />
+      </Button>
     );
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      {microphoneProblem && <Notice>{microphoneProblem}</Notice>}
-      {speakButton(t("Report", "Raconter"), t("Listening. Say what you did, the parts and the time spent.", "J'écoute. Dites ce que vous avez fait, les pièces et le temps passé."))}
-      {recorder.state !== "recording" && typeInstead()}
+    <div className="flex flex-col gap-6">
+      <ReportThread stage={stage} t={t} />
+      <div key={`${step.name}-${stage}`} className="animate-rise">
+        {body}
+      </div>
+      <div aria-hidden className={room} />
+      {bar && shown && <BottomBar>{bar}</BottomBar>}
     </div>
   );
 }

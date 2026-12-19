@@ -38,6 +38,8 @@ export interface StopView {
   address: string;
   directionsUrl: string;
   machine: MachineView | null;
+  /** The planned machine's ID, never shown: it tells the report whether the technician speaks of this machine. */
+  machineId: string | null;
   /** The customer's own words, in French, when the data has them. */
   customerWords: string | null;
   /** Their English translation, or null when there are no words or the translation failed. */
