@@ -1,6 +1,7 @@
 # Visual direction
 
-**Settled by Lenny on 19 December, made bolder at 13:00.** Follow it for every screen, slide, video frame and document.
+**Settled by Lenny on 19 December, made bolder at 13:00, rebuilt from a blank page at 14:30.** Follow it for every screen, slide, video frame and document.
+**The last word on layout and colour is [the final look brief](../work-packages/final-look.md)**: one isometric world, a page that is not white, colour only as a message. Where this page and the brief differ, the brief wins.
 A cold, white, calm world, lit from inside by a soft coral, yellow and green light. Generous, deep, alive: the jury should want to touch it.
 The first version was judged too plain. **Start from the images in [`references/`](references/README.md)**, number 1 above all.
 
@@ -45,6 +46,10 @@ Tokens live in `app/globals.css`. Use the Tailwind class, never a hex value in a
 | Ink | `#0B1418` | `ink` | Text, and the one primary button, with `on-ink` text |
 | Glacier | `#0A66C2` | `accent` | What is live or selected, links, focus. With `on-accent` text |
 | Alert | `#C0341D` | `alert` | Money lost and errors, nothing else |
+| Lost | `#C0341D` on `#FDE8E4` | `lost`, `lost-soft` | Money or a trip lost, anything urgent, an error |
+| Waiting | `#8A5300` on `#FFF0D1` | `wait`, `wait-soft` | Waiting for a part, a decision or a signature; unsure |
+| Kept | `#0E6B3B` on `#DDF7E2` | `kept`, `kept-soft` | Billed, ready, covered, done |
+| Now | `#0A66C2` on `#E1EFFC` | `live`, `live-soft` | The route, the current stop, where to go, what is selected |
 | Glow coral | `#FCA49E` | `glow-low` | Start of the light: money lost, trip wasted |
 | Glow yellow | `#FBCF73` | `glow-mid` | Middle of the light: in progress |
 | Glow green | `#AFFDB5` | `glow-high` | End of the light: billed, grouped, done |
@@ -83,6 +88,8 @@ Build every screen from `components/ui/`, never from loose classes.
 | The snowflake alive: loader, entrance, assistant | `<Snowflake gather turn lit>` |
 | An icon next to a word | `<Icon name>` |
 | What is unsure or not there | the `hatch` and `dots` classes |
+| A state in a word, with its colour and icon | `<Tag tone icon>` |
+| An icon tile at the start of a line | `<IconBadge name tone size>` |
 
 **Sound.** Every button, link and switch clicks by itself: `components/ui/Sounds.tsx` listens once for the whole app, and `lib/sound.ts` draws each sound in the browser, with no audio file.
 A control picks another sound with `data-sound="press | toggle | open | success | none"`; an element with `data-sound-on-show` plays when it appears. Use `play("success")` only when something is really saved.
@@ -96,4 +103,4 @@ Never animate a blur, and keep glass for small floating panels.
 
 ## We refuse
 
-Purple or pink gradients, neon, hard-edged gradients, falling snow, emojis, dark mode, widget grids, pale grey text, decoration that says nothing.
+Purple or pink gradients, neon, hard-edged gradients, falling snow, emojis, dark mode, widget grids, two equal boxes side by side, white on white, a figure alone in a corner, pale grey text, a colour that carries no message, decoration that says nothing.
