@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
+import { Tour } from "@/components/tour/Tour";
 import { Sounds } from "@/components/ui/Sounds";
 import "./globals.css";
 
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <script dangerouslySetInnerHTML={{ __html: LITE }} />
         {children}
+        <Tour />
         <Sounds />
       </body>
     </html>

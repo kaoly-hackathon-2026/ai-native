@@ -7,7 +7,7 @@ import { Icon } from "@/components/ui/Icon";
 import { SoundToggle } from "@/components/ui/Sounds";
 import { TODAY } from "@/lib/clock";
 import { getCustomer, stopsOn } from "@/lib/data";
-import { followUps } from "@/lib/followups/facts";
+import { TOUR_START } from "@/components/tour/steps";
 
 export const metadata: Metadata = { title: "The app · coldflow.ai" };
 
@@ -16,14 +16,13 @@ export const dynamic = "force-static";
 
 const DEMO_TECHNICIAN = "E097";
 
-/** The app's entrance: Brévane as a model on a table, four people, four ways in. No login, no menu. */
+/** The app's entrance: Brévane as a model on a table, three doors: the customer, the technician, the management. No login, no menu. */
 export default function AppEntrance() {
   const first = stopsOn(TODAY, DEMO_TECHNICIAN).toSorted((a, b) => a.slot.localeCompare(b.slot))[0];
   const customer = first ? getCustomer(first.customerId)?.name : null;
   const hints = {
     technician: first && customer ? `${first.slot.slice(0, 5)} · ${customer}` : "Today's route, stop by stop",
-    office: `${stopsOn(TODAY).length} visits planned today, in Paris and Lyon`,
-    accounts: `€${Math.round(followUps().totals.neverChased.inclVat / 1000)}k overdue and never chased`,
+    management: `${stopsOn(TODAY).length} visits today. What ran alone, what waits for you.`,
   };
 
   return (
@@ -43,12 +42,16 @@ export default function AppEntrance() {
       <main className="flex flex-1 flex-col gap-6 px-5 pb-6 sm:px-8 min-[1000px]:gap-0">
         <div className="mx-auto flex max-w-xl flex-col gap-3 pt-2 min-[1000px]:max-w-none min-[1000px]:items-center min-[1000px]:text-center">
           <ArrivalTitle className="animate-rise text-4xl font-medium tracking-tight text-balance min-[1000px]:text-5xl">Who are you today?</ArrivalTitle>
-          <p className="animate-rise text-lg text-pretty text-muted">Four people at Brévane open coldflow.ai every day. Take a seat: no login.</p>
+          <p className="animate-rise text-lg text-pretty text-muted">Three doors into Brévane’s day. Take a seat: no login.</p>
+          <Link href={TOUR_START} className="press -ml-3 inline-flex min-h-11 animate-rise items-center gap-2 self-start rounded-full px-3 font-medium text-live underline-offset-4 hover:underline min-[1000px]:ml-0 min-[1000px]:self-center">
+            <Icon name="route" size={20} />
+            Take the tour
+          </Link>
         </div>
 
         <Doors hints={hints} />
 
-        <div className="mx-auto flex w-full max-w-xl flex-col items-center gap-3 min-[1000px]:-mt-20 min-[1000px]:mr-[max(0px,calc((100%-1200px)/2))] min-[1000px]:ml-auto min-[1000px]:max-w-md">
+        <div className="mx-auto flex w-full max-w-xl flex-col items-center gap-3 min-[1000px]:-mt-32 min-[1000px]:mr-[max(0px,calc((100%-1200px)/2))] min-[1000px]:ml-auto min-[1000px]:max-w-md">
           <Link href="/labels" data-sound="open" className="press glass-thin group flex min-h-16 w-full items-center gap-4 rounded-full py-3 pr-6 pl-3 hover:bg-page">
             <span className="grid size-11 shrink-0 place-items-center rounded-full bg-page">
               <Icon name="scan" />
