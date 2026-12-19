@@ -1,10 +1,12 @@
 # K · A real day, replayed
 
 **Folders**: `app/page.tsx`, `components/replay/`, `lib/replay/`, `scripts/build_replay.py`, `app-data/replay.json`, `tests/replay/`
+**Merged. [Package P](p-demo.md) now rebuilds this page: where they differ, P wins.** The honesty rules below still apply.
+
 **The first thing anyone sees.** About 60 seconds that make the problem and the product obvious, then the app itself.
 
 ## The idea
-**Monday 27 July 2026, from 8 am, in Paris and Lyon at once.** Vans drive, visits happen, the clock runs. It is not an invented day: 106 real visits by 29 technicians, taken from the exports.
+**Monday 27 July 2026, from 8 am, in Paris and Lyon at once.** Vans drive, visits happen, the clock runs. It is not an invented day: 106 real visits by 28 named technicians (two visits are unsigned), taken from the exports.
 That day, **€1,690 of finished work never reached an invoice**, including the €718 compressor of job LY26-3228.
 
 Two counters run side by side on the same visits:
@@ -29,6 +31,6 @@ Two counters run side by side on the same visits:
 
 ## Done when
 - [ ] Understood with the sound off by someone who knows nothing about Brévane
-- [ ] Totals equal the script's: 106 visits, 82 in Paris, 24 in Lyon, €1,690
-- [ ] Smooth on an ordinary laptop, first image in under 2 s, still version on a phone if needed
-- [ ] The engine (package B) gives the same amounts as the script for the day's visits
+- [x] Totals equal the script's: 106 visits, 82 in Paris, 24 in Lyon, €1,690
+- [x] Smooth on an ordinary laptop, first image in under 2 s, still version on a phone if needed
+- [x] The engine (package B) gives the same amounts as the script for the day's visits
