@@ -5,8 +5,6 @@ import { invoiceDraftId, type Reported } from "@/lib/followups/live";
 import { money } from "@/lib/followups/messages";
 import type { Draft, DraftKind, SetAside } from "@/lib/followups/types";
 
-export type Filter = "all" | "reminder" | "credit_note" | "quote" | "contract";
-
 /** One thing in the pile: a draft to approve, an invoice from the field, or an overdue invoice left to a person. */
 export type Item =
   | { type: "invoice"; id: string; reported: Reported; stop: StopInfo }
@@ -30,15 +28,6 @@ export function itemsOf(invoices: (Reported & { stop: StopInfo })[], drafts: Dra
     ...setAside.disputes.map((dispute) => ({ type: "dispute" as const, id: `dispute-${dispute.invoice.number}`, dispute })),
     ...setAside.chains.map((chain) => ({ type: "chain" as const, id: `chain-${chain.name}`, chain })),
   ];
-}
-
-const KIND_FILTER: Record<DraftKind, Filter> = { reminder: "reminder", credit_note: "credit_note", quote: "quote", renewal: "contract", win_back: "contract" };
-
-export function shownIn(filter: Filter, item: Item) {
-  if (filter === "all") return true;
-  if (item.type === "draft") return KIND_FILTER[item.draft.kind] === filter;
-  // Overdue invoices held back for a person belong with the reminders they replace.
-  return filter === "reminder" && (item.type === "dispute" || item.type === "chain");
 }
 
 /** The icon says the kind; it never carries a colour, because colour says a state. */
