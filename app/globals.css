@@ -15,6 +15,18 @@
   --color-glow-low: #fca49e;
   --color-glow-mid: #fbcf73;
   --color-glow-high: #affdb5;
+  /*
+   * Meaning colours: one colour, one message, on every screen. Each has a strong shade for text and icons
+   * and a soft one for the area behind them. Rules: docs/work-packages/final-look.md.
+   */
+  --color-lost: #c0341d;
+  --color-lost-soft: #fde8e4;
+  --color-wait: #8a5300;
+  --color-wait-soft: #fff0d1;
+  --color-kept: #0e6b3b;
+  --color-kept-soft: #ddf7e2;
+  --color-live: #0a66c2;
+  --color-live-soft: #e1effc;
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --radius-card: 1.75rem;
   --radius-block: 1rem;
