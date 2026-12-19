@@ -66,7 +66,7 @@ Everything comes from Brévane's exports unless stated otherwise. **Never round 
 ### Routes and parts
 | Figure | What to say | | Source |
 |---|---|---|---|
-| **17 of 43** | Visits "waiting for a part" that is already in the warehouse, 6 of them urgent | ✅ 1 December snapshot | `hidden_findings.py`, 1 |
+| **24 of 43** | Visits "waiting for a part" whose part is already in the company, 9 of the 17 urgent ones: 14 in their branch's warehouse, 3 in the other branch's, 7 in another technician's van of the same branch; 19 nowhere. Rule: returns already scheduled are served first, then P1, P2, P3; one unit serves one visit; a van only gives what it holds above its kit target. The activity view counts the two warehouses only, 17 | ✅ 1 December snapshot | `hidden_findings.py`, 1 |
 | **80%** | Visits in a postcode another technician visits the same day | ✅ | `hidden_findings.py`, 2 |
 | 175 of 190 | Stops this week that share their postcode with another | ✅ | `hidden_findings.py`, 2 |
 | 1 in 4 | Breakdown visits stopped by a missing part. Fixed first time: 69% Paris, 68% Lyon | ✅ | `audit_losses.py`, 4 |
