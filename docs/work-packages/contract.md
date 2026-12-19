@@ -54,7 +54,7 @@ A discreet button resets the space. Spaces expire after 24 h.
 | `/office` | Drafts to approve | G |
 | `/monday` | Marion's message | G |
 | `POST /api/report`, `/api/transcribe` | | D |
-| `POST /api/assistant` | | E |
+| `POST /api/assistant`, `/api/assistant/speech` | Start a call or say something; speak the last answer | E |
 | `GET` and `DELETE /api/state`, `POST /api/events` | Read every 2 s, validated writes | A |
 
 A `reported` event carries an invoice, so it cannot be written through `/api/events`: only `/api/report` saves it, after recalculating on the server.

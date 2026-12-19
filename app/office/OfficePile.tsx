@@ -15,7 +15,7 @@ import type { Draft, DraftKind, FollowUpTotals, SetAside } from "@/lib/followups
 import type { Branch } from "@/lib/types";
 import { useLiveEvents } from "@/lib/use-live-events";
 
-type Filter = "all" | "reminder" | "quote" | "contract";
+type Filter = "all" | "reminder" | "credit_note" | "quote" | "contract";
 type Counts = Record<DraftKind | "all", number>;
 type Send = (draftId: string, action: Review["action"], text?: string) => Promise<void>;
 
@@ -79,6 +79,7 @@ export function OfficePile({
   const filters = [
     { value: "all" as const, text: "All" },
     { value: "reminder" as const, text: "Reminders" },
+    { value: "credit_note" as const, text: "Credit notes" },
     { value: "quote" as const, text: "Quotes" },
     { value: "contract" as const, text: "Contracts" },
   ];
@@ -119,7 +120,7 @@ export function OfficePile({
                 Follow-ups
               </h2>
               <p className="text-muted">
-                {plural(counts.reminder, "reminder")}, {plural(counts.quote, "quote")}, {plural(counts.renewal + counts.win_back, "contract")}. The {drafts.length} with the most at
+                {plural(counts.reminder, "reminder")}, {plural(counts.credit_note, "credit note")}, {plural(counts.quote, "quote")}, {plural(counts.renewal + counts.win_back, "contract")}. The {drafts.length} with the most at
                 stake are here.
               </p>
             </div>

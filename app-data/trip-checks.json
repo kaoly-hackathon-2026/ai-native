@@ -1,0 +1,238 @@
+{
+ "branches": [
+  "Paris"
+ ],
+ "parisReturns": 75,
+ "checks": [
+  {
+   "stopId": "PLAN-2026-0064",
+   "originId": "INT-IDF-2026-17830",
+   "earlierVisitId": "INT-IDF-2026-17831",
+   "earlierDate": "2026-11-23",
+   "earlierTechnicianId": "E063",
+   "outcome": "resolved",
+   "invoiceNumber": "FA2026-013610",
+   "frenchReport": "Diag : électrovanne d'arrivée d'eau HS. Changé (ELECV-POL-107). RAS."
+  },
+  {
+   "stopId": "PLAN-2026-0074",
+   "originId": "INT-IDF-2026-17883",
+   "earlierVisitId": "INT-IDF-2026-17884",
+   "earlierDate": "2026-11-23",
+   "earlierTechnicianId": "E069",
+   "outcome": "resolved",
+   "invoiceNumber": "FA2026-013643",
+   "frenchReport": "température trop haute / alarme -> régulateur électronique / carte de commande défectueux. Remplacement REGUL-KAL-107. T° ok après 40 min."
+  },
+  {
+   "stopId": "PLAN-2026-0045",
+   "originId": "INT-IDF-2026-17982",
+   "earlierVisitId": "INT-IDF-2026-17983",
+   "earlierDate": "2026-11-25",
+   "earlierTechnicianId": "E069",
+   "outcome": "resolved",
+   "invoiceNumber": "FA2026-013733",
+   "frenchReport": "Diag : condensateur de démarrage HS. Changé (CONDO-UNI-142). RAS."
+  },
+  {
+   "stopId": "PLAN-2026-0090",
+   "originId": "INT-IDF-2026-18117",
+   "earlierVisitId": "INT-IDF-2026-18118",
+   "earlierDate": "2026-11-26",
+   "earlierTechnicianId": "E086",
+   "outcome": "resolved",
+   "invoiceNumber": "FA2026-013805",
+   "frenchReport": "porte / joint -> compresseur hermétique défectueux. Remplacement COMP-POL-114. T° ok après 40 min."
+  },
+  {
+   "stopId": "PLAN-2026-0084",
+   "originId": "INT-IDF-2026-18110",
+   "earlierVisitId": "INT-IDF-2026-18111",
+   "earlierDate": "2026-11-26",
+   "earlierTechnicianId": "E059",
+   "outcome": "resolved",
+   "invoiceNumber": "FA2026-013804",
+   "frenchReport": "Diag : moteur d'extraction HS. Changé (MOTEX-KAL-100). RAS."
+  },
+  {
+   "stopId": "PLAN-2026-0086",
+   "originId": "INT-IDF-2026-18831",
+   "earlierVisitId": "INT-IDF-2026-18832",
+   "earlierDate": "2026-11-26",
+   "earlierTechnicianId": "E061",
+   "outcome": "resolved",
+   "invoiceNumber": "FA2026-013739",
+   "frenchReport": "surchauffeur / chaudière remplacé réf SURCH-INO-128, remise en route, contrôle OK"
+  },
+  {
+   "stopId": "PLAN-2026-0023",
+   "originId": "INT-IDF-2026-18114",
+   "earlierVisitId": "INT-IDF-2026-18115",
+   "earlierDate": "2026-11-25",
+   "earlierTechnicianId": "E057",
+   "outcome": "resolved",
+   "invoiceNumber": "FA2026-013775",
+   "frenchReport": "Diag : régulateur électronique / carte de commande HS. Changé (REGUL-GLA-100). RAS."
+  },
+  {
+   "stopId": "PLAN-2026-0085",
+   "originId": "INT-IDF-2026-18223",
+   "earlierVisitId": "INT-IDF-2026-18224",
+   "earlierDate": "2026-11-30",
+   "earlierTechnicianId": "E065",
+   "outcome": "resolved",
+   "invoiceNumber": null,
+   "frenchReport": "ne démarre plus -> régulateur électronique / carte de commande défectueux. Remplacement REGUL-INO-100. T° ok après 40 min."
+  },
+  {
+   "stopId": "PLAN-2026-0072",
+   "originId": "INT-IDF-2026-17826",
+   "earlierVisitId": "INT-IDF-2026-17827",
+   "earlierDate": "2026-11-20",
+   "earlierTechnicianId": "E048",
+   "outcome": "resolved",
+   "invoiceNumber": "FA2026-013609",
+   "frenchReport": "Diag : ventilateur condenseur HS. Changé (VCOND-FRI-100). RAS."
+  },
+  {
+   "stopId": "PLAN-2026-0013",
+   "originId": "INT-IDF-2026-17688",
+   "earlierVisitId": "INT-IDF-2026-17689",
+   "earlierDate": "2026-11-25",
+   "earlierTechnicianId": "E058",
+   "outcome": "resolved",
+   "invoiceNumber": "FA2026-013728",
+   "frenchReport": "Diag : ventilateur évaporateur ec HS. Changé (VEVAP-POL-100). RAS."
+  },
+  {
+   "stopId": "PLAN-2026-0016",
+   "originId": "INT-IDF-2026-17868",
+   "earlierVisitId": "INT-IDF-2026-17869",
+   "earlierDate": "2026-11-30",
+   "earlierTechnicianId": "E091",
+   "outcome": "resolved",
+   "invoiceNumber": null,
+   "frenchReport": "électrovanne d'arrivée d'eau remplacé réf ELECV-KAL-100, remise en route, contrôle OK"
+  },
+  {
+   "stopId": "PLAN-2026-0078",
+   "originId": "INT-IDF-2026-19185",
+   "earlierVisitId": "INT-IDF-2026-19186",
+   "earlierDate": "2026-11-30",
+   "earlierTechnicianId": "E089",
+   "outcome": "resolved",
+   "invoiceNumber": null,
+   "frenchReport": "Diag : ventilateur évaporateur ec HS. Changé (VEVAP-INO-121). RAS."
+  },
+  {
+   "stopId": "PLAN-2026-0079",
+   "originId": "INT-IDF-2026-18179",
+   "earlierVisitId": "INT-IDF-2026-18180",
+   "earlierDate": "2026-11-30",
+   "earlierTechnicianId": "E073",
+   "outcome": "resolved",
+   "invoiceNumber": null,
+   "frenchReport": "régulateur électronique / carte de commande remplacé réf REGUL-INO-100, remise en route, contrôle OK"
+  },
+  {
+   "stopId": "PLAN-2026-0091",
+   "originId": "INT-IDF-2026-17972",
+   "earlierVisitId": "INT-IDF-2026-17973",
+   "earlierDate": "2026-11-25",
+   "earlierTechnicianId": "E087",
+   "outcome": "resolved",
+   "invoiceNumber": "FA2026-013732",
+   "frenchReport": "Constat : fuite d'eau. pompe de vidange HS, remplacé (POMPE-THE-100). Essais OK."
+  },
+  {
+   "stopId": "PLAN-2026-0089",
+   "originId": "INT-IDF-2026-18208",
+   "earlierVisitId": "INT-IDF-2026-18209",
+   "earlierDate": "2026-11-27",
+   "earlierTechnicianId": "E065",
+   "outcome": "resolved",
+   "invoiceNumber": "FA2026-013834",
+   "frenchReport": "ne fait plus de glaçons -> régulateur électronique / carte de commande défectueux. Remplacement REGUL-GLA-100. T° ok après 40 min."
+  },
+  {
+   "stopId": "PLAN-2026-0022",
+   "originId": "INT-IDF-2026-18035",
+   "earlierVisitId": "INT-IDF-2026-18036",
+   "earlierDate": "2026-11-24",
+   "earlierTechnicianId": "E078",
+   "outcome": "resolved",
+   "invoiceNumber": null,
+   "frenchReport": "ne refroidit plus -> ventilateur condenseur défectueux. Remplacement VCOND-KAL-128. T° ok après 40 min."
+  },
+  {
+   "stopId": "PLAN-2026-0040",
+   "originId": "INT-IDF-2026-18188",
+   "earlierVisitId": "INT-IDF-2026-18189",
+   "earlierDate": "2026-11-30",
+   "earlierTechnicianId": "E053",
+   "outcome": "resolved",
+   "invoiceNumber": null,
+   "frenchReport": "ne démarre plus -> régulateur électronique / carte de commande défectueux. Remplacement REGUL-GLA-100. T° ok après 40 min."
+  },
+  {
+   "stopId": "PLAN-2026-0044",
+   "originId": "INT-IDF-2026-17958",
+   "earlierVisitId": "INT-IDF-2026-17959",
+   "earlierDate": "2026-11-26",
+   "earlierTechnicianId": "E089",
+   "outcome": "resolved",
+   "invoiceNumber": "FA2026-013731",
+   "frenchReport": "régulateur électronique / carte de commande remplacé réf REGUL-POL-100, remise en route, contrôle OK"
+  },
+  {
+   "stopId": "PLAN-2026-0053",
+   "originId": "INT-IDF-2026-17820",
+   "earlierVisitId": "INT-IDF-2026-17821",
+   "earlierDate": "2026-11-30",
+   "earlierTechnicianId": "E083",
+   "outcome": "resolved",
+   "invoiceNumber": null,
+   "frenchReport": "Constat : température trop haute / alarme. régulateur électronique / carte de commande HS, remplacé (REGUL-POL-100). Essais OK."
+  },
+  {
+   "stopId": "PLAN-2026-0095",
+   "originId": "INT-IDF-2026-18151",
+   "earlierVisitId": "INT-IDF-2026-18152",
+   "earlierDate": "2026-11-30",
+   "earlierTechnicianId": "E082",
+   "outcome": "resolved",
+   "invoiceNumber": null,
+   "frenchReport": "filtre déshydrateur remplacé réf FILTR-UNI-142, remise en route, contrôle OK"
+  },
+  {
+   "stopId": "PLAN-2026-0051",
+   "originId": "INT-IDF-2026-17942",
+   "earlierVisitId": "INT-IDF-2026-17943",
+   "earlierDate": "2026-11-24",
+   "earlierTechnicianId": "E084",
+   "outcome": "resolved",
+   "invoiceNumber": "FA2026-013730",
+   "frenchReport": "Diag : joint de porte magnétique HS. Changé (JOINT-UNI-142). RAS."
+  },
+  {
+   "stopId": "PLAN-2026-0005",
+   "originId": "INT-IDF-2026-17634",
+   "earlierVisitId": "INT-IDF-2026-17635",
+   "earlierDate": "2026-11-24",
+   "earlierTechnicianId": "E071",
+   "outcome": "resolved",
+   "invoiceNumber": "FA2026-013727",
+   "frenchReport": "Constat : porte / joint. joint de porte magnétique HS, remplacé (JOINT-UNI-170). Essais OK."
+  },
+  {
+   "stopId": "PLAN-2026-0015",
+   "originId": "INT-IDF-2026-18094",
+   "earlierVisitId": "INT-IDF-2026-18095",
+   "earlierDate": "2026-11-30",
+   "earlierTechnicianId": "E073",
+   "outcome": "resolved",
+   "invoiceNumber": "FA2026-013803",
+   "frenchReport": "résistance de dégivrage remplacé réf RESIS-KAL-100, remise en route, contrôle OK"
+  }
+ ]
+}
