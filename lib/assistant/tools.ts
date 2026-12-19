@@ -4,6 +4,7 @@ import { TODAY } from "@/lib/clock";
 import { allCustomers, allStops, contractsOfCustomer, getCustomer, getMachine, getTechnician, machinesOfCustomer } from "@/lib/data";
 import { isRunning } from "@/lib/engine/rules";
 import { predictParts } from "@/lib/parts/predict";
+import { applyEvents, reportedStopIds } from "@/lib/planning/plan";
 import { whereIs } from "@/lib/parts/where";
 import { addEvent, readEvents } from "@/lib/state";
 import { longDate } from "@/lib/format";
@@ -34,16 +35,12 @@ export const machinesOf = (customerId: string) => [...machinesOfCustomer(custome
 
 export const machineWords = (machine: Machine) => `${machine.type}, ${machine.brand}, ${machine.location}`;
 
-/** What changed today in this demo space: visits reported, stops moved to another technician. */
+/** The customer's visits from today, as the office sees them: groups accepted and returns scheduled are applied. */
 function upcomingStops(customerId: string, events: LiveEvent[]): (Stop & { done: boolean })[] {
-  const reported = new Set(events.flatMap((e) => (e.kind === "reported" ? [e.stopId] : [])));
-  const moved = new Map(events.flatMap((e) => (e.kind === "stops_grouped" ? e.stopIds.map((id) => [id, e] as const) : [])));
-  return allStops()
+  const reported = reportedStopIds(events);
+  return applyEvents(allStops(), events)
     .filter((s) => s.customerId === customerId && s.date >= TODAY)
-    .map((s) => {
-      const group = moved.get(s.id);
-      return { ...s, ...(group ? { date: group.date, technicianId: group.technicianId } : {}), done: reported.has(s.id) };
-    })
+    .map((s) => ({ ...s, done: reported.has(s.id) }))
     .sort((a, b) => a.date.localeCompare(b.date) || a.slot.localeCompare(b.slot));
 }
 

@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { startCall } from "@/lib/assistant/converse";
 import { findCustomer, machinesOf, runTool, spokenSlot } from "@/lib/assistant/tools";
-import { getPart, machineByToken } from "@/lib/data";
-import { readEvents, resetSpace } from "@/lib/state";
+import { allStops, getPart, machineByToken } from "@/lib/data";
+import { addEvent, readEvents, resetSpace } from "@/lib/state";
 
 const SPACE = "assistant-tools";
 const LYON_HOTEL = "411LY0702"; // Grand Hôtel des Voyageurs Sud 49: return visit today at 13:30 with Laurent, two ice machines
@@ -30,6 +30,16 @@ describe("the assistant's tools", () => {
     expect(spokenSlot("2026-12-01", "13:30-15:30", "en")).toBe("today between 1:30 pm and 3:30 pm");
     expect(spokenSlot("2026-12-02", "08:00-10:00", "fr")).toBe("demain entre 8 h et 10 h");
     expect(spokenSlot("2026-12-04", "10:00-12:00", "en")).toBe("Friday 4 December between 10 am and 12 pm");
+  });
+
+  it("follows the office: a return it schedules is confirmed to the caller", async () => {
+    const waiting = allStops().find((s) => s.status === "waiting_for_part")!;
+    const call = startCall({ customerId: waiting.customerId, machineId: null, language: "en" });
+    const before = await run(call, "get_next_visit");
+    expect(before.visits).toContainEqual(expect.objectContaining({ state: expect.stringMatching(/waiting for a part/) }));
+    await addEvent(SPACE, "Office", { kind: "return_scheduled", stopId: waiting.id });
+    const after = (await run(call, "get_next_visit")) as { visits: { state: string }[] };
+    expect(after.visits.map((v) => v.state)).not.toContainEqual(expect.stringMatching(/waiting for a part/));
   });
 
   it("says when nothing is scheduled, so nothing is promised", async () => {
