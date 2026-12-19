@@ -13,7 +13,7 @@ Second pass on the live site at 13:20: see the first blocking issue.
 ## Blocking
 | Issue | Where | Owner | Status |
 |---|---|---|---|
-| **The live site still runs `d1c5e46` (PR #16, the replay)**: `/route`, `/m`, `/labels`, `/activity`, `/office` and `/monday` answer 404, the home page says "Opening today". The five pull requests merged since were never deployed, yet `main` builds locally | Vercel | Lenny | Open: check the Vercel production deployments and redeploy `main` |
+| **The live site still runs `d1c5e46` (PR #16, the replay)**: `/route`, `/m`, `/labels`, `/activity`, `/office` and `/monday` answer 404, the home page says "Opening today". The five pull requests merged since were never deployed, yet `main` builds locally | Vercel | Lenny | Open: deploys are manual while the repo is private (`CONTRIBUTING.md`): Lenny's session runs `npx vercel deploy --prod --yes` on an up-to-date `main` |
 | "Report a problem with this machine" on the customer's QR page opens `/call`, a 404 until package E lands | `components/technician/MachineScreen.tsx` | E | Open: hide the button if E is not merged by 14:00 |
 | README has no AI orchestration chart: `check_submission.py` fails | `README.md` | J | Open, planned 14:00 - 15:30 |
 | `main` history carries two personal email addresses as commit authors, and the repo goes public | git history | Lenny and Greg | Open: decide whether to rewrite history, and set the GitHub no-reply address for new commits |
