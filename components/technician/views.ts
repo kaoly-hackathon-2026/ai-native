@@ -51,6 +51,16 @@ export interface StopView {
   colleagueWithPart: { firstName: string; technicianId: string; area: string } | null;
 }
 
+/**
+ * The stop on screen, then the others still to do. A stop being reported stays on screen although its report
+ * is already saved: the technician has yet to make the suggestion to the customer.
+ */
+export function stopsLeft<T extends { id: string }>(stops: T[], reported: ReadonlySet<string>, reporting: string | null): T[] {
+  const left = stops.filter((stop) => !reported.has(stop.id) && stop.id !== reporting);
+  const held = stops.find((stop) => stop.id === reporting);
+  return held ? [held, ...left] : left;
+}
+
 export interface CustomerMachineView {
   machine: MachineView;
   customer: string;
