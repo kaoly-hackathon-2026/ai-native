@@ -38,6 +38,7 @@ A discreet button resets the space. Spaces expire after 24 h.
 | `understand({ text, stop }): Promise<Report>`, `transcribe(audio): Promise<string>`, `translate(text): Promise<string>` | `lib/voice/` | D |
 | `predictParts({ symptom, type, brand }): { ref: string; score: number }[]` | `lib/parts/predict.ts` | E |
 | `suggestGroups(stops): StopGroup[]` | `lib/planning/group.ts` | F |
+| `applyEvents(stops, events): Stop[]`: the schedule once accepted groups and scheduled returns are applied. **The technician's route must read stops through it**, so that an accepted group shows up there | `lib/planning/plan.ts` | F |
 
 ## Pages and routes
 
