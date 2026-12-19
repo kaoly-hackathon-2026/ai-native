@@ -238,7 +238,7 @@ export function Film({ visits, roads, facts }: { visits: ReplayVisit[]; roads: R
       <div className={`absolute top-3 right-4 z-30 flex items-center gap-2 sm:right-6 ${wide ? "" : "left-4 sm:left-6"}`}>
         {!wide && <span className="mr-auto"><Logo height={24} /></span>}
         <SoundToggle />
-        <Link href="/app" className="press glass-thin inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-medium whitespace-nowrap hover:bg-page sm:px-5">
+        <Link href="/" className="press glass-thin inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-medium whitespace-nowrap hover:bg-page sm:px-5">
           Open the app
           <Icon name="arrow" size={18} />
         </Link>

@@ -53,11 +53,13 @@ Accounting stays in Sage and EBP. Adoption is measured by the share of visits re
 
 ## The first minute on the site
 
-The home page is the demo: a 48-second film, started by one big play button, over a single isometric model of Lyon drawn from the data (no map tile).
+The home page is the app's entrance. One sentence states the leak with its figures (Brévane billed €86 instead of €804.11; €185,000 a year), read from the same data as the film. The one big action is **Take the tour**, eight stops along one repair; three doors (customer, technician, management) stay below for those who want to walk alone. Judges have already seen the film in the video: on the site they get the live product first.
+
+The film lives at `/film`, linked as "Watch the film": 48 seconds, started by one big play button, over a single isometric model of Lyon drawn from the data (no map tile).
 It follows one van, LMA, to one repair in Givors on 27 July 2026, and tells it twice: the paper slip names a €718 compressor and Brévane sends an €86 invoice; then the same report through coldflow.ai gives €804.11, waiting for the office's approval.
 It ends on the whole day in Lyon (€1,690 never billed, €0 in Paris, which already reports on a phone), every lost stop turning green, then €185k a year and "Open the app".
 One picture at a time, with play, pause, a scrubber and six chapters; tapping a stop shows that visit. With reduced motion, without WebGL or on a slow device, the same story is shown as still pictures. See [package S](work-packages/s-demo.md).
-The app has its own page, `/app`, reached through a short transition drawn from the logo. See [package Q](work-packages/q-app-entrance.md).
+Its "Open the app" button leads back to the home page through a short transition drawn from the logo; the old `/app` address redirects there. See [package Q](work-packages/q-app-entrance.md).
 
 ## Decisions
 

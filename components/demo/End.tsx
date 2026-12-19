@@ -23,7 +23,7 @@ export function End({ facts, onReplay }: { facts: FilmFacts; onReplay?: () => vo
           <Icon name="arrow" size={22} />
         </ButtonLink>
         <div className="flex items-center gap-1">
-          <ButtonLink href="/app" look="quiet" className="font-medium !text-ink underline">Explore alone</ButtonLink>
+          <ButtonLink href="/" look="quiet" className="font-medium !text-ink underline">Explore alone</ButtonLink>
           {onReplay && (
             <button type="button" onClick={onReplay} className="press inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-medium hover:bg-surface">
               <Icon name="replay" size={18} />

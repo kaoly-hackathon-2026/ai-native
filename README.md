@@ -9,11 +9,11 @@
 
 <br>
 
-[<picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/button-live-dark.svg"><img src="assets/readme/button-live-light.svg" height="50" alt="Open the live app"></picture>](https://coldflow.murte.dev/app)
+[<picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/button-live-dark.svg"><img src="assets/readme/button-live-light.svg" height="50" alt="Open the live app"></picture>](https://coldflow.murte.dev)
 &nbsp;[<picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/button-video-dark.svg"><img src="assets/readme/button-video-light.svg" height="50" alt="Watch the demo"></picture>][video]
 &nbsp;[<picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/button-proof-dark.svg"><img src="assets/readme/button-proof-light.svg" height="50" alt="Check our numbers"></picture>](https://coldflow.murte.dev/proof)
 
-<a href="https://coldflow.murte.dev/app"><img src="assets/readme/badge-login.svg" height="26" alt="Login: none needed"></a>
+<a href="https://coldflow.murte.dev"><img src="assets/readme/badge-login.svg" height="26" alt="Login: none needed"></a>
 <a href="package.json"><img src="assets/readme/badge-next.svg" height="26" alt="Next.js 16"></a>
 <a href="tsconfig.json"><img src="assets/readme/badge-typescript.svg" height="26" alt="TypeScript strict"></a>
 <a href="lib/ai.ts"><img src="assets/readme/badge-mistral.svg" height="26" alt="Mistral Medium and Voxtral"></a>
@@ -28,7 +28,7 @@
 |---|---|
 | **Team** | coldflow.ai |
 | **Builders** | Lenny Murte ([GitHub](https://github.com/MINTYdv)) · Greg ([GitHub](https://github.com/gregdespa)) |
-| **Live app** | **[coldflow.murte.dev/app](https://coldflow.murte.dev/app)**: one click, no login, works on a phone |
+| **Live app** | **[coldflow.murte.dev](https://coldflow.murte.dev)**: one click, no login, works on a phone |
 | **Demo** | **[Watch it here][video]** |
 | **AI workflow diagram** | [How we built it with AI](#ai-workflow), and in detail in [ORCHESTRATION.md](ORCHESTRATION.md) |
 
@@ -40,7 +40,7 @@
   2. Player inside this page: on github.com, edit this file and drop the .mp4 here. GitHub writes an address on its own line.
      Keep that line, delete the picture line under this comment, and put the same address after "[video]:".
 -->
-[video]: https://coldflow.murte.dev
+[video]: https://coldflow.murte.dev/film
 
 [<img src="assets/readme/demo.webp" width="100%" alt="Watch the demo: one real day at Brévane, as it went on the left, with coldflow.ai on the right">][video]
 

@@ -34,6 +34,8 @@ const config: NextConfig = {
   outputFileTracingIncludes: { "/**": ["./app-data/**/*"], "/activity/worker": ["./node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs"] },
   outputFileTracingExcludes: { "/**": ["./data/**/*", "./docs/**/*"] },
   poweredByHeader: false,
+  // The app used to live at /app and the film at /: old links, the video and the README keep working.
+  redirects: async () => [{ source: "/app", destination: "/", permanent: false }],
   headers: async () => [
     { source: "/:path*", headers: securityHeaders },
     { source: "/brand/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },

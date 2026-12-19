@@ -19,7 +19,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
             <Icon name="replay" />
             Try again
           </Button>
-          <ButtonLink look="secondary" href="/app">
+          <ButtonLink look="secondary" href="/">
             Back to the start
           </ButtonLink>
         </div>
