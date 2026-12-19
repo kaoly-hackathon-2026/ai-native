@@ -40,7 +40,7 @@
   2. Player inside this page: on github.com, edit this file and drop the .mp4 here. GitHub writes an address on its own line.
      Keep that line, delete the picture line under this comment, and put the same address after "[video]:".
 -->
-[video]: https://coldflow.murte.dev/film
+[video]: https://coldflow.murte.dev/video
 
 [<img src="assets/readme/demo.webp" width="100%" alt="Watch the demo: one real breakdown in Givors, from the customer's call to the invoice the office approves">][video]
 
