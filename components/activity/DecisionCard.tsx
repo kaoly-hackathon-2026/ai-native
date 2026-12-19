@@ -162,10 +162,14 @@ function words(decision: Decision, context: PlanningContext, stops: Stop[], look
     }
     case "part": {
       const { item } = decision;
+      const part = (context.partNames[item.part] ?? "part").toLowerCase();
+      const customer = context.customers[item.stop.customerId]?.name;
       const place = item.from === item.stop.branch ? WAREHOUSE[item.from] : `${WAREHOUSE[item.from]}, at the other branch`;
       return {
-        tag: "Part in stock",
-        sentence: `The ${(context.partNames[item.part] ?? "part").toLowerCase()} for ${context.customers[item.stop.customerId]?.name} is in ${place}. Schedule the return.`,
+        tag: item.van ? "Part in a van" : "Part in stock",
+        sentence: item.van
+          ? `${technicianName(context, item.van)} has a spare ${part} in their van, for ${customer}. Schedule the return.`
+          : `The ${part} for ${customer} is in ${place}. Schedule the return.`,
         detail: (
           <p>
             {PRIORITY[item.stop.priority]} · {when(item.stop, context)}
