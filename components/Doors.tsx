@@ -28,7 +28,18 @@ const DOORS: Door[] = [
 /** The ways into the app, one per person. */
 export function Doors({ hints }: { hints: DoorHints }) {
   const open = DOORS.filter((door) => door.ready);
-  if (open.length === 0) return <p className="text-xl text-muted">Opening today.</p>;
+  const proof = (
+    <Link href="/proof" className="mt-6 inline-block text-muted underline-offset-4 hover:text-accent hover:underline">
+      How we check our numbers
+    </Link>
+  );
+  if (open.length === 0)
+    return (
+      <div>
+        <p className="text-xl text-muted">Opening today.</p>
+        {proof}
+      </div>
+    );
   return (
     <nav aria-label="Choose who you are" className="stagger grid w-full gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {open.map((door, i) => (
@@ -48,6 +59,7 @@ export function Doors({ hints }: { hints: DoorHints }) {
           </span>
         </Link>
       ))}
+      {proof}
     </nav>
   );
 }

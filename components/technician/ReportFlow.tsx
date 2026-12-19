@@ -13,6 +13,7 @@ import type { Invoice, InvoiceLine, Report, Suggestion, Warranty } from "@/lib/t
 import { play } from "@/lib/sound";
 import { useLanguage } from "@/lib/use-language";
 import { CallFailed, confirmReport, transcribe, understandReport, warrantyOf, type Pending, type Understood } from "./report-api";
+import { SignaturePad } from "./SignaturePad";
 import { useRecorder } from "./use-recorder";
 
 /** A report understood, with the warranty on its parts: null when no part is concerned, "unknown" when the check failed. */
@@ -132,6 +133,7 @@ export function ReportFlow({
   /** The last words sent, kept so a failed attempt can be edited instead of typed again. */
   const [lastSent, setLastSent] = useState("");
   const [saving, setSaving] = useState(false);
+  const [signature, setSignature] = useState<string | null>(null);
 
   // Each new step starts at the top of the screen, so the answer is never below the fold.
   useEffect(() => {
@@ -193,7 +195,7 @@ export function ReportFlow({
   async function confirm(result: Result) {
     setSaving(true);
     try {
-      await confirmReport(stopId, author, result.report);
+      await confirmReport(stopId, author, result.report, signature);
       play("success");
       setStep(suggestion ? { name: "suggestion", suggestion } : { name: "done" });
     } catch (error) {
@@ -378,6 +380,7 @@ export function ReportFlow({
             </div>
           </Block>
         )}
+        <SignaturePad onChange={setSignature} />
         <Button onClick={() => void confirm(step.result)} disabled={saving} className="min-h-20 w-full text-xl">
           <Icon name="check" size={28} />
           {t("Looks right", "C'est bon")}

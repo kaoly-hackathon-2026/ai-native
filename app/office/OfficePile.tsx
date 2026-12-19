@@ -16,9 +16,10 @@ import { dayText, money } from "@/lib/followups/messages";
 import type { Draft, DraftKind, FollowUpTotals, SetAside } from "@/lib/followups/types";
 import type { Branch } from "@/lib/types";
 import { play } from "@/lib/sound";
+import { SignatureImage } from "@/components/ui/SignatureImage";
 import { useLiveEvents } from "@/lib/use-live-events";
 
-type Filter = "all" | "reminder" | "quote" | "contract";
+type Filter = "all" | "reminder" | "credit_note" | "quote" | "contract";
 type Counts = Record<DraftKind | "all", number>;
 type Send = (draftId: string, action: Review["action"], text?: string) => Promise<void>;
 
@@ -90,6 +91,7 @@ export function OfficePile({
   const filters = [
     { value: "all" as const, text: "All" },
     { value: "reminder" as const, text: "Reminders" },
+    { value: "credit_note" as const, text: "Credit notes" },
     { value: "quote" as const, text: "Quotes" },
     { value: "contract" as const, text: "Contracts" },
   ];
@@ -150,7 +152,7 @@ export function OfficePile({
                 Follow-ups
               </h2>
               <p className="text-muted">
-                {plural(counts.reminder, "reminder")}, {plural(counts.quote, "quote")}, {plural(counts.renewal + counts.win_back, "contract")}. The {drafts.length} with the most at
+                {plural(counts.reminder, "reminder")}, {plural(counts.credit_note, "credit note")}, {plural(counts.quote, "quote")}, {plural(counts.renewal + counts.win_back, "contract")}. The {drafts.length} with the most at
                 stake are here.
               </p>
             </div>
@@ -390,6 +392,19 @@ function InvoiceLines({ reported }: { reported: Reported }) {
   );
 }
 
+const clock = (at: string) => new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" }).format(new Date(at));
+
+/** Replaces the signed paper slip: the customer's signature and when it was given. */
+function Signed({ reported }: { reported: Reported }) {
+  if (!reported.signature) return <p className="text-muted">Not signed by the customer.</p>;
+  return (
+    <div className="flex items-center gap-4">
+      <SignatureImage path={reported.signature} label="Customer's signature" className="max-w-40 rounded-card border border-line" />
+      <p>Signed by the customer at {clock(reported.at)}</p>
+    </div>
+  );
+}
+
 function InvoiceCard({ reported, stop, onReview, main }: { reported: Reported; stop: StopInfo; onReview: Send; main: boolean }) {
   const [busy, setBusy] = useState(false);
   const act = async (action: Review["action"]) => {
@@ -416,6 +431,7 @@ function InvoiceCard({ reported, stop, onReview, main }: { reported: Reported; s
       <Block>
         <InvoiceLines reported={reported} />
       </Block>
+      <Signed reported={reported} />
       {reported.invoice.toCheck.length > 0 && (
         <ul className="hatch flex list-disc flex-col gap-1 rounded-block border border-line py-4 pr-5 pl-9">
           {reported.invoice.toCheck.map((note) => (

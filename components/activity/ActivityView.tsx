@@ -28,7 +28,15 @@ interface Lookup {
 type Decision =
   | { kind: "logged"; id: string; branch: Branch | null; event: Logged }
   | { kind: "part"; id: string; branch: Branch; item: ReleasableReturn }
-  | { kind: "group"; id: string; branch: Branch; group: StopGroup };
+  | { kind: "group"; id: string; branch: Branch; group: StopGroup }
+  | { kind: "check"; id: string; branch: Branch; stop: Stop; earlier: EarlierReturn };
+
+/** An earlier return already reported this repair as done. Built by scripts/build_trip_checks.py. */
+export interface EarlierReturn {
+  date: string;
+  invoiced: boolean;
+  technicianId: string;
+}
 
 const PRIORITY: Record<Priority, string> = { P1: "Urgent", P2: "Soon", P3: "Routine" };
 const VISIT = { breakdown: "Breakdown", return: "Return visit", preventive: "Preventive visit", installation: "Installation", leak_check: "Leak check", quote_visit: "Quote visit" } as const;
@@ -49,9 +57,10 @@ const WIDE_INSET: MapInset = { top: 120, right: 72, bottom: 96, left: 500 };
 const NARROW_INSET: MapInset = { top: 48, right: 40, bottom: 64, left: 40 };
 
 const dayLabel = (date: string) => new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", timeZone: "UTC" }).format(new Date(date));
+const dayMonth = (date: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(date));
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-export function ActivityView({ stops: initial, context, today }: { stops: Stop[]; context: PlanningContext; today: string }) {
+export function ActivityView({ stops: initial, context, today, mayBeDone = {} }: { stops: Stop[]; context: PlanningContext; today: string; mayBeDone?: Record<string, EarlierReturn> }) {
   const { events, error, send } = useLiveEvents("Office");
   const days = useMemo(() => [...new Set(initial.map((s) => s.date))].sort(), [initial]);
   const [branch, setBranch] = useState<BranchFilter>("all");
@@ -88,13 +97,19 @@ export function ActivityView({ stops: initial, context, today }: { stops: Stop[]
     const entries = logged.map((event): Decision => ({ kind: "logged", id: `logged-${event.id}`, branch: (lookups[event.customerId]?.customer.branch ?? null), event }));
     const urgent = parts.filter((d) => d.kind === "part" && d.item.stop.priority === "P1");
     const later = parts.filter((d) => !urgent.includes(d));
-    return [...entries, ...urgent, ...groups, ...later].filter((d) => branch === "all" || d.branch === null || d.branch === branch);
-  }, [stops, context, logged, lookups, branch]);
+    // Only the day on screen, and only until the office has answered. The stop itself never leaves the schedule.
+    const answered = new Set(events.flatMap((e) => (e.kind === "trip_checked" ? [e.stopId] : [])));
+    const checks = stops
+      .filter((s) => mayBeDone[s.id] && s.date === day && !answered.has(s.id) && !reported.has(s.id))
+      .map((stop): Decision => ({ kind: "check", id: `check-${stop.id}`, branch: stop.branch, stop, earlier: mayBeDone[stop.id]! }));
+    return [...entries, ...checks, ...urgent, ...groups, ...later].filter((d) => branch === "all" || d.branch === null || d.branch === branch);
+  }, [stops, context, logged, lookups, branch, events, mayBeDone, day, reported]);
 
   const current = decisions.find((d) => d.id === selected) ?? null;
   const involved = useMemo(() => {
     if (current?.kind === "group") return new Set(current.group.stopIds);
     if (current?.kind === "part") return new Set([current.item.stop.id]);
+    if (current?.kind === "check") return new Set([current.stop.id]);
     return new Set<string>();
   }, [current]);
 
@@ -237,6 +252,7 @@ export function ActivityView({ stops: initial, context, today }: { stops: Stop[]
                     open={decision.id === selected}
                     busy={busy === decision.id}
                     onToggle={() => choose(decision)}
+                    onAnswer={(answer) => commit(decision.id, () => (decision.kind === "check" ? send({ kind: "trip_checked", stopId: decision.stop.id, answer }) : Promise.resolve()))}
                     onAccept={() =>
                       commit(decision.id, () =>
                         decision.kind === "part"
@@ -351,8 +367,9 @@ function StopCard({ stop, context, reported, onClose }: { stop: Stop; context: P
   );
 }
 
-function DecisionCard({ decision, context, stops, lookup, open, busy, onToggle, onAccept }: {
+function DecisionCard({ decision, context, stops, lookup, open, busy, onToggle, onAccept, onAnswer }: {
   decision: Decision; context: PlanningContext; stops: Stop[]; lookup: Lookup | undefined; open: boolean; busy: boolean; onToggle: () => void; onAccept: () => void;
+  onAnswer: (answer: "keep" | "already_done") => void;
 }) {
   let title = "";
   let detail: ReactNode = null;
@@ -376,6 +393,33 @@ function DecisionCard({ decision, context, stops, lookup, open, busy, onToggle, 
           </ul>
         )}
       </>
+    );
+  } else if (decision.kind === "check") {
+    const { stop, earlier } = decision;
+    title = `${context.customers[stop.customerId]?.name}: this repair may already be done`;
+    detail = (
+      <>
+        <p>
+          {technicianName(context, earlier.technicianId)} came back on {dayMonth(earlier.date)} and reported it fixed{earlier.invoiced ? ", invoiced" : ""}. Another return is booked.
+        </p>
+        <p className="text-muted">{VISIT[stop.type]} · {longDate(stop.date)}, {stop.slot.replace("-", " to ")} · {technicianName(context, stop.technicianId)}</p>
+      </>
+    );
+    return (
+      <div className="flex flex-col gap-3 py-4">
+        <button type="button" aria-expanded={open} onClick={onToggle} className="rounded-card text-left transition-colors duration-150 hover:text-accent">
+          <span className="block text-lg font-medium tracking-tight">{title}</span>
+        </button>
+        <div className="flex flex-col">{detail}</div>
+        <div className="flex flex-wrap gap-3">
+          <Button look="secondary" onClick={() => onAnswer("already_done")} disabled={busy} className="min-h-12">
+            {busy ? "Saving" : "Repair confirmed"}
+          </Button>
+          <Button look="secondary" onClick={() => onAnswer("keep")} disabled={busy} className="min-h-12">
+            Keep the trip
+          </Button>
+        </div>
+      </div>
     );
   } else if (decision.kind === "part") {
     const { item } = decision;

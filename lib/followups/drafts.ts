@@ -1,6 +1,7 @@
 import { TODAY } from "@/lib/clock";
 import { PLAN_PRICE } from "@/lib/engine/rules";
-import { dayText, money, quoteText, reminderText, renewalText, winBackText } from "./messages";
+import type { CreditNote } from "./credit";
+import { creditNoteText, dayText, money, quoteText, reminderText, renewalText, winBackText } from "./messages";
 import type { ContractFollowUp, Draft, FollowUpFacts, FollowUpTotals, OverdueInvoice, SetAside, Tone } from "./types";
 
 const DAY_MS = 86_400_000;
@@ -55,9 +56,36 @@ export function reminderDraft(invoice: OverdueInvoice, customerName: string): Dr
 }
 
 /** Every draft the exports justify, most money at stake first, invoices already chased twice last. */
-export function buildDrafts(facts: FollowUpFacts, nameOf: (customerId: string | null) => string): { drafts: Draft[]; setAside: SetAside; totals: FollowUpTotals } {
-  const { automatic, disputed, chains } = sortOverdue(facts.invoices);
+export function creditNoteDraft(note: CreditNote, customerName: string): Draft {
+  const { visit } = note;
+  return {
+    id: `credit-${visit.invoice}`,
+    kind: "credit_note",
+    branch: visit.branch,
+    customerName,
+    stake: note.creditExclVat,
+    stakeLabel: `${money(note.creditExclVat, "en")} excl. VAT to give back`,
+    later: false,
+    title: `Credit note: invoice ${visit.invoice}`,
+    why: `${note.plan} contract. Invoiced ${money(visit.invoicedExclVat, "en")} excl. VAT, owed under the contract ${money(note.owedExclVat, "en")}.${visit.dispute ? ` The customer complained on ${dayText(visit.dispute.on)}.` : ""}${visit.paid ? "" : " Unpaid: no reminder goes out on it."}`,
+    ...creditNoteText({ invoice: visit.invoice, plan: note.plan, visitDate: visit.date, paid: visit.paid, invoicedExclVat: visit.invoicedExclVat, creditExclVat: note.creditExclVat, included: note.included }),
+  };
+}
+
+/** Overdue installation and deposit invoices: a few of them hold most of the money. */
+export const isLarge = (invoice: OverdueInvoice) => invoice.nature === "installation" || invoice.nature === "acompte";
+
+export function buildDrafts(
+  facts: FollowUpFacts,
+  nameOf: (customerId: string | null) => string,
+  creditNotes: CreditNote[] = [],
+): { drafts: Draft[]; setAside: SetAside; totals: FollowUpTotals } {
+  const credited = new Set(creditNotes.map((note) => note.visit.invoice));
+  const { automatic: chaseable, disputed, chains } = sortOverdue(facts.invoices);
+  // An invoice that gets a credit note is not chased: the customer is owed money on it first.
+  const automatic = chaseable.filter((invoice) => !credited.has(invoice.number));
   const drafts: Draft[] = automatic.map((invoice) => reminderDraft(invoice, nameOf(invoice.customerId)));
+  for (const note of creditNotes) drafts.push(creditNoteDraft(note, nameOf(note.visit.customerId)));
 
   for (const quote of facts.quotes) {
     drafts.push({
@@ -118,6 +146,8 @@ export function buildDrafts(facts: FollowUpFacts, nameOf: (customerId: string | 
     disputes: invoiceTotal(disputed),
     chains: invoiceTotal(chains),
     quotes: { count: facts.quotes.length, exclVat: sum(facts.quotes.map((q) => q.exclVat)) },
+    large: { ...invoiceTotal(automatic.filter(isLarge)), neverChased: automatic.filter((i) => isLarge(i) && i.reminders === 0).length },
+    creditNotes: { count: creditNotes.length, exclVat: sum(creditNotes.map((c) => c.creditExclVat)), disputed: creditNotes.filter((c) => c.visit.dispute).length },
     ending: { count: ending.length, yearly: sum(ending.map((c) => c.yearlyPrice)) },
     lapsed: { count: lapsed.length, yearly: sum(lapsed.map((c) => c.yearlyPrice)) },
   };

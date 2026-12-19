@@ -1,9 +1,11 @@
 import "server-only";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { allStops, getCustomer, getTechnician } from "@/lib/data";
+import { allStops, getContract, getCustomer, getMachine, getPart, getTechnician } from "@/lib/data";
 import type { Branch } from "@/lib/types";
+import { type CreditNote, creditNoteOf } from "./credit";
 import { buildDrafts } from "./drafts";
+import type { Belief } from "./monday";
 import type { FollowUpFacts } from "./types";
 
 let facts: FollowUpFacts | undefined;
@@ -14,8 +16,19 @@ export const followUpFacts = () => (facts ??= JSON.parse(readFileSync(join(proce
 
 const nameOf = (customerId: string | null) => (customerId && getCustomer(customerId)?.name) || "Customer not found in the CRM";
 
+let beliefList: Belief[] | undefined;
+
+/** Built by scripts/audit_beliefs.py. */
+export const beliefs = () => (beliefList ??= JSON.parse(readFileSync(join(process.cwd(), "app-data", "beliefs.json"), "utf8")) as Belief[]);
+
+let credits: CreditNote[] | undefined;
+
+/** Credit notes the engine can price on its own: the others stay with a person. */
+export const creditNotes = () =>
+  (credits ??= followUpFacts().creditNotes.flatMap((visit) => creditNoteOf(visit, { machine: getMachine, contract: getContract, part: getPart }) ?? []));
+
 /** Every draft, the invoices set aside and the totals, built once per server. */
-export const followUps = () => (built ??= buildDrafts(followUpFacts(), nameOf));
+export const followUps = () => (built ??= buildDrafts(followUpFacts(), nameOf, creditNotes()));
 
 /** Drafts shown in the office per kind: the ones with the most money at stake. */
 export const SHOWN_PER_KIND = 30;

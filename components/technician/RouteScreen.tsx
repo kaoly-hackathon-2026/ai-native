@@ -44,10 +44,46 @@ function PartToBring({ part }: { part: PartPlace }) {
   );
 }
 
-function CurrentStop({ stop }: { stop: StopView }) {
+/** "the 11th" → "dans le 11e", a town → "à Colombes". */
+const frenchArea = (area: string) => {
+  const district = /^the (\d+)/.exec(area);
+  return district ? `dans le ${district[1]}${district[1] === "1" ? "er" : "e"}` : `à ${area}`;
+};
+
+const dayMonth = (date: string, language: "en" | "fr") =>
+  new Intl.DateTimeFormat(language === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(date));
+
+/** A notice, never a cancellation: the stop stays on the route and the office decides. */
+function MayBeDone({ stop, answer }: { stop: StopView; answer: "keep" | "already_done" | null }) {
+  const { language, t } = useLanguage();
+  const done = stop.mayBeDone!;
+  const day = dayMonth(done.date, language);
+  if (answer === "keep") return <p className="text-lg text-muted">{t("The office checked: the trip is needed.", "Le bureau a vérifié : le passage est nécessaire.")}</p>;
+  if (answer === "already_done")
+    return <Notice>{t("The office confirmed this repair is already done. Call them before you go.", "Le bureau confirme que la réparation est déjà faite. Appelez-le avant de partir.")}</Notice>;
+  return (
+    <Notice>
+      {done.invoiced
+        ? t(`This repair may already be done: return visit on ${day}, invoiced.`, `Cette réparation est peut-être déjà faite : retour le ${day}, facturé.`)
+        : t(`This repair may already be done: return visit on ${day}.`, `Cette réparation est peut-être déjà faite : retour le ${day}.`)}{" "}
+      {t("Check with the office before you go.", "Vérifiez avec le bureau avant de partir.")}
+      {stop.suggestion?.kind === "leak_check" && stop.machine && (
+        <span className="mt-2 block">
+          {t(
+            `If the office confirms, use this slot for the leak check on the ${stop.machine.name.en.toLowerCase()}.`,
+            `Si le bureau confirme, gardez ce créneau pour le contrôle d'étanchéité : ${stop.machine.name.fr.toLowerCase()}.`,
+          )}
+        </span>
+      )}
+    </Notice>
+  );
+}
+
+function CurrentStop({ stop, answer }: { stop: StopView; answer: "keep" | "already_done" | null }) {
   const { language, t } = useLanguage();
   return (
     <section className="flex flex-col gap-5">
+      {stop.mayBeDone && <MayBeDone stop={stop} answer={answer} />}
       <p className="flex flex-wrap items-center gap-2 text-base">
         <span className="inline-flex min-h-9 items-center gap-2 rounded-full bg-surface px-3.5 tabular-nums">
           <Icon name="clock" size={18} className="text-muted" />
@@ -101,6 +137,14 @@ function CurrentStop({ stop }: { stop: StopView }) {
         </Block>
       )}
       {stop.partToBring && <PartToBring part={stop.partToBring} />}
+      {stop.colleagueWithPart && (
+        <p className="-mt-3 text-lg">
+          {t(
+            `${stop.colleagueWithPart.firstName} (${stop.colleagueWithPart.technicianId}) has it in their van and works in ${stop.colleagueWithPart.area} today.`,
+            `${stop.colleagueWithPart.firstName} (${stop.colleagueWithPart.technicianId}) l'a dans son camion et travaille ${frenchArea(stop.colleagueWithPart.area)} aujourd'hui.`,
+          )}
+        </p>
+      )}
     </section>
   );
 }
@@ -116,6 +160,7 @@ export function RouteScreen({ technicianId, firstName, date, stops }: { technici
   useEffect(() => localStorage.setItem(TECHNICIAN_KEY, technicianId), [technicianId]);
 
   const reported = new Set(events.flatMap((event) => (event.kind === "reported" ? [event.stopId] : [])));
+  const officeAnswer = new Map(events.flatMap((event) => (event.kind === "trip_checked" ? [[event.stopId, event.answer] as const] : [])));
   const left = stops.filter((stop) => !reported.has(stop.id));
   const [current, ...later] = left;
   const [next, ...rest] = later;
@@ -140,7 +185,7 @@ export function RouteScreen({ technicianId, firstName, date, stops }: { technici
         {current ? (
           <div className="relative">
             <div key={current.id} className="card relative z-10 flex animate-rise flex-col gap-7 p-5 shadow-float sm:p-7">
-              <CurrentStop stop={current} />
+              <CurrentStop stop={current} answer={officeAnswer.get(current.id) ?? null} />
               <div id={REPORT_ANCHOR} className="scroll-mt-4 border-t border-line pt-6">
                 <ReportFlow
                   key={`${current.id}-${round}`}

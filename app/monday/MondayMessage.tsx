@@ -93,6 +93,11 @@ export function MondayMessage({ points, stakes, stops }: { points: MondayPoint[]
                   {live[point.id]}
                 </p>
               )}
+              {point.belief && (
+                <p className="max-w-xl text-muted">
+                  {point.belief.who} told us: <q>{point.belief.said}</q> The exports say: {point.belief.exports}
+                </p>
+              )}
               <details className="group">
                 <summary className="press inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full pr-4 text-muted hover:text-ink [&::-webkit-details-marker]:hidden">
                   <Icon name="arrow" size={18} className="transition-transform duration-200 group-open:rotate-90" />

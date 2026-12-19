@@ -1,4 +1,4 @@
-import type { Branch, Plan } from "@/lib/types";
+import type { Branch, Outcome, Plan, VisitType } from "@/lib/types";
 
 /** Facts collected by scripts/build_followups.py from Brévane's exports. No sentence in here. */
 export interface OverdueInvoice {
@@ -46,17 +46,36 @@ export interface ContractFollowUp {
   billedSince: number;
 }
 
+/** A contract customer's visit that Brévane billed above what the contract allows (audit_losses.py, section 2). */
+export interface OverchargedVisit {
+  invoice: string;
+  branch: Branch;
+  customerId: string;
+  visitId: string;
+  date: string;
+  type: VisitType;
+  outcome: Outcome;
+  durationMin: number | null;
+  machineId: string;
+  parts: { ref: string; quantity: number }[];
+  invoicedExclVat: number;
+  paid: boolean;
+  /** The customer's email to compta@ about this invoice: date and subject only. */
+  dispute: { on: string; subject: string } | null;
+}
+
 export interface FollowUpFacts {
   exportedOn: string;
   invoices: OverdueInvoice[];
   quotes: WaitingQuote[];
   contracts: ContractFollowUp[];
+  creditNotes: OverchargedVisit[];
   /** Finished work never billed over the last 12 closed months. */
   neverBilled: { paris: number; lyon: number; forgottenParts: number; total: number; from: string; to: string };
   lastInvoiceNumber: Record<Branch, string>;
 }
 
-export type DraftKind = "reminder" | "quote" | "renewal" | "win_back";
+export type DraftKind = "reminder" | "quote" | "renewal" | "win_back" | "credit_note";
 export type Tone = "gentle" | "firm" | "final";
 
 /** A message ready for a person to approve, edit or dismiss. */
@@ -93,6 +112,9 @@ export interface FollowUpTotals {
   disputes: { count: number; inclVat: number };
   chains: { count: number; inclVat: number };
   quotes: { count: number; exclVat: number };
+  /** Overdue installation and deposit invoices that get a reminder: few, and most of the money. */
+  large: { count: number; inclVat: number; neverChased: number };
+  creditNotes: { count: number; exclVat: number; disputed: number };
   ending: { count: number; yearly: number };
   lapsed: { count: number; yearly: number };
 }

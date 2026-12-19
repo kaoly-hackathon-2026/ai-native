@@ -47,7 +47,8 @@ export const understandReport = (stopId: string, text: string, language: Languag
   call<Understood>("/api/report", json({ stopId, text, language, ...(reply ? { reply } : {}) }));
 
 /** Saves the confirmed report; the server calculates the invoice again before saving. */
-export const confirmReport = (stopId: string, author: string, report: Report) => call<unknown>("/api/report", json({ stopId, author, report }));
+export const confirmReport = (stopId: string, author: string, report: Report, signature: string | null) =>
+  call<unknown>("/api/report", json({ stopId, author, report, ...(signature ? { signature } : {}) }));
 
 /** The manufacturer warranty on the parts of a report, from the engine. */
 export const warrantyOf = async (technicianId: string, stopId: string, report: Report) =>

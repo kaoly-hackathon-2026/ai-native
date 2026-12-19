@@ -45,6 +45,10 @@ export interface StopView {
   partToBring: PartPlace | null;
   /** The one thing to offer the customer once the job is reported, chosen by the engine from the machine's facts. */
   suggestion: Suggestion | null;
+  /** An earlier return may already have done this repair. Only a notice: the office decides, the trip stays. */
+  mayBeDone: { date: string; invoiced: boolean } | null;
+  /** The part this van lacks is in a colleague's van today. */
+  colleagueWithPart: { firstName: string; technicianId: string; area: string } | null;
 }
 
 export interface CustomerMachineView {
