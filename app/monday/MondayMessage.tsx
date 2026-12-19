@@ -8,6 +8,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { Notice } from "@/components/ui/Notice";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { ScrollHint } from "@/components/ui/ScrollHint";
 import { Snowflake } from "@/components/ui/Snowflake";
 import { IconBadge, Tag, type Tone } from "@/components/ui/Tag";
 import type { MondayPoint } from "@/lib/followups/monday";
@@ -319,6 +320,7 @@ export function MondayMessage({
           }}
         />
       </main>
+      <ScrollHint target="agents-title" label="Scroll down: what runs for you" />
     </div>
   );
 }
