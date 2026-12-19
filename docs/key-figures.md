@@ -98,7 +98,9 @@ Everything comes from Brévane's exports unless stated otherwise. **Never round 
 |---|---|---|---|
 | 70% | Eligible warranties never claimed: 161 of 230, €37k in two years | ✅ | `audit_losses.py`, 5 |
 | 18 cases, €4.7k | Still within the 60-day window | ✅ | `audit_losses.py`, 5 |
-| €501k a year | Theoretical market for leak checks without a contract | 🔶 ceiling, never a gain | `audit_losses.py`, 9 |
+| **€658,845 a year at most** | Leak checks owed by machines without a contract: 4,112 of the 5,424 machines subject, at €145 Paris, €135 Lyon, twice a year above 50 t CO₂e (QHSE memo). At least: 37% of Lyon fluorinated machines have no charge on record | 🔶 ceiling, never a gain | `audit_losses.py`, 9 |
+| **302 contract machines** | Leak check overdue although the contract includes it: 258 Paris, 44 Lyon. At least, same Lyon caveat | 🟡 legal and contractual risk, not a gain | `audit_losses.py`, 9 |
+| 1,117 R404A machines | At 40 t CO₂e or more. EU Regulation 2024/573 on F-gases, Article 13(3), forbids servicing them with new gas of GWP 2,500 or more; reclaimed or recycled gas stays allowed until 1 January 2030. A pipeline of replacement quotes, no amount. At least, same Lyon caveat | 🟡 the rule is the EU regulation, not Brévane's memo | `audit_losses.py`, 9 |
 
 ## 3. Company context
 

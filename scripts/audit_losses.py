@@ -234,18 +234,24 @@ late = o[o.ech < EXPORT]
 print(f"Unpaid {o.ttc.sum():,.0f} € incl. VAT, of which overdue {late.ttc.sum():,.0f} € ({len(late)} invoices), overdue > 90 days {late.ttc[late.ech < EXPORT - pd.Timedelta(days=90)].sum():,.0f} €")
 
 title("9. Leak checks for customers without a contract")
+# memo_fluides: a check every 12 months above 5 t CO2e, every 6 months above 50 t. Rate card: €145 Paris, €135 Lyon a check.
 p = machines.copy()
 p["kg"] = to_number(p.charge_kg.str.replace("kg", "", case=False))
 p["t"] = p.kg * p.fluide.map(GWP) / 1000
 p["dernier"] = mixed_date(p.dernier_controle_etancheite)
 p["actif"] = p.contrat_id.map(contracts.statut).eq("actif")
-s = p[(p.t > 5)]
-hc = s[~s.actif & ~(s.dernier >= EXPORT - pd.DateOffset(years=1))]
-sc = s[s.actif & ~(s.dernier >= EXPORT - pd.DateOffset(years=1))]
-tarif = np.where(hc.agence.eq("Gennevilliers"), 145, 135)
-print(f"Subject to checks: {len(s)}; no contract and not up to date: {len(hc)} at {hc.client_ref.nunique()} customers, {tarif.sum():,.0f} €/year ; under contract and late: {len(sc)}")
+s = p[(p.t > 5)].copy()
+s["par_an"] = np.where(s.t > 50, 2, 1)
+s["retard"] = ~(s.dernier >= np.where(s.t > 50, EXPORT - pd.DateOffset(months=6), EXPORT - pd.DateOffset(years=1)))
+hc, sc = s[~s.actif], s[s.actif & s.retard]
+tarif = np.where(hc.agence.eq("Gennevilliers"), 145, 135) * hc.par_an
+print(f"Subject to checks: {len(s)}, of which above 50 t: {int(s.t.gt(50).sum())}; no active contract: {len(hc)} at {hc.client_ref.nunique()} customers, "
+      f"at most {tarif.sum():,.0f} €/year at the rate card ; under contract and late: {len(sc)} {sc.agence.value_counts().to_dict()}")
 fl_ = p[p.fluide.ne("") & p.fluide.isin(["R404A", "R134a", "R452A", "R449A"])]
 print("Unknown charge among fluorinated units:", fl_.groupby("agence").kg.apply(lambda z: z.isna().mean()).round(3).to_dict())
+# Not in the memo: EU Regulation 2024/573, Art. 13(3), bans servicing with new gas of GWP 2,500+ (R404A 3,922) at 40 t CO2e or more.
+r404 = p[p.fluide.eq("R404A") & (p.t >= 40)]
+print(f"R404A machines at 40 t CO2e or more: {len(r404)} at {r404.client_ref.nunique()} customers {r404.agence.value_counts().to_dict()}")
 
 title("10. Phone")
 t = read_export("telephonie/appels_aircall.csv")
