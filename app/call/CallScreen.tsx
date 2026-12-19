@@ -3,7 +3,10 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { Icon } from "@/components/ui/Icon";
+import { Light } from "@/components/ui/Light";
 import { Notice } from "@/components/ui/Notice";
+import { Snowflake } from "@/components/ui/Snowflake";
 import type { Caller } from "@/lib/assistant/callers";
 import type { Priority } from "@/lib/types";
 import { useLanguage } from "@/lib/use-language";
@@ -53,26 +56,37 @@ function stockText(part: PartView, t: T) {
   return pieces.length ? pieces.join(" · ") : t("to order", "à commander");
 }
 
-/** What the office receives the moment the assistant logs a breakdown. */
+/** What the office receives the moment the assistant logs a breakdown. It arrives on the green side of the light: this one is kept. */
 function SentToOffice({ logged, t, language }: { logged: CallView["logged"][number]; t: T; language: "en" | "fr" }) {
   return (
-    <Card className="flex flex-col gap-3">
-      <p className="text-base text-muted">{t("Sent to the office", "Envoyé au bureau")}</p>
-      <p className="text-lg font-medium tracking-tight">{priorityText(logged.priority, t)}</p>
-      {logged.parts.length > 0 && (
-        <div>
-          <p className="text-base text-muted">{t("Likely parts, and where they are", "Pièces probables, et où elles sont")}</p>
-          <ul className="mt-1">
-            {logged.parts.map((part) => (
-              <li key={part.name} className="flex flex-wrap justify-between gap-x-4 border-b border-line py-2 last:border-b-0">
-                <span>{language === "fr" ? part.frenchName : part.name}</span>
-                <span className="text-muted">{stockText(part, t)}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </Card>
+    <div className="relative isolate">
+      <Light level={0.9} still className="-inset-x-4 -inset-y-5 -z-10 sm:-inset-x-8" />
+      <Card data-sound-on-show="success" className="flex animate-pop flex-col gap-4">
+        <p className="flex items-center gap-2 text-base text-muted">
+          <span className="grid size-7 place-items-center rounded-full bg-ink text-on-ink">
+            <Icon name="check" size={16} />
+          </span>
+          {t("Sent to the office", "Envoyé au bureau")}
+        </p>
+        <p className="text-2xl font-medium tracking-tight text-balance sm:text-3xl">{priorityText(logged.priority, t)}</p>
+        {logged.parts.length > 0 && (
+          <div className="rounded-block bg-surface px-5 py-4">
+            <p className="text-base text-muted">{t("Likely parts, and where they are", "Pièces probables, et où elles sont")}</p>
+            <ul className="mt-1">
+              {logged.parts.map((part) => (
+                <li key={part.name} className="flex items-start gap-3 border-b border-line py-3 last:border-b-0 last:pb-1">
+                  <Icon name="box" size={22} className="mt-0.5 text-muted" />
+                  <span className="flex flex-1 flex-wrap justify-between gap-x-4">
+                    <span>{language === "fr" ? part.frenchName : part.name}</span>
+                    <span className="text-muted">{stockText(part, t)}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </Card>
+    </div>
   );
 }
 
@@ -217,44 +231,61 @@ export function CallScreen({
 
   if (!call) {
     return (
-      <div className="flex flex-col gap-8 pt-6 sm:pt-12">
+      <div className="stagger flex flex-col items-center gap-8 pt-2 pb-10 text-center sm:gap-10 sm:pt-8">
+        <div className="relative grid size-44 place-items-center sm:size-56">
+          <span aria-hidden className="dots absolute -inset-10" />
+          <Snowflake size={104} lit gather turn={!!busy} />
+        </div>
+
         <div className="flex flex-col gap-3">
-          <h1 className="text-4xl font-medium tracking-tight sm:text-5xl">{t("Call Brévane", "Appeler Brévane")}</h1>
-          <p className="text-xl text-muted">{t("Ask when your technician is coming, or report a breakdown.", "Demandez quand passe votre technicien, ou signalez une panne.")}</p>
+          <h1 className="text-5xl font-medium tracking-tight sm:text-6xl">{t("Call Brévane", "Appeler Brévane")}</h1>
+          <p className="mx-auto max-w-md text-xl text-balance text-muted">{t("Ask when your technician is coming, or report a breakdown.", "Demandez quand passe votre technicien, ou signalez une panne.")}</p>
         </div>
 
         {unknownLabel && <Notice>{t("This label is not linked to a machine. You can still call.", "Cette étiquette n'est liée à aucun appareil. Vous pouvez quand même appeler.")}</Notice>}
 
         {machine ? (
-          <Card className="flex flex-col gap-1">
-            <p className="text-base text-muted">{t("About this machine", "À propos de cet appareil")}</p>
-            <p className="text-lg font-medium tracking-tight">{machine.type}</p>
-            <p className="text-muted">
-              {machine.customer} · {machine.location}
-            </p>
+          <Card className="flex w-full max-w-md items-center gap-4 p-5 text-left">
+            <span className="grid size-14 shrink-0 place-items-center rounded-block bg-surface text-ink">
+              <Icon name="scan" size={26} />
+            </span>
+            <span className="flex min-w-0 flex-col">
+              <span className="text-base text-muted">{t("About this machine", "À propos de cet appareil")}</span>
+              <span className="text-xl font-medium tracking-tight">{machine.type}</span>
+              <span className="text-muted">
+                {machine.customer} · {machine.location}
+              </span>
+            </span>
           </Card>
         ) : (
-          <label className="flex flex-col gap-2">
-            <span className="text-base text-muted">{t("Calling from", "Vous appelez depuis")}</span>
-            <select
-              value={caller}
-              onChange={(event) => setCaller(event.target.value)}
-              className="min-h-14 rounded-card border border-muted bg-page px-4 text-lg text-ink"
-            >
-              {(["Paris", "Lyon"] as const).map((branch) => (
-                <optgroup key={branch} label={branch}>
-                  {callers
-                    .filter((c) => c.branch === branch)
-                    .map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}, {c.city}
-                      </option>
-                    ))}
-                </optgroup>
-              ))}
-              <option value={UNKNOWN}>{t("A number we don't know", "Un numéro inconnu")}</option>
-            </select>
-            <span className="text-base text-muted">
+          <label className="flex w-full max-w-md flex-col gap-2 text-left">
+            <span className="px-5 text-base text-muted">{t("Calling from", "Vous appelez depuis")}</span>
+            <span className="glass-thin relative flex items-center rounded-full has-[select:focus-visible]:outline-3 has-[select:focus-visible]:outline-offset-2 has-[select:focus-visible]:outline-accent">
+              <Icon name="pin" className="pointer-events-none absolute left-5 text-muted" />
+              <select
+                value={caller}
+                onChange={(event) => setCaller(event.target.value)}
+                style={{ outline: "none" }}
+                className="min-h-16 w-full cursor-pointer appearance-none truncate rounded-full bg-transparent pr-12 pl-14 text-lg text-ink"
+              >
+                {(["Paris", "Lyon"] as const).map((branch) => (
+                  <optgroup key={branch} label={branch}>
+                    {callers
+                      .filter((c) => c.branch === branch)
+                      .map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}, {c.city}
+                        </option>
+                      ))}
+                  </optgroup>
+                ))}
+                <option value={UNKNOWN}>{t("A number we don't know", "Un numéro inconnu")}</option>
+              </select>
+              <svg aria-hidden viewBox="0 0 24 24" className="pointer-events-none absolute right-5 size-5 fill-none stroke-current text-muted" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M6 9.5l6 6 6-6" />
+              </svg>
+            </span>
+            <span className="px-5 text-base text-pretty text-muted">
               {t(
                 "On the phone, your number tells us who you are. These businesses expect a technician later today.",
                 "Au téléphone, votre numéro suffit à vous reconnaître. Ces établissements attendent un technicien plus tard aujourd'hui.",
@@ -264,7 +295,8 @@ export function CallScreen({
         )}
 
         {failure && <Notice>{failure.message}</Notice>}
-        <Button onClick={start} disabled={!!busy} className="w-full sm:w-auto sm:self-start">
+        <Button onClick={start} disabled={!!busy} className="min-h-16 w-full max-w-md text-xl sm:w-auto sm:min-w-72">
+          <Icon name="phone" />
           {busy ? t("Calling…", "Appel en cours…") : t("Call", "Appeler")}
         </Button>
       </div>
@@ -272,28 +304,54 @@ export function CallScreen({
   }
 
   const ended = !!call.ended;
+  const recording = recorder.state === "recording";
+  const firstAnswer = call.lines.findIndex((line) => line.who === "assistant");
   return (
-    <div className="flex flex-col gap-6 pt-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-lg font-medium tracking-tight">{ended ? t("Call transferred", "Appel transféré") : t("On the line with Brévane's assistant", "En ligne avec l'assistant de Brévane")}</p>
-        <div className="flex items-center gap-1">
-          <Button look="quiet" aria-pressed={sound} onClick={() => (sound ? (voice.stop(), setSound(false)) : setSound(true))}>
-            {sound ? t("Sound on", "Son activé") : t("Sound off", "Son coupé")}
-          </Button>
-          <Button look="quiet" onClick={hangUp}>
-            {t("Hang up", "Raccrocher")}
-          </Button>
+    <div className="flex flex-1 flex-col gap-6">
+      {/* The conversation slides under a strip that blurs it, so no line is ever half-read above the bar. */}
+      <div className="sticky top-0 z-10 -mx-5 px-5 pt-3 pb-3 sm:-mx-8 sm:px-8">
+        <span aria-hidden className="absolute inset-0 -z-10 backdrop-blur-md [mask-image:linear-gradient(#000_55%,transparent)]" />
+        <div className="glass flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-card py-2 pr-2 pl-4">
+          <p className="flex min-h-11 items-center gap-3 font-medium tracking-tight">
+            <Snowflake size={26} turn={!!busy} className={ended || busy ? "" : "motion-safe:animate-breathe"} />
+            {ended ? t("Call transferred", "Appel transféré") : t("On the line with Brévane's assistant", "En ligne avec l'assistant de Brévane")}
+          </p>
+          <div className="ml-auto flex items-center">
+            <Button look="quiet" aria-pressed={sound} onClick={() => (sound ? (voice.stop(), setSound(false)) : setSound(true))}>
+              <Icon name={sound ? "sound" : "mute"} size={20} />
+              {sound ? t("Voice on", "Voix activée") : t("Voice off", "Voix coupée")}
+            </Button>
+            <Button look="quiet" onClick={hangUp} className="text-alert! hover:text-alert!">
+              <Icon name="phone" size={20} className="rotate-[135deg]" />
+              {t("Hang up", "Raccrocher")}
+            </Button>
+          </div>
         </div>
       </div>
 
       <ol className="flex flex-col gap-4" aria-live="polite">
-        {call.lines.map((line, i) => (
-          <li key={i} className={line.who === "caller" ? "max-w-[85%] self-end rounded-card bg-surface px-5 py-3 text-lg" : "max-w-[90%] text-lg"}>
-            <span className="sr-only">{line.who === "caller" ? t("You: ", "Vous : ") : t("Assistant: ", "Assistant : ")}</span>
-            {line.text}
+        {call.lines.map((line, i) =>
+          line.who === "caller" ? (
+            <li key={i} className="glass-thin max-w-[85%] animate-rise self-end rounded-3xl rounded-br-lg px-5 py-3 text-lg">
+              <span className="sr-only">{t("You: ", "Vous : ")}</span>
+              {line.text}
+            </li>
+          ) : (
+            <li key={i} className="flex max-w-[94%] animate-rise gap-3 text-lg sm:text-xl">
+              <span className="w-6 shrink-0 pt-1">{i === firstAnswer && <Snowflake size={22} />}</span>
+              <span className="text-pretty">
+                <span className="sr-only">{t("Assistant: ", "Assistant : ")}</span>
+                {line.text}
+              </span>
+            </li>
+          ),
+        )}
+        {busy && (
+          <li className="flex animate-fade items-center gap-3 text-muted">
+            <Snowflake size={22} turn />
+            {busy === "listening" ? t("Listening to your message…", "Écoute de votre message…") : t("The assistant is answering…", "L'assistant répond…")}
           </li>
-        ))}
-        {busy && <li className="text-muted">{busy === "listening" ? t("Listening to your message…", "Écoute de votre message…") : t("The assistant is answering…", "L'assistant répond…")}</li>}
+        )}
       </ol>
 
       {call.logged.map((logged, i) => (
@@ -302,48 +360,77 @@ export function CallScreen({
 
       {voiceFailed && sound && <p className="text-base text-muted">{t("The spoken answer could not be played. It is written above.", "La réponse parlée n'a pas pu être lue. Elle est écrite ci-dessus.")}</p>}
       {failure && (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col items-start gap-3">
           <Notice>{failure.message}</Notice>
           <Button look="secondary" onClick={failure.retry} disabled={!!busy}>
+            <Icon name="replay" size={20} />
             {t("Try again", "Réessayer")}
           </Button>
         </div>
       )}
 
-      <div ref={end} className="scroll-mb-40" />
+      <div ref={end} className="scroll-mb-44" />
 
       {ended ? (
-        <div className="flex flex-col gap-3">
-          <p className="text-lg">{t("A colleague from the after-sales team takes the call from here.", "Un collègue du service après-vente prend l'appel à partir d'ici.")}</p>
-          <Button onClick={hangUp} className="w-full sm:w-auto sm:self-start">
+        <Card className="mb-8 flex animate-rise flex-col items-start gap-5">
+          <p className="text-xl text-pretty">{t("A colleague from the after-sales team takes the call from here.", "Un collègue du service après-vente prend l'appel à partir d'ici.")}</p>
+          <Button onClick={hangUp} className="w-full sm:w-auto">
+            <Icon name="phone" />
             {t("Call again", "Rappeler")}
           </Button>
-        </div>
+        </Card>
       ) : (
-        <div className="sticky bottom-0 flex flex-col gap-3 bg-page pt-2 pb-4">
-          <Button onClick={() => void talk()} disabled={busy !== null} aria-pressed={recorder.state === "recording"} className="w-full">
-            {recorder.state === "recording" ? t("Stop and send", "Arrêter et envoyer") : t("Speak", "Parler")}
-          </Button>
-          {(recorder.state === "refused" || recorder.state === "unsupported") && (
-            <p className="text-base text-muted">{t("The microphone is not available. Type your message below.", "Le micro n'est pas disponible. Écrivez votre message ci-dessous.")}</p>
+        <div className="sticky bottom-0 z-10 -mx-5 mt-auto flex flex-col gap-2 bg-linear-to-t from-page from-70% to-transparent px-5 pt-8 pb-[max(1rem,env(safe-area-inset-bottom))] sm:-mx-8 sm:px-8">
+          {recording && (
+            <p role="status" className="animate-fade text-center text-base text-muted">
+              {t("Listening. Press the square to send.", "J'écoute. Appuyez sur le carré pour envoyer.")}
+            </p>
           )}
-          <form onSubmit={submit} className="flex gap-2">
-            <label className="sr-only" htmlFor="message">
-              {t("Your message", "Votre message")}
-            </label>
-            <input
-              id="message"
-              value={draft}
-              onChange={(event) => setDraft(event.target.value)}
-              maxLength={1000}
-              autoComplete="off"
-              placeholder={t("Or type here", "Ou écrivez ici")}
-              className="min-h-14 min-w-0 flex-1 rounded-card border border-muted bg-page px-4 text-lg text-ink placeholder:text-muted"
-            />
-            <Button type="submit" look="secondary" disabled={!draft.trim() || busy !== null}>
-              {t("Send", "Envoyer")}
-            </Button>
-          </form>
+          {(recorder.state === "refused" || recorder.state === "unsupported") && (
+            <p className="text-center text-base text-muted">{t("The microphone is not available. Type your message below.", "Le micro n'est pas disponible. Écrivez votre message ci-dessous.")}</p>
+          )}
+          <div className="flex items-center gap-3">
+            <form onSubmit={submit} className="glass flex min-w-0 flex-1 items-center gap-2 rounded-full py-2 pr-2 pl-6 has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-accent">
+              <label className="sr-only" htmlFor="message">
+                {t("Your message", "Votre message")}
+              </label>
+              <input
+                id="message"
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                maxLength={1000}
+                autoComplete="off"
+                enterKeyHint="send"
+                placeholder={t("Or type here", "Ou écrivez ici")}
+                style={{ outline: "none" }}
+                className="min-h-12 min-w-0 flex-1 bg-transparent text-lg text-ink placeholder:text-muted"
+              />
+              <button
+                type="submit"
+                disabled={!draft.trim() || busy !== null}
+                aria-label={t("Send", "Envoyer")}
+                title={t("Send", "Envoyer")}
+                className="press grid size-12 shrink-0 place-items-center rounded-full bg-surface text-ink hover:bg-line disabled:pointer-events-none disabled:opacity-40"
+              >
+                <Icon name="arrow" size={22} className="-rotate-90" />
+              </button>
+            </form>
+            <span className="relative grid size-16 shrink-0 place-items-center">
+              {recording && <span aria-hidden className="absolute inset-0 animate-ring rounded-full bg-ink/40" />}
+              <button
+                type="button"
+                data-sound="none"
+                onClick={() => void talk()}
+                disabled={busy !== null}
+                aria-pressed={recording}
+                aria-label={recording ? t("Stop and send", "Arrêter et envoyer") : t("Speak", "Parler")}
+                title={recording ? t("Stop and send", "Arrêter et envoyer") : t("Speak", "Parler")}
+                className="press relative grid size-16 place-items-center rounded-full bg-ink text-on-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_14px_28px_-12px_rgb(11_20_24/0.6)] hover:bg-ink/88 disabled:pointer-events-none disabled:opacity-40"
+              >
+                {recording ? <span aria-hidden className="size-5 rounded-md bg-on-ink" /> : <Icon name="mic" size={28} />}
+              </button>
+            </span>
+          </div>
         </div>
       )}
     </div>

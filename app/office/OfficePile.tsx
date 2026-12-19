@@ -2,8 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
+import { Block, Card } from "@/components/ui/Card";
 import { Choice } from "@/components/ui/Choice";
+import { Icon } from "@/components/ui/Icon";
+import { Level } from "@/components/ui/Light";
 import { Notice } from "@/components/ui/Notice";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { connectorFor, nextNumber, rowOf } from "@/lib/accounting";
@@ -13,6 +15,7 @@ import { approvalOrder, invoiceDraftId, isApproval, reportedOf, reviewsOf, type 
 import { dayText, money } from "@/lib/followups/messages";
 import type { Draft, DraftKind, FollowUpTotals, SetAside } from "@/lib/followups/types";
 import type { Branch } from "@/lib/types";
+import { play } from "@/lib/sound";
 import { useLiveEvents } from "@/lib/use-live-events";
 
 type Filter = "all" | "reminder" | "quote" | "contract";
@@ -22,6 +25,11 @@ type Send = (draftId: string, action: Review["action"], text?: string) => Promis
 const PAGE = 8;
 const euro = (amount: number) => money(amount, "en");
 const plural = (n: number, word: string) => `${n.toLocaleString("en-GB")} ${word}${n === 1 ? "" : "s"}`;
+/** "€1,204.50 incl. VAT" shown as a large amount and its quiet unit. */
+const stakeParts = (label: string) => {
+  const cut = label.indexOf(" ");
+  return cut > 0 ? { amount: label.slice(0, cut), unit: label.slice(cut + 1) } : { amount: label, unit: "" };
+};
 const matches = (filter: Filter, kind: DraftKind) => filter === "all" || filter === kind || (filter === "contract" && (kind === "renewal" || kind === "win_back"));
 
 function download(name: string, content: string) {
@@ -50,6 +58,8 @@ export function OfficePile({
   const [filter, setFilter] = useState<Filter>("all");
   const [shown, setShown] = useState(PAGE);
   const [problem, setProblem] = useState<string | null>(null);
+  /** The draft pulled out of the pile by hand. Otherwise the one with the most at stake is on top. */
+  const [picked, setPicked] = useState<string | null>(null);
 
   const reviews = useMemo(() => reviewsOf(events), [events]);
   const reported = useMemo(
@@ -70,6 +80,7 @@ export function OfficePile({
     setProblem(null);
     try {
       await send({ kind: "draft_reviewed", draftId, action, text: text ?? null });
+      if (action !== "dismissed") play("success");
     } catch {
       setProblem("This change was not saved. Check the connection and try again.");
       throw new Error("not saved");
@@ -83,6 +94,11 @@ export function OfficePile({
     { value: "contract" as const, text: "Contracts" },
   ];
 
+  const top = open.find((d) => d.id === picked) ?? open[0] ?? null;
+  const next = open.filter((d) => d !== top);
+  const waiting = drafts.filter((d) => !reviews.has(d.id)).length + invoicesToApprove.length;
+  const handled = done.length + invoicesDone.length;
+
   return (
     <>
       <PageHeader>
@@ -90,29 +106,44 @@ export function OfficePile({
           Marion&apos;s message
         </ButtonLink>
       </PageHeader>
-      <main className="mx-auto flex max-w-3xl flex-col gap-10 px-5 pt-4 pb-20 sm:px-8">
-        <div className="flex flex-col gap-3">
-          <h1 className="text-4xl font-medium tracking-tight sm:text-5xl">Drafts to approve</h1>
-          <p className="text-lg text-muted">
-            Every invoice, reminder and renewal is written for you, most money first. Approve, edit or dismiss. Nothing is sent: Brévane&apos;s customers are fictional, so approved
-            drafts stay here.
-          </p>
+      <main className="mx-auto flex max-w-3xl flex-col gap-14 px-5 pt-4 pb-24 sm:px-8 sm:pt-8">
+        <div className="stagger flex flex-col gap-6">
+          <div className="flex flex-col gap-3">
+            <h1 className="text-5xl leading-[1.02] font-medium tracking-tight sm:text-6xl">Drafts to approve</h1>
+            <p className="max-w-2xl text-lg text-muted">
+              Every invoice, reminder and renewal is written for you, most money first. Approve, edit or dismiss. Nothing is sent: Brévane&apos;s customers are fictional, so approved
+              drafts stay here.
+            </p>
+          </div>
+          <Card className="flex flex-col gap-5">
+            <div className="flex items-end justify-between gap-6">
+              <p className="flex flex-col gap-1">
+                <span className="figure text-6xl sm:text-7xl">{waiting}</span>
+                <span className="text-muted">waiting for you</span>
+              </p>
+              <p className="flex flex-col items-end gap-1 text-right">
+                <span className="figure text-3xl sm:text-4xl">{handled}</span>
+                <span className="text-muted">handled today</span>
+              </p>
+            </div>
+            <Level value={waiting + handled > 0 ? handled / (waiting + handled) : 0} />
+          </Card>
         </div>
 
         {(error || problem) && <Notice>{problem ?? `Live updates paused: ${error}. They resume by themselves.`}</Notice>}
 
         {invoicesToApprove.length > 0 && (
-          <section aria-labelledby="invoices" className="flex flex-col gap-4">
+          <section aria-labelledby="invoices" className="flex flex-col gap-5">
             <h2 id="invoices" className="text-2xl font-medium tracking-tight">
               Reported today, ready to bill
             </h2>
-            {invoicesToApprove.map((r) => (
-              <InvoiceCard key={r.stopId} reported={r} stop={r.stop} onReview={review} />
+            {invoicesToApprove.map((r, i) => (
+              <InvoiceCard key={r.stopId} reported={r} stop={r.stop} onReview={review} main={i === 0} />
             ))}
           </section>
         )}
 
-        <section aria-labelledby="pile" className="flex flex-col gap-5">
+        <section aria-labelledby="pile" className="flex flex-col gap-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2 id="pile" className="text-2xl font-medium tracking-tight">
@@ -130,15 +161,58 @@ export function OfficePile({
               onChange={(value) => {
                 setFilter(value);
                 setShown(PAGE);
+                setPicked(null);
               }}
             />
           </div>
-          {open.length === 0 && <p className="text-lg">Nothing left here. Well done.</p>}
-          {open.slice(0, shown).map((draft) => (
-            <DraftCard key={draft.id} draft={draft} onReview={review} />
-          ))}
+          {open.length === 0 && (
+            <div className="flex flex-col items-center gap-4 rounded-card bg-surface px-6 py-14 text-center">
+              <span className="grid size-14 place-items-center rounded-full bg-glow-high text-ink">
+                <Icon name="check" size={28} />
+              </span>
+              <p className="text-xl">Nothing left here. Well done.</p>
+            </div>
+          )}
+          {top && (
+            <div id="top-draft" className="relative scroll-mt-6">
+              {/* The rest of the pile, peeking out behind the draft on top. */}
+              {next.length > 0 && <div aria-hidden className="card absolute inset-x-4 -bottom-3 h-12 opacity-70 sm:inset-x-6" />}
+              {next.length > 1 && <div aria-hidden className="card absolute inset-x-8 -bottom-6 h-12 opacity-40 sm:inset-x-12" />}
+              <DraftCard key={top.id} draft={top} onReview={review} main={invoicesToApprove.length === 0} />
+            </div>
+          )}
+          {next.length > 0 && (
+            <div className="mt-6 flex flex-col gap-2">
+              <h3 className="text-muted">Then, {plural(next.length, "more draft")}</h3>
+              <ul className="flex flex-col">
+                {next.slice(0, shown - 1).map((draft) => (
+                  <li key={draft.id} className="border-b border-line last:border-b-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPicked(draft.id);
+                        document.getElementById("top-draft")?.scrollIntoView({ block: "start", behavior: "smooth" });
+                      }}
+                      className="press group -mx-3 flex w-[calc(100%+1.5rem)] flex-wrap items-baseline justify-between gap-x-6 gap-y-1 rounded-block px-3 py-4 text-left hover:bg-page hover:shadow-card"
+                    >
+                      <span className="min-w-0 flex-1 basis-64">
+                        <span className="block font-medium">{draft.title}</span>
+                        <span className="block text-muted">
+                          {draft.customerName}, {draft.branch}
+                        </span>
+                      </span>
+                      <span className="flex items-center gap-2 tracking-tight tabular-nums">
+                        {draft.stakeLabel}
+                        <Icon name="arrow" size={18} className="text-muted transition-transform duration-200 group-hover:translate-x-1 group-hover:text-ink" />
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {open.length > shown && (
-            <Button look="secondary" onClick={() => setShown((n) => n + PAGE)}>
+            <Button look="secondary" onClick={() => setShown((n) => n + PAGE)} className="self-center">
               Show {Math.min(PAGE, open.length - shown)} more
             </Button>
           )}
@@ -147,7 +221,7 @@ export function OfficePile({
         <SetAsideSection setAside={setAside} totals={totals} />
 
         {(done.length > 0 || invoicesDone.length > 0) && (
-          <section aria-labelledby="done" className="flex flex-col gap-4">
+          <section aria-labelledby="done" className="flex flex-col gap-5">
             <h2 id="done" className="text-2xl font-medium tracking-tight">
               Done today
             </h2>
@@ -160,15 +234,23 @@ export function OfficePile({
                 number={order.has(r.stopId) ? nextNumber(lastInvoiceNumber[r.stop.branch], order.get(r.stopId) ?? 0) : null}
               />
             ))}
-            <ul className="flex flex-col border-t border-line">
-              {done.map((draft) => (
-                <li key={draft.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line py-4">
-                  <span>
-                    {draft.title} <span className="text-muted">· {draft.customerName}</span>
-                  </span>
-                  <span className="text-muted">{REVIEW_TEXT[reviews.get(draft.id)?.action ?? "approved"]}</span>
-                </li>
-              ))}
+            <ul className="flex flex-col">
+              {done.map((draft) => {
+                const action = reviews.get(draft.id)?.action ?? "approved";
+                return (
+                  <li key={draft.id} className="flex animate-rise flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-line py-4 last:border-b-0">
+                    <span className="flex items-center gap-3">
+                      <span className={`grid size-7 shrink-0 place-items-center rounded-full ${action === "dismissed" ? "bg-surface text-muted" : "bg-glow-high text-ink"}`}>
+                        <Icon name={action === "dismissed" ? "close" : "check"} size={16} />
+                      </span>
+                      <span>
+                        {draft.title} <span className="text-muted">· {draft.customerName}</span>
+                      </span>
+                    </span>
+                    <span className="text-muted">{REVIEW_TEXT[action]}</span>
+                  </li>
+                );
+              })}
             </ul>
           </section>
         )}
@@ -180,7 +262,7 @@ export function OfficePile({
 const REVIEW_TEXT: Record<Review["action"], string> = { approved: "Approved", edited: "Approved with your changes", dismissed: "Dismissed" };
 const BRANCH_FILE: Record<Branch, string> = { Paris: "Paris, Sage", Lyon: "Lyon, EBP" };
 
-function DraftCard({ draft, onReview }: { draft: Draft; onReview: Send }) {
+function DraftCard({ draft, onReview, main }: { draft: Draft; onReview: Send; main: boolean }) {
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(draft.french);
   const [busy, setBusy] = useState(false);
@@ -193,16 +275,29 @@ function DraftCard({ draft, onReview }: { draft: Draft; onReview: Send }) {
       setBusy(false);
     }
   };
+  const stake = stakeParts(draft.stakeLabel);
 
   return (
-    <Card className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+    <Card className="relative flex animate-rise flex-col gap-6 sm:p-8">
+      <div className="flex flex-col gap-4">
         <h3 className="text-xl font-medium tracking-tight">{draft.title}</h3>
-        <span className="font-medium tracking-tight">{draft.stakeLabel}</span>
+        <p className="flex flex-wrap items-baseline gap-x-3">
+          <span className="figure text-5xl sm:text-7xl">{stake.amount}</span>
+          <span className="text-muted">{stake.unit}</span>
+        </p>
       </div>
-      <p className="-mt-2 text-muted">
-        To {draft.customerName}, {draft.branch}. {draft.why}
-      </p>
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <Block className="flex flex-col gap-1">
+          <span className="text-muted">To</span>
+          <span>
+            {draft.customerName}, {draft.branch}
+          </span>
+        </Block>
+        <Block className="flex flex-col gap-1">
+          <span className="text-muted">Why now</span>
+          <span>{draft.why}</span>
+        </Block>
+      </div>
       {editing ? (
         <label className="flex flex-col gap-2">
           <span className="text-muted">Message in French</span>
@@ -210,24 +305,27 @@ function DraftCard({ draft, onReview }: { draft: Draft; onReview: Send }) {
             value={text}
             onChange={(e) => setText(e.target.value)}
             rows={10}
-            className="rounded-card border border-muted bg-page p-4 text-base leading-relaxed"
+            className="rounded-block border border-muted bg-page p-5 text-base leading-relaxed"
           />
         </label>
       ) : (
-        <div lang="fr" className="rounded-card bg-page p-4 leading-relaxed whitespace-pre-line">
+        <div lang="fr" className="rounded-block border border-line p-5 leading-relaxed whitespace-pre-line">
           {draft.french}
         </div>
       )}
       {!editing && (
-        <details className="group">
-          <summary className="cursor-pointer text-muted hover:text-ink">Read it in English</summary>
-          <p className="mt-3 leading-relaxed whitespace-pre-line text-muted">{draft.english}</p>
+        <details className="group -mt-2">
+          <summary className="press inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full pr-4 text-muted hover:text-ink [&::-webkit-details-marker]:hidden">
+            <Icon name="arrow" size={18} className="transition-transform duration-200 group-open:rotate-90" />
+            Read it in English
+          </summary>
+          <p className="mt-2 border-l border-line pl-5 leading-relaxed whitespace-pre-line text-muted">{draft.english}</p>
         </details>
       )}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {editing ? (
           <>
-            <Button look="secondary" disabled={busy || text.trim() === ""} onClick={() => act("edited", text.trim())}>
+            <Button look={main ? "primary" : "secondary"} disabled={busy || text.trim() === ""} onClick={() => act("edited", text.trim())}>
               Save and approve
             </Button>
             <Button look="quiet" disabled={busy} onClick={() => (setEditing(false), setText(draft.french))}>
@@ -236,13 +334,14 @@ function DraftCard({ draft, onReview }: { draft: Draft; onReview: Send }) {
           </>
         ) : (
           <>
-            <Button look="secondary" disabled={busy} onClick={() => act("approved")}>
+            <Button look={main ? "primary" : "secondary"} disabled={busy} onClick={() => act("approved")} className="max-sm:w-full">
+              <Icon name="check" size={22} />
               Approve
             </Button>
-            <Button look="quiet" disabled={busy} onClick={() => setEditing(true)}>
+            <Button look="secondary" disabled={busy} onClick={() => setEditing(true)} className="max-sm:flex-1">
               Edit
             </Button>
-            <Button look="quiet" disabled={busy} onClick={() => act("dismissed")}>
+            <Button look="quiet" disabled={busy} onClick={() => act("dismissed")} className="max-sm:flex-1 max-sm:justify-center">
               Dismiss
             </Button>
           </>
@@ -278,7 +377,7 @@ function InvoiceLines({ reported }: { reported: Reported }) {
           <th scope="row" className="pt-3 pr-4 font-medium">
             Total excl. VAT
           </th>
-          <td className="pt-3 text-right text-xl font-medium tracking-tight whitespace-nowrap">{euro(invoice.totalExclVat)}</td>
+          <td className="pt-3 text-right text-xl font-medium tracking-tight whitespace-nowrap tabular-nums">{euro(invoice.totalExclVat)}</td>
         </tr>
         <tr className="align-baseline text-muted">
           <th scope="row" className="pr-4 font-normal">
@@ -291,7 +390,7 @@ function InvoiceLines({ reported }: { reported: Reported }) {
   );
 }
 
-function InvoiceCard({ reported, stop, onReview }: { reported: Reported; stop: StopInfo; onReview: Send }) {
+function InvoiceCard({ reported, stop, onReview, main }: { reported: Reported; stop: StopInfo; onReview: Send; main: boolean }) {
   const [busy, setBusy] = useState(false);
   const act = async (action: Review["action"]) => {
     setBusy(true);
@@ -302,27 +401,34 @@ function InvoiceCard({ reported, stop, onReview }: { reported: Reported; stop: S
     }
   };
   return (
-    <Card className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
+    <Card data-sound-on-show="open" className="flex animate-rise flex-col gap-6 sm:p-8">
+      <div className="flex flex-col gap-4">
         <h3 className="text-xl font-medium tracking-tight">Invoice for {stop.customerName}</h3>
+        <p className="flex flex-wrap items-baseline gap-x-3">
+          <span className="figure text-5xl sm:text-7xl">{euro(reported.invoice.totalExclVat)}</span>
+          <span className="text-muted">excl. VAT</span>
+        </p>
         <p className="text-muted">
           Reported by {stop.technician} on {dayText(stop.date)}, job {reported.stopId}. Calculated from the 2026 rate card and
           contract terms.
         </p>
       </div>
-      <InvoiceLines reported={reported} />
+      <Block>
+        <InvoiceLines reported={reported} />
+      </Block>
       {reported.invoice.toCheck.length > 0 && (
-        <ul className="flex list-disc flex-col gap-1 pl-5 text-muted">
+        <ul className="hatch flex list-disc flex-col gap-1 rounded-block border border-line py-4 pr-5 pl-9">
           {reported.invoice.toCheck.map((note) => (
             <li key={note}>{note}</li>
           ))}
         </ul>
       )}
-      <div className="flex flex-wrap gap-2">
-        <Button look="secondary" disabled={busy} onClick={() => act("approved")}>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button look={main ? "primary" : "secondary"} disabled={busy} onClick={() => act("approved")} className="max-sm:w-full">
+          <Icon name="check" size={22} />
           Approve the invoice
         </Button>
-        <Button look="quiet" disabled={busy} onClick={() => act("dismissed")}>
+        <Button look="quiet" disabled={busy} onClick={() => act("dismissed")} className="max-sm:w-full max-sm:justify-center">
           Dismiss
         </Button>
       </div>
@@ -339,10 +445,15 @@ function ApprovedInvoice({ reported, stop, review, number }: { reported: Reporte
     download(connector.fileName(rows), connector.write(rows));
   };
   return (
-    <Card className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 className="text-xl font-medium tracking-tight">Invoice for {stop.customerName}</h3>
-        <span className="font-medium tracking-tight">{euro(reported.invoice.totalExclVat)} excl. VAT</span>
+    <Card className="flex animate-rise flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <h3 className="flex items-center gap-3 text-xl font-medium tracking-tight">
+          <span className={`grid size-8 shrink-0 place-items-center rounded-full ${approved ? "bg-glow-high text-ink" : "bg-surface text-muted"}`}>
+            <Icon name={approved ? "check" : "close"} size={18} />
+          </span>
+          Invoice for {stop.customerName}
+        </h3>
+        <span className="font-medium tracking-tight tabular-nums">{euro(reported.invoice.totalExclVat)} excl. VAT</span>
       </div>
       {approved ? (
         <>
@@ -351,6 +462,7 @@ function ApprovedInvoice({ reported, stop, review, number }: { reported: Reporte
           </p>
           <div>
             <Button look="secondary" onClick={file}>
+              <Icon name="doc" size={22} />
               {connector.label}
             </Button>
           </div>
@@ -364,7 +476,7 @@ function ApprovedInvoice({ reported, stop, review, number }: { reported: Reporte
 
 function SetAsideSection({ setAside, totals }: { setAside: SetAside; totals: FollowUpTotals }) {
   return (
-    <section aria-labelledby="set-aside" className="flex flex-col gap-5">
+    <section aria-labelledby="set-aside" className="flex flex-col gap-6">
       <div>
         <h2 id="set-aside" className="text-2xl font-medium tracking-tight">
           For a person, never chased automatically
@@ -375,14 +487,16 @@ function SetAsideSection({ setAside, totals }: { setAside: SetAside; totals: Fol
         </p>
       </div>
 
-      <Card className="flex flex-col gap-4">
+      <Card className="flex flex-col gap-4 overflow-hidden">
+        {/* Hatched: held back on purpose, for a person. */}
+        <div aria-hidden className="hatch -mx-6 -mt-6 h-8 border-b border-line" />
         <h3 className="text-xl font-medium tracking-tight">
           {plural(setAside.disputes.length, "customer")} disputing an invoice, {euro(totals.disputes.inclVat)}
         </h3>
         <p className="-mt-2 text-muted">They wrote to the accounts mailbox. Answer them first: no reminder goes out on any of their invoices.</p>
-        <ul className="flex flex-col border-t border-line">
+        <ul className="flex flex-col">
           {setAside.disputes.slice(0, 5).map(({ invoice, customerName, heldInvoices }) => (
-            <li key={invoice.number} className="flex flex-col gap-1 border-b border-line py-4">
+            <li key={invoice.number} className="flex flex-col gap-1 border-t border-line py-4">
               <span className="flex flex-wrap items-baseline justify-between gap-x-4">
                 <span className="font-medium">{customerName}</span>
                 <span>
@@ -403,14 +517,15 @@ function SetAsideSection({ setAside, totals }: { setAside: SetAside; totals: Fol
         {setAside.disputes.length > 5 && <p className="text-muted">And {setAside.disputes.length - 5} more.</p>}
       </Card>
 
-      <Card className="flex flex-col gap-4">
+      <Card className="flex flex-col gap-4 overflow-hidden">
+        <div aria-hidden className="hatch -mx-6 -mt-6 h-8 border-b border-line" />
         <h3 className="text-xl font-medium tracking-tight">
           {plural(totals.chains.count, "invoice")} from {plural(setAside.chains.length, "chain")}, {euro(totals.chains.inclVat)}
         </h3>
         <p className="-mt-2 text-muted">Chains pay at their own pace and leave if pushed. Call their accounts department, one chain at a time.</p>
-        <ul className="flex flex-col border-t border-line">
+        <ul className="flex flex-col">
           {setAside.chains.slice(0, 5).map((chain) => (
-            <li key={chain.name} className="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-line py-3">
+            <li key={chain.name} className="flex flex-wrap items-baseline justify-between gap-x-4 border-t border-line py-3">
               <span>{chain.name}</span>
               <span className="text-muted">
                 {plural(chain.invoices, "invoice")}, {euro(chain.inclVat)}

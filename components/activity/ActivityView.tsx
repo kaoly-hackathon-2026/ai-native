@@ -1,9 +1,11 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/Button";
+import { Block, Glass } from "@/components/ui/Card";
 import { Choice } from "@/components/ui/Choice";
+import { Icon, type IconName } from "@/components/ui/Icon";
 import { Notice } from "@/components/ui/Notice";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { longDate } from "@/lib/format";
@@ -12,8 +14,9 @@ import { findGroups, type StopGroup } from "@/lib/planning/grouping";
 import { applyEvents, reportedStopIds, technicianName, WAREHOUSE, type PlanningContext } from "@/lib/planning/plan";
 import { releasableReturns, type ReleasableReturn } from "@/lib/planning/stock";
 import type { Branch, LiveEvent, Priority, Stop } from "@/lib/types";
+import { play } from "@/lib/sound";
 import { useLiveEvents } from "@/lib/use-live-events";
-import { ActivityMap, type MapLink, type MapPoint } from "./ActivityMap";
+import { ActivityMap, type MapInset, type MapLink, type MapPoint } from "./ActivityMap";
 
 type BranchFilter = "all" | Branch;
 type Logged = Extract<LiveEvent, { kind: "breakdown_logged" }>;
@@ -31,6 +34,20 @@ const PRIORITY: Record<Priority, string> = { P1: "Urgent", P2: "Soon", P3: "Rout
 const VISIT = { breakdown: "Breakdown", return: "Return visit", preventive: "Preventive visit", installation: "Installation", leak_check: "Leak check", quote_visit: "Quote visit" } as const;
 const STATE_TEXT = { scheduled: "Scheduled", in_progress: "In progress", waiting: "Waiting for a part", done: "Reported", logged: "Just logged" } as const;
 
+type Panel = "decisions" | "visits";
+type StopState = keyof typeof STATE_TEXT;
+
+/** From this width the panel floats over a full-screen map; below, it is a sheet under the map. */
+const WIDE = "(min-width: 900px)";
+const watchWide = (tell: () => void) => {
+  const query = window.matchMedia(WIDE);
+  query.addEventListener("change", tell);
+  return () => query.removeEventListener("change", tell);
+};
+/** The floating panel covers the left of the map: visits are framed in what stays visible. */
+const WIDE_INSET: MapInset = { top: 120, right: 72, bottom: 96, left: 500 };
+const NARROW_INSET: MapInset = { top: 48, right: 40, bottom: 64, left: 40 };
+
 const dayLabel = (date: string) => new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", timeZone: "UTC" }).format(new Date(date));
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -45,6 +62,8 @@ export function ActivityView({ stops: initial, context, today }: { stops: Stop[]
   const [problem, setProblem] = useState<string | null>(null);
   const [lookups, setLookups] = useState<Record<string, Lookup>>({});
   const asked = useRef(new Set<string>());
+  const [panel, setPanel] = useState<Panel>("decisions");
+  const wide = useSyncExternalStore(watchWide, () => window.matchMedia(WIDE).matches, () => true);
 
   const stops = useMemo(() => applyEvents(initial, events), [initial, events]);
   const reported = useMemo(() => reportedStopIds(events), [events]);
@@ -122,6 +141,7 @@ export function ActivityView({ stops: initial, context, today }: { stops: Stop[]
     setProblem(null);
     try {
       await run();
+      play("success");
       setSelected(null);
     } catch (e) {
       setProblem(e instanceof Error ? e.message : "That did not go through. Try again.");
@@ -131,77 +151,165 @@ export function ActivityView({ stops: initial, context, today }: { stops: Stop[]
   };
 
   const focusStop = stops.find((s) => s.id === focused) ?? null;
-  const visibleCount = stops.filter((s) => (branch === "all" || s.branch === branch) && s.date === day).length;
+  const dayStops = stops.filter((s) => (branch === "all" || s.branch === branch) && s.date === day).sort((a, b) => a.slot.localeCompare(b.slot));
+  const visibleCount = dayStops.length;
   const tripsAvailable = decisions.reduce((sum, d) => sum + (d.kind === "group" ? d.group.tripsAvoided : 0), 0);
+  const stateOf = (stop: Stop): StopState => (reported.has(stop.id) ? "done" : stop.status === "waiting_for_part" ? "waiting" : stop.status === "in_progress" ? "in_progress" : "scheduled");
 
   return (
-    <main className="flex h-dvh flex-col">
-      <PageHeader>
-        <div className="flex flex-wrap items-center gap-3">
+    <main className="relative isolate flex min-h-dvh flex-col min-[900px]:h-dvh min-[900px]:overflow-hidden">
+      <div className="relative z-30 min-[900px]:pointer-events-none min-[900px]:absolute min-[900px]:inset-x-0 min-[900px]:top-0 min-[900px]:bg-linear-to-b min-[900px]:from-page/85 min-[900px]:to-transparent min-[900px]:[&_a]:pointer-events-auto min-[900px]:[&_button]:pointer-events-auto">
+        <PageHeader>
+          <p className="glass-thin flex min-h-11 items-center gap-2.5 rounded-full px-4 text-ink">
+            <span className="relative grid size-2.5 place-items-center" aria-hidden>
+              {!error && <span className="absolute inset-0 rounded-full bg-accent motion-safe:animate-ring" />}
+              <span className={`size-2.5 rounded-full ${error ? "bg-alert" : "bg-accent"}`} />
+            </span>
+            {error ? "Offline" : "Live"}
+          </p>
+        </PageHeader>
+      </div>
+
+      <div className="sticky top-0 z-0 h-[46dvh] min-h-80 shrink-0 min-[900px]:absolute min-[900px]:inset-0 min-[900px]:h-auto">
+        <ActivityMap points={points} links={links} fit={fit} inset={wide ? WIDE_INSET : NARROW_INSET} onPick={(id) => setFocused(stops.some((s) => s.id === id) ? id : null)} />
+        <Legend visits={visibleCount} day={longDate(day)} />
+        {focusStop && <StopCard stop={focusStop} context={context} reported={reported.has(focusStop.id)} onClose={() => setFocused(null)} />}
+      </div>
+
+      <Glass
+        role="complementary"
+        aria-label="What needs a decision"
+        className="relative z-10 -mt-7 flex flex-1 flex-col gap-5 rounded-b-none px-5 pt-3 pb-12 max-[899px]:bg-page max-[899px]:[-webkit-backdrop-filter:none] max-[899px]:[backdrop-filter:none] min-[900px]:absolute min-[900px]:top-22 min-[900px]:bottom-4 min-[900px]:left-4 min-[900px]:mt-0 min-[900px]:w-[27rem] min-[900px]:flex-none min-[900px]:overflow-y-auto min-[900px]:overscroll-contain min-[900px]:rounded-b-card min-[900px]:pt-5 min-[900px]:pb-6"
+      >
+        <span aria-hidden className="mx-auto h-1.5 w-10 shrink-0 rounded-full bg-line min-[900px]:hidden" />
+        <div className="flex flex-col items-start gap-2">
           <Choice
             label="Branch"
             value={branch}
             onChange={(value) => { setBranch(value); setSelected(null); setFocused(null); }}
             options={[{ value: "all", text: "All" }, { value: "Paris", text: "Paris" }, { value: "Lyon", text: "Lyon" }]}
           />
-          <Choice label="Day" value={day} onChange={(value) => { setDay(value); setFocused(null); }} options={days.map((d) => ({ value: d, text: dayLabel(d) }))} />
-        </div>
-      </PageHeader>
-
-      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-        <div className="relative h-[40dvh] shrink-0 md:h-auto md:flex-1">
-          <ActivityMap points={points} links={links} fit={fit} onPick={(id) => setFocused(stops.some((s) => s.id === id) ? id : null)} />
-          <Legend visits={visibleCount} day={longDate(day)} />
-          {focusStop && <StopCard stop={focusStop} context={context} reported={reported.has(focusStop.id)} onClose={() => setFocused(null)} />}
-        </div>
-
-        <aside className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto border-t border-line px-5 py-6 md:w-[25rem] md:flex-none md:border-t-0 md:border-l" aria-label="What needs a decision">
-          <div className="flex items-baseline justify-between gap-4">
-            <h1 className="text-2xl font-medium tracking-tight">Needs a decision</h1>
-            <p className="flex items-center gap-2 text-muted">
-              <span aria-hidden className={`size-2 rounded-full ${error ? "bg-alert" : "bg-accent"}`} />
-              {error ? "Offline" : "Live"}
-            </p>
+          <div className="-mx-5 max-w-[calc(100%+2.5rem)] self-stretch overflow-x-auto px-5 py-1 [scrollbar-width:none]">
+            <div className="w-max whitespace-nowrap">
+              <Choice label="Day" value={day} onChange={(value) => { setDay(value); setFocused(null); }} options={days.map((d) => ({ value: d, text: dayLabel(d) }))} />
+            </div>
           </div>
-          {error && <Notice>Live updates stopped: {error} They resume by themselves.</Notice>}
-          {problem && <Notice>{problem}</Notice>}
-          {tripsAvailable > 0 && <p className="text-muted">Accepting every group avoids {plural(tripsAvailable, "trip")} this week.</p>}
-          {decisions.length === 0 && <p className="text-muted">Nothing needs a decision right now.</p>}
-          <ul className="flex flex-col">
-            {decisions.map((decision) => (
-              <li key={decision.id} className="border-t border-line">
-                <DecisionCard
-                  decision={decision}
-                  context={context}
-                  stops={stops}
-                  lookup={decision.kind === "logged" ? lookups[decision.event.customerId] : undefined}
-                  open={decision.id === selected}
-                  busy={busy === decision.id}
-                  onToggle={() => choose(decision)}
-                  onAccept={() =>
-                    commit(decision.id, () =>
-                      decision.kind === "part"
-                        ? send({ kind: "return_scheduled", stopId: decision.item.stop.id })
-                        : decision.kind === "group"
-                          ? send({ kind: "stops_grouped", stopIds: decision.group.stopIds, date: decision.group.date, technicianId: decision.group.technicianId })
-                          : Promise.resolve(),
-                    )
-                  }
-                />
-              </li>
-            ))}
-          </ul>
-        </aside>
-      </div>
+        </div>
+
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h1 className="text-3xl font-medium tracking-tight">{panel === "decisions" ? "Needs a decision" : "Visits"}</h1>
+          <Choice
+            label="Show"
+            value={panel}
+            onChange={setPanel}
+            options={[{ value: "decisions", text: `Decisions ${decisions.length}` }, { value: "visits", text: `Visits ${visibleCount}` }]}
+          />
+        </div>
+        {error && <Notice>Live updates stopped: {error} They resume by themselves.</Notice>}
+        {problem && <Notice>{problem}</Notice>}
+
+        {panel === "decisions" ? (
+          <>
+            {tripsAvailable > 0 && (
+              <Block className="flex items-center gap-4 bg-surface/80">
+                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-page text-ink">
+                  <Icon name="van" />
+                </span>
+                <p>Accepting every group avoids {plural(tripsAvailable, "trip")} this week.</p>
+              </Block>
+            )}
+            {decisions.length === 0 && (
+              <div className="flex flex-col items-center gap-3 rounded-block bg-surface/80 px-5 py-10 text-center">
+                <span className="grid size-12 place-items-center rounded-full bg-glow-high text-ink">
+                  <Icon name="check" />
+                </span>
+                <p>Nothing needs a decision right now.</p>
+              </div>
+            )}
+            <ul className="-mx-2 flex flex-col gap-1">
+              {decisions.map((decision) => (
+                <li key={decision.id}>
+                  <DecisionCard
+                    decision={decision}
+                    context={context}
+                    stops={stops}
+                    lookup={decision.kind === "logged" ? lookups[decision.event.customerId] : undefined}
+                    open={decision.id === selected}
+                    busy={busy === decision.id}
+                    onToggle={() => choose(decision)}
+                    onAccept={() =>
+                      commit(decision.id, () =>
+                        decision.kind === "part"
+                          ? send({ kind: "return_scheduled", stopId: decision.item.stop.id })
+                          : decision.kind === "group"
+                            ? send({ kind: "stops_grouped", stopIds: decision.group.stopIds, date: decision.group.date, technicianId: decision.group.technicianId })
+                            : Promise.resolve(),
+                      )
+                    }
+                  />
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <>
+            <p className="-mt-3 text-muted">{longDate(day)}</p>
+            {dayStops.length === 0 && <p className="rounded-block bg-surface/80 px-5 py-10 text-center">No visit planned that day.</p>}
+            <ul className="-mx-2 flex flex-col gap-1">
+              {dayStops.map((stop) => {
+                const lifted = stop.id === focused;
+                return (
+                  <li key={stop.id}>
+                    <button
+                      type="button"
+                      aria-pressed={lifted}
+                      onClick={() => setFocused(lifted ? null : stop.id)}
+                      className={`press flex w-full items-start gap-4 rounded-block px-4 py-3 text-left ${lifted ? "scale-[1.02] bg-page shadow-float" : "hover:bg-page/70"}`}
+                    >
+                      <span className="w-12 shrink-0 pt-0.5 font-medium tabular-nums">{stop.slot.slice(0, 5)}</span>
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="truncate font-medium">{context.customers[stop.customerId]?.name}</span>
+                        <span className="text-muted">
+                          {technicianName(context, stop.technicianId)}
+                          {stop.priority === "P1" && <span className="text-ink"> · {PRIORITY.P1}</span>}
+                        </span>
+                        <StateLine state={stateOf(stop)} color={colors.get(stop.technicianId) ?? "gray"} />
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        )}
+      </Glass>
     </main>
+  );
+}
+
+/** A visit's state in words, with a dot drawn like its mark on the map. */
+function StateLine({ state, color }: { state: StopState; color: string }) {
+  return (
+    <span className="mt-0.5 flex items-center gap-2">
+      {state === "done" ? (
+        <Icon name="check" size={16} className="text-ink" />
+      ) : (
+        <span
+          aria-hidden
+          className={`size-3 shrink-0 rounded-full border-[2.5px] ${state === "in_progress" ? "motion-safe:animate-pulse" : ""}`}
+          style={{ borderColor: color, backgroundColor: state === "waiting" ? "transparent" : color }}
+        />
+      )}
+      <span>{STATE_TEXT[state]}</span>
+    </span>
   );
 }
 
 function Legend({ visits, day }: { visits: number; day: string }) {
   return (
-    <div className="pointer-events-none absolute bottom-3 left-3 max-w-72 rounded-card bg-page/95 px-4 py-3 text-sm text-muted">
+    <div className="glass-thin pointer-events-none absolute bottom-10 left-3 max-w-80 rounded-block px-4 py-3 text-muted min-[900px]:right-4 min-[900px]:bottom-4 min-[900px]:left-auto">
       <p className="font-medium text-ink">{plural(visits, "visit")} · {day}</p>
-      <p>One colour per technician. Large ring: urgent. Hollow: waiting for a part. Grey: reported.</p>
+      <p className="max-sm:hidden">One colour per technician. Large ring: urgent. Hollow: waiting for a part. Grey: reported.</p>
     </div>
   );
 }
@@ -209,16 +317,37 @@ function Legend({ visits, day }: { visits: number; day: string }) {
 function StopCard({ stop, context, reported, onClose }: { stop: Stop; context: PlanningContext; reported: boolean; onClose: () => void }) {
   const customer = context.customers[stop.customerId];
   const state = reported ? STATE_TEXT.done : stop.status === "waiting_for_part" ? STATE_TEXT.waiting : stop.status === "in_progress" ? STATE_TEXT.in_progress : STATE_TEXT.scheduled;
+  const facts: [IconName, string][] = [
+    ["wrench", `${VISIT[stop.type]} · ${PRIORITY[stop.priority]}`],
+    ["calendar", `${longDate(stop.date)}, ${stop.slot.replace("-", " to ")}`],
+    ["van", `${technicianName(context, stop.technicianId)} · ${state}`],
+  ];
   return (
-    <div className="absolute top-3 left-3 w-72 rounded-card bg-page p-4 shadow-lg" role="dialog" aria-label="Visit">
-      <p className="font-medium">{customer?.name}</p>
-      <p className="text-muted">{customer?.city}</p>
-      <p className="mt-2">{VISIT[stop.type]} · {PRIORITY[stop.priority]}</p>
-      <p>{longDate(stop.date)}, {stop.slot.replace("-", " to ")}</p>
-      <p>{technicianName(context, stop.technicianId)} · {state}</p>
-      {stop.expectedPart && <p className="text-muted">Part: {context.partNames[stop.expectedPart] ?? "to check"}</p>}
-      <Button look="quiet" onClick={onClose} className="mt-1 -ml-3">Close</Button>
-    </div>
+    <Glass key={stop.id} data-sound-on-show="open" className="absolute top-3 right-3 left-3 z-10 animate-pop p-5 min-[560px]:right-auto min-[560px]:w-80 min-[900px]:top-24 min-[900px]:right-4 min-[900px]:left-auto" role="dialog" aria-label="Visit">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-xl font-medium tracking-tight">{customer?.name}</p>
+          <p className="text-muted">{customer?.city}</p>
+        </div>
+        <button type="button" onClick={onClose} aria-label="Close" className="press -mt-1 -mr-1 grid size-11 shrink-0 place-items-center rounded-full text-muted hover:bg-page hover:text-ink">
+          <Icon name="close" size={20} />
+        </button>
+      </div>
+      <ul className="mt-3 flex flex-col gap-2">
+        {facts.map(([icon, text]) => (
+          <li key={icon} className="flex items-start gap-3">
+            <Icon name={icon} size={20} className="mt-0.5 text-muted" />
+            {text}
+          </li>
+        ))}
+        {stop.expectedPart && (
+          <li className="flex items-start gap-3 text-muted">
+            <Icon name="box" size={20} className="mt-0.5" />
+            Part: {context.partNames[stop.expectedPart] ?? "to check"}
+          </li>
+        )}
+      </ul>
+    </Glass>
   );
 }
 
@@ -284,14 +413,18 @@ function DecisionCard({ decision, context, stops, lookup, open, busy, onToggle, 
     action = "Accept the group";
   }
 
+  const icon: IconName = decision.kind === "logged" ? "phone" : decision.kind === "part" ? "box" : "van";
   return (
-    <div className="flex flex-col gap-3 py-4">
-      <button type="button" aria-expanded={open} onClick={onToggle} className="rounded-card text-left transition-colors duration-150 hover:text-accent">
-        <span className="block text-lg font-medium tracking-tight">{title}</span>
+    <div data-sound-on-show={decision.kind === "logged" ? "open" : undefined} className={`flex animate-rise flex-col gap-3 rounded-block p-4 transition-[transform,background-color,box-shadow] duration-200 ${open ? "scale-[1.02] bg-page shadow-float" : "hover:bg-page/70"}`}>
+      <button type="button" aria-expanded={open} onClick={onToggle} className="press flex items-start gap-3 rounded-block text-left">
+        <span className={`grid size-10 shrink-0 place-items-center rounded-full ${open ? "bg-ink text-on-ink" : "bg-surface text-ink"}`}>
+          <Icon name={icon} size={20} />
+        </span>
+        <span className="block pt-1.5 text-lg leading-snug font-medium tracking-tight">{title}</span>
       </button>
-      <div className="flex flex-col">{detail}</div>
+      <div className="flex flex-col pl-13">{detail}</div>
       {action && (
-        <Button look="secondary" onClick={onAccept} disabled={busy} className="min-h-12 self-start">
+        <Button look={open ? "primary" : "secondary"} onClick={onAccept} disabled={busy} className="ml-13 min-h-12 self-start px-6 text-base">
           {busy ? "Saving" : action}
         </Button>
       )}
