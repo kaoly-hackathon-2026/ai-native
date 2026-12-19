@@ -29,8 +29,8 @@ export function isPossible(report: Report, stop: Stop): boolean {
 }
 
 /** Saves the report with an invoice calculated here. Sent twice because of poor signal, it is saved once. */
-export async function saveReport(space: string, author: string, stop: Stop, report: Report): Promise<LiveEvent> {
+export async function saveReport(space: string, author: string, stop: Stop, report: Report, signature?: string): Promise<LiveEvent> {
   const last = (await readEvents(space)).findLast((e) => e.kind === "reported" && e.stopId === stop.id);
-  if (last?.kind === "reported" && JSON.stringify(confirmedReport.parse(last.report)) === JSON.stringify(report)) return last;
-  return addEvent(space, author, { kind: "reported", stopId: stop.id, report, invoice: billReport(stop, report) });
+  if (last?.kind === "reported" && JSON.stringify(confirmedReport.parse(last.report)) === JSON.stringify(report) && last.signature === signature) return last;
+  return addEvent(space, author, { kind: "reported", stopId: stop.id, report, invoice: billReport(stop, report), ...(signature ? { signature } : {}) });
 }

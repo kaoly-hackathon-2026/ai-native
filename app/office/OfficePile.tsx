@@ -13,6 +13,7 @@ import { approvalOrder, invoiceDraftId, isApproval, reportedOf, reviewsOf, type 
 import { dayText, money } from "@/lib/followups/messages";
 import type { Draft, DraftKind, FollowUpTotals, SetAside } from "@/lib/followups/types";
 import type { Branch } from "@/lib/types";
+import { SignatureImage } from "@/components/ui/SignatureImage";
 import { useLiveEvents } from "@/lib/use-live-events";
 
 type Filter = "all" | "reminder" | "credit_note" | "quote" | "contract";
@@ -292,6 +293,19 @@ function InvoiceLines({ reported }: { reported: Reported }) {
   );
 }
 
+const clock = (at: string) => new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" }).format(new Date(at));
+
+/** Replaces the signed paper slip: the customer's signature and when it was given. */
+function Signed({ reported }: { reported: Reported }) {
+  if (!reported.signature) return <p className="text-muted">Not signed by the customer.</p>;
+  return (
+    <div className="flex items-center gap-4">
+      <SignatureImage path={reported.signature} label="Customer's signature" className="max-w-40 rounded-card border border-line" />
+      <p>Signed by the customer at {clock(reported.at)}</p>
+    </div>
+  );
+}
+
 function InvoiceCard({ reported, stop, onReview }: { reported: Reported; stop: StopInfo; onReview: Send }) {
   const [busy, setBusy] = useState(false);
   const act = async (action: Review["action"]) => {
@@ -312,6 +326,7 @@ function InvoiceCard({ reported, stop, onReview }: { reported: Reported; stop: S
         </p>
       </div>
       <InvoiceLines reported={reported} />
+      <Signed reported={reported} />
       {reported.invoice.toCheck.length > 0 && (
         <ul className="flex list-disc flex-col gap-1 pl-5 text-muted">
           {reported.invoice.toCheck.map((note) => (
