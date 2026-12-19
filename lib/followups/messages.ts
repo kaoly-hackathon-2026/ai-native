@@ -116,3 +116,40 @@ export function winBackText(contract: ContractFollowUp, price: number): Text {
 }
 
 const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+const INCLUDED: Record<"travel" | "labour" | "parts" | "leak_check", Record<Language, string>> = {
+  travel: { fr: "le déplacement", en: "travel" },
+  labour: { fr: "la main d'œuvre", en: "labour" },
+  parts: { fr: "les pièces", en: "parts" },
+  leak_check: { fr: "le contrôle d'étanchéité", en: "the leak check" },
+};
+
+const listText = (items: string[], language: Language) =>
+  items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} ${language === "fr" ? "et" : "and"} ${items.at(-1)}`;
+
+/** A credit note for a contract customer billed for what the contract includes. Every amount comes from the engine. */
+export function creditNoteText(
+  note: { invoice: string; plan: Plan; visitDate: string; paid: boolean; invoicedExclVat: number; creditExclVat: number; included: (keyof typeof INCLUDED)[] },
+): Text {
+  return both((l) => {
+    const fr = l === "fr";
+    const what = listText(note.included.map((i) => INCLUDED[i][l]), l);
+    const rest = money(Math.round((note.invoicedExclVat - note.creditExclVat) * 100) / 100, l);
+    const credit = money(note.creditExclVat, l);
+    const creditTtc = money(Math.round(note.creditExclVat * 120) / 100, l);
+    if (fr) {
+      const after = note.paid
+        ? "Il sera déduit de votre prochaine facture, ou remboursé si vous le préférez."
+        : note.invoicedExclVat - note.creditExclVat < 0.01
+          ? "Cette facture est donc soldée : vous n'avez rien à régler."
+          : `Il ne reste donc que ${rest} HT à régler sur cette facture.`;
+      return `Bonjour,\n\nVotre contrat ${note.plan} inclut ${what}. Par erreur, notre facture ${note.invoice}, pour la visite du ${dayText(note.visitDate, l)}, ne l'a pas appliqué.\n\nVoici un avoir de ${credit} HT (${creditTtc} TTC). ${after}\n\nToutes nos excuses pour cette erreur.\n\n${sign(l, "accounts")}`;
+    }
+    const after = note.paid
+      ? "It will come off your next invoice, or be refunded if you prefer."
+      : note.invoicedExclVat - note.creditExclVat < 0.01
+        ? "This invoice is therefore settled: there is nothing to pay."
+        : `Only ${rest} excl. VAT is left to pay on this invoice.`;
+    return `Hello,\n\nYour ${note.plan} contract includes ${what}. By mistake, our invoice ${note.invoice}, for the visit of ${dayText(note.visitDate, l)}, did not apply it.\n\nHere is a credit note for ${credit} excl. VAT (${creditTtc} incl. VAT). ${after}\n\nOur apologies for this mistake.\n\n${sign(l, "accounts")}`;
+  });
+}
