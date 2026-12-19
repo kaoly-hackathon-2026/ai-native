@@ -40,24 +40,27 @@ Second pass on the live site at 13:20: see the first blocking issue.
 - No key in any commit on any branch; `.env.example` is empty. No co-author or tool trailer on `main`.
 - `/proof`: 14 of 14 checks pass; raising Lyon's hourly rate from €86 to €90 makes 4 checks fail, so the page reflects the engine.
 
-## Last look at the final look (package Z, 15:20)
+## Last look at the final look (package Z, on `main`, 15:45)
 
-Not on `main`: at 15:20 none of the final-look pull requests was merged, so this pass ran on a local mix that was never pushed: `main` at `36302cd` plus the ten open pull requests (31, 33, 35, 36, 38, 39, 40, 41, 43, 44), as a production build. **Run it again once they are merged.**
+On `main` at `3f1137e`, after every final-look pull request was merged (31, 33, 36, 38, 39, 40, 41, 43, 44, 47) plus 46, 49 and 50, as a production build. It replaces the 15:20 pass, which ran on a local mix because nothing was merged yet.
 
-How: every page (`/`, `/app`, `/call`, `/proof`, `/labels`, `/monday`, `/office`, `/activity`, `/route/E097`, `/route/LMA`, one `/m/…`) opened with Playwright at 1440×900, 1020×800, 768×1024 and 390×844; HTTP status, browser errors and sideways scroll read; every screenshot looked at. `npm run check` on the mix: types, lint and 138 tests pass. `python scripts/check_submission.py`: passes, live URL not given.
+How: every page (`/`, `/app`, `/call`, `/proof`, `/labels`, `/monday`, `/office`, `/activity`, `/route/E097` for Lyon, `/route/E085` for Paris, one `/m/…`) opened with Playwright at 1440×900, 1020×800, 768×1024 and 390×844; HTTP status, browser errors and sideways scroll read; every screenshot looked at. `npm run check`: types, lint and 142 tests pass. `python scripts/check_submission.py`: passes, live URL not given. Not checked here: the live site, a real phone, Safari, a real microphone, a printer, the map tiles (their host is blocked in this session).
 
 | Finding | Where | Owner | Status |
 |---|---|---|---|
-| **The ten pull requests only collide in the journal**: each adds its line at the end of `ORCHESTRATION.md`, and each carries pull request 31. The code merges cleanly. Pull request 31 itself now conflicts with `main` on that file | `ORCHESTRATION.md` | Whoever merges | Open: merge 31 first, then each branch takes `main` and keeps every journal line |
-| The demo is still two boxes side by side with a pale route: package S is not in a pull request yet (R's scene is, in 41, and no page uses it) | `/` | Account 1 | Open |
-| The activity view still draws the tile map, as its package allows while R is not merged. In a session without the tile host it is a dotted field with the notice "The base map could not load" | `/activity` | Account 3 | Open: move to R's scene once 41 is merged |
 | The filter row is cut after "Quotes" at 1020 and 390 wide (it scrolls, nothing says so) | `/office` | Account 3 | Open |
 | "Report a problem with this machine" wraps on two lines at 390 wide | `/m/…` | Account 2 | Open |
+| The view still asks for map tiles. Without them it is a dotted field with the notice "The base map could not load", and at 390 wide that notice covers a group of visits | `/activity` | Account 3 | Open: look at it once on the live site, where the tiles load |
 | The assistant confirms a slot for a caller it recognised during the call ("a number we don't know") in words only, without the ticket: the server returns sentences, not the slot | `/call`, `app/api/assistant` | Z, E | Open: needs the slot in the API's answer |
+| An address that does not exist (for example a technician id nobody has) shows the framework's bare white "404" page, with no logo and no way back | any unknown URL | Nobody yet | Open: no link on `/app` leads there |
+| The journal lines are no longer in time order since the merges; no line appears twice | `ORCHESTRATION.md` | Whoever edits it next | Open, cosmetic |
+| The demo was two boxes side by side | `/` | Account 1 | Closed by pull request 47: it opens on the film with one play button |
+| The final-look pull requests collided in the journal | `ORCHESTRATION.md` | Whoever merged | Closed: all merged |
 
-Passed on the mix:
-- No page error and no sideways scroll on any page at the four sizes. The only failed requests are the map tiles, blocked by this session's network.
-- `/app`: the four places lead to `/call`, `/route/E097`, `/activity` and `/monday`, all four present; labels and proof links work.
-- `/call` with the real model: "when is he coming?" ends on the ticket and a breakdown ends on the logged card with three parts, EN and FR at 390 wide; `/call?machine=…` from a label opens on that machine ("You are calling about the cold room at Pizzeria Fratelli Paris-15e"); an unknown label says so and still lets the customer call.
-- `/proof`: 14 of 14 on the server; a failure forced in the browser shows 12 of 14 in red, the two lines open.
-- `/labels`: print output identical to before, 190 labels.
+Passed on `main`:
+- No page error and no sideways scroll on any page at the four sizes. The only failed requests are the map tiles on `/activity`.
+- `/app`: the four places lead to `/call`, `/route/E097`, `/activity` and `/monday`; the label and proof links work; every link ends on a real page.
+- `/call` with the real model, EN and FR at 390 wide: "when is he coming?" ends on the ticket (Laurent, 13:30 to 15:30) and a breakdown ends on the logged card with three parts; `/call?machine=…` from a label opens on that machine; an unknown label says so and still lets the customer call.
+- `/proof`: 14 of 14 on the server at the four sizes; a failure forced in the browser test only shows 12 of 14 in red, the two lines open.
+- `/labels`: 190 labels, the first one large with "Try this one".
+- `/route/E097`, typed report with the real model at 390 wide: "Say it, Check, Sign" reaches "What I understood" with the invoice calculated (labour €86, drain pump €90.03, travel not billed, €176.03 excl. VAT) and the expired warranty explained.
