@@ -8,7 +8,15 @@ import type { MondayPoint } from "@/lib/followups/monday";
  */
 export const LOOKS: Record<
   MondayPoint["id"],
-  { tone: Tone; icon: IconName; tag: string; summary: string; text: string; soft: string; action: { href: string; label: string } }
+  {
+    tone: Tone;
+    icon: IconName;
+    tag: string;
+    summary: string;
+    text: string;
+    soft: string;
+    action: { href: string; label: string };
+  }
 > = {
   collect: {
     tone: "wait",
@@ -17,7 +25,7 @@ export const LOOKS: Record<
     summary: "overdue, never chased",
     text: "text-wait",
     soft: "bg-wait-soft",
-    action: { href: "/office", label: "Open the drafts" },
+    action: { href: "/office?desk=finance", label: "Open the reminders" },
   },
   renew: {
     tone: "wait",
@@ -26,7 +34,7 @@ export const LOOKS: Record<
     summary: "contracts ending soon",
     text: "text-wait",
     soft: "bg-wait-soft",
-    action: { href: "/office", label: "Open the drafts" },
+    action: { href: "/office?desk=sales", label: "Open the renewals" },
   },
   bill: {
     tone: "lost",
