@@ -37,11 +37,11 @@ Read `AGENTS.md`, then [the final look](final-look.md) (its world, its meaning c
 | # | Lot | Model | Effort | Screens | Folders | Needs |
 |---|---|---|---|---|---|---|
 | **0** | Toolbox: import the skill | Sonnet 5.5 | medium | none | `.claude/skills/ui-ux-pro-max/` | nothing |
-| **1** | **The demo, from A to Z** | **Fable 5.2** | **high** | `/` | `app/page.tsx`, `components/demo/`, `lib/replay/`, `tests/replay/` | #53 decided |
-| **2** | **Entrance and guided tour** | **Fable 5.2** | **high** | `/app`, every screen | `components/tour/` (new), `app/layout.tsx`, `app/app/`, `components/Doors.tsx`, `components/Entrance.tsx`, `components/entrance/` | #55 decided |
-| **3** | Technician: the day as a strip and a map | Opus 5.5 | high | `/route/…` | `components/technician/`, `app/route/`, `tests/technician/` | #54 decided |
+| **1** | **The demo, from A to Z** | **Fable 5.2** | **high** | `/` | `app/page.tsx`, `components/demo/`, `lib/replay/`, `tests/replay/` | nothing |
+| **2** | **Entrance and guided tour** | **Fable 5.2** | **high** | `/app`, every screen | `components/tour/` (new), `app/layout.tsx`, `app/app/`, `components/Doors.tsx`, `components/Entrance.tsx`, `components/entrance/` | nothing |
+| **3** | Technician: the day as a strip and a map | Opus 5.5 | high | `/route/…` | `components/technician/`, `app/route/`, `tests/technician/` | nothing |
 | **4** | The call: an intervention card | Opus 5.5 | high | `/call` | `lib/assistant/`, `app/call/`, `app/api/assistant/`, `tests/assistant/` | Mistral key |
-| **5** | The office: finance and sales desks | Opus 5.5 | high | `/office` | `app/office/` | #55 decided |
+| **5** | The office: finance and sales desks | Opus 5.5 | high | `/office` | `app/office/` | nothing |
 | **6** | Marion: three lanes and the agents map | Opus 5.5 | high | `/monday` | `app/monday/`, `components/agents/` (new) | nothing |
 | **7** | Logistics: load the vans | Opus 5.5 | high | `/logistics` (new), `/activity` | `app/logistics/` (new), `components/logistics/` (new), `components/activity/` (anchors only) | nothing |
 | **8** | Labels: one machine to scan | Sonnet 5.5 | high | `/labels` | `app/labels/`, `components/machine/` (read only) | nothing |
@@ -156,4 +156,4 @@ A fresh session that wrote none of the above. The tour and every role on the liv
 
 It is 16:00 and the hard deadline is 17:30. **A lot is merged only if its screen is better than the one online**; the rest stays on its branch.
 Order of value: **1, 2, 6, 5**, then 4, 3, 7, then 8. Cut first: the Lyon Branch Director, the map of lot 3 (keep the strip), the sales desk of lot 5, lot 8.
-**To decide before starting**: merge or close #53, #54 and #55, which touch the folders of lots 1, 3, 2 and 5. And the video was filmed on the frozen screens: it will no longer match the site.
+**Before starting**: #51 to #56 are merged, so every lot starts from `main` as it is. #55 turned the entrance's fourth door into "Accounts and collections": lot 2 replaces it with the management door. The video was filmed on the frozen screens: it will no longer match the site.
