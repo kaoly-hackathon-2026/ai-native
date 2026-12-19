@@ -18,7 +18,9 @@ const spoken = z.object({
 });
 
 /** The report the technician has read and confirmed, corrected or not. */
-const confirmed = z.object({ stopId: words(40), author: words(60), report: confirmedReport });
+/** The customer's finger signature: SVG path data, moves and lines only. */
+const signature = z.string().max(20_000).regex(/^M[\d ML]*$/);
+const confirmed = z.object({ stopId: words(40), author: words(60), report: confirmedReport, signature: signature.optional() });
 
 const reportRequest = z.union([confirmed, spoken]);
 
@@ -37,7 +39,7 @@ export const POST = (request: Request) =>
 
     if ("report" in data) {
       if (!isPossible(data.report, stop)) return problem("This machine or part does not belong to this visit.", 400);
-      return Response.json(await saveReport(space, data.author, stop, data.report), { status: 201 });
+      return Response.json(await saveReport(space, data.author, stop, data.report, data.signature), { status: 201 });
     }
 
     await limitCalls(request, space);
