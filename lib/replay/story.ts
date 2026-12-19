@@ -1,4 +1,5 @@
 import "server-only";
+import { getPart } from "@/lib/data";
 import { dayTotals, engineInvoice, recordedVisits, REPLAY_DATE, type ReplayVisit } from "./day";
 
 /** The repair the film follows: in Givors, van LMA fits a compressor, and Brévane bills only the labour. */
@@ -8,6 +9,17 @@ export const FOCUS = "LY26-3228";
 const MEANING: Record<string, string> = {
   [FOCUS]: "Found: door, seal. Hermetic compressor dead, replaced. Tested, OK.",
 };
+
+/**
+ * The customer's request for this job, as Lyon's export has it (data/interventions/interventions_lyon.csv: "Date demande", "Panne signalée", "Matériel").
+ * The original exports are not deployed, so these fields are copied here; tests/replay/film.test.ts compares them with the export.
+ */
+export const CALL = { openedOn: "2026-07-13", at: "17:00", words: "joint de porte arrache sur la vitrine pâtisserie", machineWords: "la vitrine réserve" };
+/** The customer's French words, in English. Written by us; the French original is shown as written. */
+const CALL_MEANING = "The door seal is torn off the pastry display case.";
+
+/** Finished work never billed in a year, and on an average weekday: docs/key-figures.md, from scripts/audit_levers.py (section H) and scripts/build_replay.py. */
+export const YEAR = { lost: 185_000, weekday: 770 };
 
 /** Everything the film says with a figure, read from the visits and from our engine. Nothing is typed in a component. */
 export interface FilmFacts {
@@ -30,7 +42,15 @@ export interface FilmFacts {
     lines: { label: string; total: number }[];
     engine: number;
   };
-  lyon: { vans: number; visits: number; lost: number };
+  /** The request that opened the job, and how long the customer waited for the visit. */
+  call: { openedOn: string; at: string; words: string; meaning: string; machineWords: string; waitDays: number };
+  /** The part the technician fitted, by its name. */
+  part: { name: string };
+  /** A return visit: a second trip for the same breakdown. */
+  returnVisit: boolean;
+  day27: string;
+  year: typeof YEAR;
+  lyon: { vans: number; visits: number; lost: number; lostVisits: number };
   paris: { visits: number; lost: number };
   day: ReturnType<typeof dayTotals>;
 }
@@ -53,6 +73,8 @@ export function filmFacts(visits: ReplayVisit[]): FilmFacts {
       left -= line.total;
     } else missing.push(line);
   }
+  const part = getPart(recorded.forgottenPart ?? recorded.parts[0]?.ref ?? "");
+  if (!part) throw new Error(`The film needs the part fitted on ${FOCUS}`);
   const of = (branch: string) => visits.filter((v) => v.branch === branch);
   const sum = (list: ReplayVisit[]) => Math.round(list.reduce((total, v) => total + v.lost, 0) * 100) / 100;
   return {
@@ -71,7 +93,12 @@ export function filmFacts(visits: ReplayVisit[]): FilmFacts {
       lines,
       engine: invoice.totalExclVat,
     },
-    lyon: { vans: new Set(of("Lyon").map((v) => v.van).filter(Boolean)).size, visits: of("Lyon").length, lost: sum(of("Lyon")) },
+    call: { ...CALL, meaning: CALL_MEANING, waitDays: daysBetween(CALL.openedOn, REPLAY_DATE) },
+    part: { name: part.name },
+    returnVisit: recorded.type === "return",
+    day27: REPLAY_DATE,
+    year: YEAR,
+    lyon: { vans: new Set(of("Lyon").map((v) => v.van).filter(Boolean)).size, visits: of("Lyon").length, lost: sum(of("Lyon")), lostVisits: of("Lyon").filter((v) => v.lost > 0).length },
     paris: { visits: of("Paris").length, lost: sum(of("Paris")) },
     day: dayTotals(visits),
   };
