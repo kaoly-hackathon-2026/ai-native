@@ -11,7 +11,18 @@ const DOORS = [
 /** The ways into the app, one per person. */
 export function Doors() {
   const open = DOORS.filter((door) => door.ready);
-  if (open.length === 0) return <p className="text-xl text-muted">Opening today.</p>;
+  const proof = (
+    <Link href="/proof" className="mt-6 inline-block text-muted underline-offset-4 hover:text-accent hover:underline">
+      How we check our numbers
+    </Link>
+  );
+  if (open.length === 0)
+    return (
+      <div>
+        <p className="text-xl text-muted">Opening today.</p>
+        {proof}
+      </div>
+    );
   return (
     <nav className="border-t border-line">
       {open.map((door) => (
@@ -20,6 +31,7 @@ export function Doors() {
           <span className="text-base text-muted group-hover:text-accent">{door.text}</span>
         </Link>
       ))}
+      {proof}
     </nav>
   );
 }
