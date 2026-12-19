@@ -90,7 +90,7 @@ export function RouteScreen({ technicianId, firstName, date, stops }: { technici
   /** The route is solid as far as the first stop not reported: what is behind the van. */
   const firstLeft = stops.findIndex((stop) => left.includes(stop));
   const reach = firstLeft === -1 ? stops.length : firstLeft;
-  const kindOf = (i: number): NodeKind => (i === nowIndex ? "now" : reported.has(stops[i]!.id) ? "done" : "later");
+  const kindOf = (i: number): NodeKind => (i === nowIndex ? (reported.has(stops[i]!.id) ? "sent" : "now") : reported.has(stops[i]!.id) ? "done" : "later");
   const stretch = (to: number): Stretch => (finished ? "finished" : to <= reach ? "done" : "ahead");
 
   const choose = (id: string) => {
@@ -104,6 +104,9 @@ export function RouteScreen({ technicianId, firstName, date, stops }: { technici
     setShowReport(true);
     requestAnimationFrame(() => document.getElementById(REPORT_ANCHOR)?.scrollIntoView({ block: "start", behavior: "smooth" }));
   };
+
+  /** The stop the technician goes to once this one is reported. */
+  const nextAfter = (stop: StopView) => left.find((other) => other.id !== stop.id && other.id !== held) ?? null;
 
   const rows = stops.length + (finished ? 1 : 0);
 
@@ -122,19 +125,19 @@ export function RouteScreen({ technicianId, firstName, date, stops }: { technici
           <ol aria-label={t("Today's route", "La tournée du jour")} className="flex flex-col" style={{ gap: ROW_GAP }}>
             {stops.map((stop, i) => {
               const kind = kindOf(i);
-              const tucked = kind === "later" && i > 0 && kindOf(i - 1) === "now" && !reporting;
+              const tucked = kind === "later" && i > 0 && (kindOf(i - 1) === "now" || kindOf(i - 1) === "sent") && !reporting;
               return (
                 <li
                   key={stop.id}
-                  className={`relative grid grid-cols-[2.75rem_1fr] gap-x-2 ${kind === "now" ? "z-10" : ""}`}
+                  className={`relative grid grid-cols-[2.75rem_1fr] gap-x-2 ${kind === "now" || kind === "sent" ? "z-10" : ""}`}
                   style={tucked ? { marginTop: `calc(-1 * (${TUCK} + ${ROW_GAP}))` } : undefined}
-                  aria-current={kind === "now" ? "step" : undefined}
+                  aria-current={kind === "now" || kind === "sent" ? "step" : undefined}
                 >
                   <Rail kind={kind} above={i > 0 ? stretch(i) : null} below={i < rows - 1 ? stretch(i + 1) : null} shift={tucked ? TUCK : "0rem"} />
                   <div className="min-w-0">
                     {kind === "done" && <DoneRow stop={stop} />}
                     {kind === "later" && <LaterCard stop={stop} tucked={tucked} onChoose={() => choose(stop.id)} />}
-                    {kind === "now" && (
+                    {(kind === "now" || kind === "sent") && (
                       <div ref={focusCard} className="relative scroll-mt-4">
                         {/* The one lit area of the screen, behind the top of the stop in focus. */}
                         <Light level={0.35} className="-inset-x-10 -top-14 h-72 opacity-60" />
@@ -142,13 +145,22 @@ export function RouteScreen({ technicianId, firstName, date, stops }: { technici
                           <FocusStop stop={stop} answer={officeAnswer.get(stop.id) ?? null} compact={reporting} />
                           {opened === stop.id && (
                             <div id={REPORT_ANCHOR} hidden={!reporting} className="mt-6 scroll-mt-4 border-t border-line pt-6">
+                              {held !== stop.id && (
+                                <Button look="quiet" className="-mt-2 mb-3 -ml-3" onClick={() => setShowReport(false)}>
+                                  <Icon name="back" size={20} />
+                                  {t("Back to the stop", "Retour à l'arrêt")}
+                                </Button>
+                              )}
                               <ReportFlow
                                 key={`${stop.id}-${round}`}
                                 stopId={stop.id}
                                 technicianId={technicianId}
                                 author={firstName}
+                                machine={stop.machine && stop.machineId ? { id: stop.machineId, name: `${stop.machine.name[language]} ${stop.machine.brand}` } : null}
                                 suggestion={stop.suggestion}
+                                next={nextAfter(stop) && { time: nextAfter(stop)!.slot.slice(0, 5), customer: nextAfter(stop)!.customer }}
                                 send={send}
+                                shown={reporting}
                                 onConfirm={() => setHeld(stop.id)}
                                 onDone={async () => {
                                   await refresh();
@@ -160,12 +172,6 @@ export function RouteScreen({ technicianId, firstName, date, stops }: { technici
                                   window.scrollTo({ top: 0 });
                                 }}
                               />
-                              {held !== stop.id && (
-                                <Button look="quiet" className="mt-4" onClick={() => setShowReport(false)}>
-                                  <Icon name="back" size={20} />
-                                  {t("Back to the stop", "Retour à l'arrêt")}
-                                </Button>
-                              )}
                             </div>
                           )}
                         </article>

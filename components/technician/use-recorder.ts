@@ -14,6 +14,8 @@ export function useRecorder() {
   const [state, setState] = useState<RecorderState>("idle");
   const recorder = useRef<MediaRecorder | null>(null);
   const finished = useRef<(audio: Blob) => void>(() => {});
+  /** The microphone's stream while recording, so the screen can show the voice's loudness without opening the microphone twice. */
+  const [stream, setStream] = useState<MediaStream | null>(null);
 
   const start = useCallback(async () => {
     if (typeof MediaRecorder === "undefined" || !navigator.mediaDevices?.getUserMedia) {
@@ -33,10 +35,12 @@ export function useRecorder() {
     media.ondataavailable = (event) => chunks.push(event.data);
     media.onstop = () => {
       stream.getTracks().forEach((track) => track.stop());
+      setStream(null);
       finished.current(new Blob(chunks, { type: media.mimeType }));
     };
     media.start();
     recorder.current = media;
+    setStream(stream);
     setState("recording");
   }, []);
 
@@ -52,5 +56,5 @@ export function useRecorder() {
     [],
   );
 
-  return { state, start, stop };
+  return { state, start, stop, stream };
 }
