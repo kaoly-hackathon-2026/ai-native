@@ -219,7 +219,7 @@ export function MondayMessage({
             </h1>
             <p className="flex items-center gap-2.5 text-muted">
               <Snowflake size={20} />
-              Monday 1 December 2026 · {SOURCE}
+              Data of 1 December 2026 · {SOURCE}
             </p>
           </div>
           {error && (
