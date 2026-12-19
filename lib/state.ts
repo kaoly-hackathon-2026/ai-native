@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { Redis } from "@upstash/redis";
+import type { Redis } from "@upstash/redis";
+import { openRedis } from "./redis";
 import type { EventContent, LiveEvent } from "./types";
 
 const LIFETIME_S = 24 * 3600;
@@ -15,8 +16,7 @@ interface EventLog {
   clear(key: string): Promise<void>;
 }
 
-function redisLog(url: string, token: string): EventLog {
-  const redis = new Redis({ url, token });
+function redisLog(redis: Redis): EventLog {
   return {
     read: (key) => redis.lrange<LiveEvent>(key, 0, -1),
     async append(key, event) {
@@ -47,9 +47,8 @@ function memoryLog(): EventLog {
 }
 
 function openLog(): EventLog {
-  const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
-  if (url && token) return redisLog(url, token);
+  const redis = openRedis();
+  if (redis) return redisLog(redis);
   // Online, each server has its own memory: a clear error is better than a state that lies.
   if (process.env.VERCEL) throw new StateUnavailable();
   return memoryLog();

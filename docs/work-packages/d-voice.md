@@ -3,8 +3,9 @@
 **Folders**: `lib/voice/`, `app/api/report/`, `app/api/transcribe/`, `tests/voice/`
 
 ## To do
-1. **`transcribe`**: iPhone (mp4) and Android (webm) audio to text, French or English. Provider isolated in one file. Feed it the useful vocabulary: brands, machine types, part names.
-2. **`understand`**: text plus context (customer, their machines, compatible parts, expected part) to a `Report`, through validated structured output.
+Merge `understand` and `POST /api/report` first, package C needs them.
+1. **`transcribe`**: iPhone (mp4) and Android (webm) audio to text, French or English. Voxtral through `mistral().audio.transcriptions.complete`, with `language` and up to 100 `contextBias` words: brands, machine types, part names.
+2. **`understand`**: text plus context (customer, their machines, compatible parts, expected part) to a `Report`, through `askStructured`.
    - Pick references **only** from the given list. Otherwise `ref: null` and the exact quote.
    - Invent nothing: duration not said = `null`. "Trois quarts d'heure" = 45.
    - **One question only**, the most useful, and only if the answer changes the invoice or the machine.

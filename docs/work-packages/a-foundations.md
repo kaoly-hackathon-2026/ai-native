@@ -12,8 +12,8 @@
 7. Design tokens in one file, filled in from the mood board.
 
 ## Done when
-- [ ] The public URL opens in a private window, on desktop and phone
+- [x] The public URL opens in a private window, on desktop and phone
 - [x] The three reference cases read correctly through `lib/data.ts`
 - [x] 4,152 Paris and 1,229 Lyon customers, 28,580 machines, 190 stops
-- [ ] An event posted on a phone with `?demo=stage` shows on the computer within 3 s
+- [ ] An event posted on a phone with `?demo=stage` shows on the computer within 3 s: checked locally, online once Redis is linked
 - [x] `npm run check` passes

@@ -50,7 +50,9 @@ Starting plan, corrected later with what was really used. Packages: [`docs/work-
 | I Verification | Fable 5.2 | high | A fresh eye, different from the builder |
 | J Video and pitch | Sonnet 5.5 | medium | Guided writing, decided by humans |
 
-In the product, understanding and the assistant are planned on the Claude API (Opus 5.5, low effort for fast answers, to be measured in package D). Transcription comes from a specialised provider. Neither calculates an amount.
+Work is shared between four parallel agents, each on its own branch and folder: see the [assignment](docs/work-packages/README.md).
+
+In the product, one provider covers everything: **Mistral Large** understands reports and runs the phone assistant, **Voxtral** listens and speaks. Neither calculates an amount. Claude Code builds; Mistral runs.
 
 ## What verification corrected
 
@@ -77,3 +79,4 @@ In the product, understanding and the assistant are planned on the Claude API (O
 | 11:30 | Lenny | Claude Code, Opus 5.5 | Everything moved to English, pull request workflow | Script outputs compared before and after |
 | 11:30 | Lenny | Claude Code, Opus 5.5 | Package A: data files, shared state, CI, home page | 12 tests, then events exchanged between two demo spaces on the built app |
 | 11:32 | Lenny | Claude Code, Opus 5.5 | Name and visual direction chosen by Lenny from a board comparing five names; logo, icons and tokens | Contrast calculated, screens checked on desktop and phone |
+| 11:45 | Lenny | Claude Code, Opus 5.5 | Site online, interface kit from the brand, single AI client, work shared between four agents | Public URL checked; types, lint, tests and build |

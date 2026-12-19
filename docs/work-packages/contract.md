@@ -9,6 +9,16 @@ The boundary between packages. **`lib/types.ts` is the reference for types**; th
 - History is read on the server only. Live actions are events, append-only.
 - English interface, EN / FR switch on technician and customer pages. Customers' words stay in French, next to their translation.
 
+## Ready to use
+
+| Need | Use |
+|---|---|
+| Buttons, cards, header, choices, errors | `components/ui/`, `components/Logo.tsx` |
+| English and French | `const { t } = useLanguage()`, then `t("Report", "Raconter")` |
+| Amounts, dates, slots | `lib/format.ts` |
+| Call a model | `askStructured` and `mistral()` in `lib/ai.ts`. Model names only there |
+| Protect a paid route | `limitCalls(request, space)` first, inside `answer(…)` from `lib/http.ts` |
+
 ## Demo spaces
 
 Each visitor gets their own space, in a `demo` cookie, so two judges never disturb each other. `?demo=stage` joins a shared space: it links the jury's phones to the screen in the final.
@@ -45,7 +55,7 @@ A discreet button resets the space. Spaces expire after 24 h.
 
 A `reported` event carries an invoice, so it cannot be written through `/api/events`: only `/api/report` saves it, after recalculating on the server.
 
-Public pages call paid models: limit calls per visitor and per IP on every AI route, with a clear message.
+Public pages call paid models: every AI route starts with `limitCalls`.
 
 ## Reference cases
 
