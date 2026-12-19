@@ -148,7 +148,8 @@ export interface Suggestion {
 }
 
 export type EventContent =
-  | { kind: "reported"; stopId: string; report: Report; invoice: Invoice }
+  /** signature: the customer's finger signature as SVG path data, drawn on the technician's phone. Its time is the event's own `at`. */
+  | { kind: "reported"; stopId: string; report: Report; invoice: Invoice; signature?: string }
   | { kind: "suggestion_answered"; stopId: string; suggestion: Suggestion; answer: "interested" | "not_now" }
   | { kind: "breakdown_logged"; customerId: string; machineId: string | null; symptom: string; priority: Priority; parts: string[] }
   | { kind: "return_scheduled"; stopId: string }
