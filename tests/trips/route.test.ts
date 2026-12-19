@@ -25,3 +25,11 @@ describe("my next stop", () => {
     }
   });
 });
+
+describe("the office's answer", () => {
+  it("is an event the browser may write, with two answers only", async () => {
+    const { clientEvent } = await import("@/lib/events");
+    expect(clientEvent.safeParse({ kind: "trip_checked", stopId: "PLAN-2026-0064", answer: "already_done" }).success).toBe(true);
+    expect(clientEvent.safeParse({ kind: "trip_checked", stopId: "PLAN-2026-0064", answer: "cancel" }).success).toBe(false);
+  });
+});

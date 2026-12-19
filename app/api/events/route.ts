@@ -3,6 +3,7 @@ import { demoSpace } from "@/lib/demo";
 import { eventRequest, type ClientEvent } from "@/lib/events";
 import { answer, problem } from "@/lib/http";
 import { addEvent } from "@/lib/state";
+import { tripCheckOf } from "@/lib/trips/checks";
 
 const MAX_BODY = 16_000;
 
@@ -19,6 +20,8 @@ function exists(event: ClientEvent): boolean {
       );
     case "return_scheduled":
       return getStop(event.stopId)?.status === "waiting_for_part";
+    case "trip_checked":
+      return !!tripCheckOf(event.stopId);
     case "stops_grouped":
       return !!getTechnician(event.technicianId) && event.stopIds.every((id) => getStop(id));
     case "draft_reviewed":

@@ -44,10 +44,13 @@ const dayMonth = (date: string, language: "en" | "fr") =>
   new Intl.DateTimeFormat(language === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(date));
 
 /** A notice, never a cancellation: the stop stays on the route and the office decides. */
-function MayBeDone({ stop }: { stop: StopView }) {
+function MayBeDone({ stop, answer }: { stop: StopView; answer: "keep" | "already_done" | null }) {
   const { language, t } = useLanguage();
   const done = stop.mayBeDone!;
   const day = dayMonth(done.date, language);
+  if (answer === "keep") return <p className="text-lg text-muted">{t("The office checked: the trip is needed.", "Le bureau a vérifié : le passage est nécessaire.")}</p>;
+  if (answer === "already_done")
+    return <Notice>{t("The office confirmed this repair is already done. Call them before you go.", "Le bureau confirme que la réparation est déjà faite. Appelez-le avant de partir.")}</Notice>;
   return (
     <Notice>
       {done.invoiced
@@ -66,11 +69,11 @@ function MayBeDone({ stop }: { stop: StopView }) {
   );
 }
 
-function CurrentStop({ stop }: { stop: StopView }) {
+function CurrentStop({ stop, answer }: { stop: StopView; answer: "keep" | "already_done" | null }) {
   const { language, t } = useLanguage();
   return (
     <section className="flex flex-col gap-5">
-      {stop.mayBeDone && <MayBeDone stop={stop} />}
+      {stop.mayBeDone && <MayBeDone stop={stop} answer={answer} />}
       <p className="flex flex-wrap items-center gap-x-3 text-lg text-muted">
         <span>{slotText(stop.slot, language)}</span>
         <span>·</span>
@@ -137,6 +140,7 @@ export function RouteScreen({ technicianId, firstName, date, stops }: { technici
   useEffect(() => localStorage.setItem(TECHNICIAN_KEY, technicianId), [technicianId]);
 
   const reported = new Set(events.flatMap((event) => (event.kind === "reported" ? [event.stopId] : [])));
+  const officeAnswer = new Map(events.flatMap((event) => (event.kind === "trip_checked" ? [[event.stopId, event.answer] as const] : [])));
   const left = stops.filter((stop) => !reported.has(stop.id));
   const [current, ...later] = left;
 
@@ -152,7 +156,7 @@ export function RouteScreen({ technicianId, firstName, date, stops }: { technici
         {error && <Notice>{t("Connection lost. Your report is kept on this phone.", "Connexion perdue. Votre rapport reste sur ce téléphone.")}</Notice>}
         {current ? (
           <>
-            <CurrentStop stop={current} />
+            <CurrentStop stop={current} answer={officeAnswer.get(current.id) ?? null} />
             <div id={REPORT_ANCHOR} className="scroll-mt-4">
               <ReportFlow
                 key={`${current.id}-${round}`}
