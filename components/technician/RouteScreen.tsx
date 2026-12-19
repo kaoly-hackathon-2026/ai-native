@@ -13,6 +13,7 @@ import { longDate } from "@/lib/format";
 import { useLanguage } from "@/lib/use-language";
 import { useLiveEvents } from "@/lib/use-live-events";
 import { ROW_GAP, Rail, type NodeKind, type Stretch } from "./DayLine";
+import { DayStrip } from "./DayStrip";
 import { FocusStop } from "./FocusStop";
 import { REPORT_ANCHOR, ReportFlow } from "./ReportFlow";
 import { Scanner } from "./Scanner";
@@ -166,6 +167,7 @@ export function RouteScreen({ technicianId, firstName, date, stops }: { technici
           <p className="px-2 text-lg">
             <span className="font-medium">{firstName}</span> · {longDate(date, language)}
           </p>
+          {!reporting && <DayStrip stops={stops} reported={reported} current={current} onChoose={choose} />}
           {error && <Notice>{t("Connection lost. Your report is kept on this phone.", "Connexion perdue. Votre rapport reste sur ce téléphone.")}</Notice>}
 
           <ol aria-label={t("Today's route", "La tournée du jour")} className="flex flex-col" style={{ gap: ROW_GAP }}>
@@ -260,7 +262,7 @@ export function RouteScreen({ technicianId, firstName, date, stops }: { technici
       {/* The action, always within reach of a thumb. Hidden while the report has its own buttons. */}
       {!reporting && (
         <div className="glass-thin fixed inset-x-0 bottom-0 z-30 rounded-none border-x-0 border-b-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          <div className="mx-auto flex w-full max-w-[30rem] items-start gap-3 px-4 pt-3">
+          <div data-tour="route-report" className="mx-auto flex w-full max-w-[30rem] items-start gap-3 px-4 pt-3">
             {current ? (
               <Button onClick={openReport} className="min-h-16 flex-1 text-xl">
                 <Icon name="mic" size={26} />
