@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Doors } from "@/components/Doors";
 import { ArrivalTitle } from "@/components/Entrance";
 import { Logo } from "@/components/Logo";
+import { VideoButton } from "@/components/VideoButton";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { SoundToggle } from "@/components/ui/Sounds";
@@ -19,7 +20,7 @@ const DEMO_TECHNICIAN = "E097";
 
 /**
  * The home page and the app's entrance: the leak in one sentence, the guided tour as the one big action,
- * then three doors: the customer, the technician, the management. No login, no menu. The film lives at /film.
+ * then three doors: the customer, the technician, the management. No login, no menu.
  */
 export default function Home() {
   const { focus } = filmFacts(replayVisits());
@@ -35,11 +36,7 @@ export default function Home() {
       <header className="flex min-h-20 items-center justify-between gap-4 px-5 py-4 max-[359px]:gap-1 max-[359px]:px-4 sm:px-8">
         <Logo height={26} />
         <div className="flex items-center gap-2 max-[359px]:gap-0">
-          <Link href="/film" className="press inline-flex min-h-11 items-center gap-2 rounded-full px-4 hover:bg-page">
-            <Icon name="play" size={18} />
-            <span className="max-sm:hidden">Watch the film</span>
-            <span className="sm:hidden">Film</span>
-          </Link>
+          <VideoButton />
           <SoundToggle />
         </div>
       </header>
