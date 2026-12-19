@@ -17,7 +17,7 @@ import { FocusStop } from "./FocusStop";
 import { REPORT_ANCHOR, ReportFlow } from "./ReportFlow";
 import { Scanner } from "./Scanner";
 import { TECHNICIAN_KEY } from "./technician-key";
-import type { StopView } from "./views";
+import { stopsLeft, type StopView } from "./views";
 
 /** How far the stop after the one in focus tucks under it, like the next card of a pile. */
 const TUCK = "2.5rem";
@@ -67,34 +67,41 @@ export function RouteScreen({ technicianId, firstName, date, stops }: { technici
   const { language, t } = useLanguage();
   const { events, error, send, refresh } = useLiveEvents(firstName);
   const [scanning, setScanning] = useState(false);
-  const [reporting, setReporting] = useState(false);
+  /** The stop whose report was started: kept mounted while the technician looks back at the stop, so nothing said is lost. */
+  const [opened, setOpened] = useState<string | null>(null);
+  const [showReport, setShowReport] = useState(false);
   /** The stop the technician picked from the route; by default, the first one not reported. */
   const [chosen, setChosen] = useState<string | null>(null);
   /** Changes on "Next stop", so that the report form starts afresh. */
   const [round, setRound] = useState(0);
+  /** The stop whose report is confirmed, kept on screen until the technician moves on: the suggestion is still to make. */
+  const [held, setHeld] = useState<string | null>(null);
   const focusCard = useRef<HTMLDivElement>(null);
 
   useEffect(() => localStorage.setItem(TECHNICIAN_KEY, technicianId), [technicianId]);
 
   const reported = new Set(events.flatMap((event) => (event.kind === "reported" ? [event.stopId] : [])));
   const officeAnswer = new Map(events.flatMap((event) => (event.kind === "trip_checked" ? [[event.stopId, event.answer] as const] : [])));
-  const left = stops.filter((stop) => !reported.has(stop.id));
-  const current = left.find((stop) => stop.id === chosen) ?? left[0] ?? null;
+  const left = stopsLeft(stops, reported, held);
+  const current = (held ? left[0] : left.find((stop) => stop.id === chosen) ?? left[0]) ?? null;
   const finished = !current;
+  const reporting = showReport && opened !== null && opened === current?.id;
   const nowIndex = current ? stops.indexOf(current) : stops.length;
   /** The route is solid as far as the first stop not reported: what is behind the van. */
-  const reach = left[0] ? stops.indexOf(left[0]) : stops.length;
-  const kindOf = (i: number): NodeKind => (reported.has(stops[i]!.id) ? "done" : i === nowIndex ? "now" : "later");
+  const firstLeft = stops.findIndex((stop) => left.includes(stop));
+  const reach = firstLeft === -1 ? stops.length : firstLeft;
+  const kindOf = (i: number): NodeKind => (i === nowIndex ? "now" : reported.has(stops[i]!.id) ? "done" : "later");
   const stretch = (to: number): Stretch => (finished ? "finished" : to <= reach ? "done" : "ahead");
 
   const choose = (id: string) => {
     setChosen(id);
-    setReporting(false);
+    setShowReport(false);
     requestAnimationFrame(() => focusCard.current?.scrollIntoView({ block: "start", behavior: "smooth" }));
   };
 
   const openReport = () => {
-    setReporting(true);
+    if (current && opened !== current.id) setOpened(current.id);
+    setShowReport(true);
     requestAnimationFrame(() => document.getElementById(REPORT_ANCHOR)?.scrollIntoView({ block: "start", behavior: "smooth" }));
   };
 
@@ -133,8 +140,8 @@ export function RouteScreen({ technicianId, firstName, date, stops }: { technici
                         <Light level={0.35} className="-inset-x-10 -top-14 h-72 opacity-60" />
                         <article key={stop.id} className="card relative animate-rise p-5 shadow-float sm:p-6">
                           <FocusStop stop={stop} answer={officeAnswer.get(stop.id) ?? null} compact={reporting} />
-                          {reporting && (
-                            <div id={REPORT_ANCHOR} className="mt-6 scroll-mt-4 border-t border-line pt-6">
+                          {opened === stop.id && (
+                            <div id={REPORT_ANCHOR} hidden={!reporting} className="mt-6 scroll-mt-4 border-t border-line pt-6">
                               <ReportFlow
                                 key={`${stop.id}-${round}`}
                                 stopId={stop.id}
@@ -142,18 +149,23 @@ export function RouteScreen({ technicianId, firstName, date, stops }: { technici
                                 author={firstName}
                                 suggestion={stop.suggestion}
                                 send={send}
-                                onDone={() => {
-                                  setRound((n) => n + 1);
-                                  setReporting(false);
+                                onConfirm={() => setHeld(stop.id)}
+                                onDone={async () => {
+                                  await refresh();
+                                  setHeld(null);
+                                  setOpened(null);
+                                  setShowReport(false);
                                   setChosen(null);
-                                  void refresh();
+                                  setRound((n) => n + 1);
                                   window.scrollTo({ top: 0 });
                                 }}
                               />
-                              <Button look="quiet" className="mt-4" onClick={() => setReporting(false)}>
-                                <Icon name="back" size={20} />
-                                {t("Back to the stop", "Retour à l'arrêt")}
-                              </Button>
+                              {held !== stop.id && (
+                                <Button look="quiet" className="mt-4" onClick={() => setShowReport(false)}>
+                                  <Icon name="back" size={20} />
+                                  {t("Back to the stop", "Retour à l'arrêt")}
+                                </Button>
+                              )}
                             </div>
                           )}
                         </article>
