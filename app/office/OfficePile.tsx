@@ -227,7 +227,7 @@ export function OfficePile({
           />
         </div>
 
-        <div role="tablist" aria-label="Lanes" className="grid gap-2 min-[1000px]:grid-cols-3">
+        <div role="tablist" aria-label="Lanes" className="grid grid-cols-[minmax(0,1fr)] gap-2 min-[1000px]:grid-cols-3">
           {lanes.map((l) => {
             const active = lane === l.id;
             const strong = l.tone === "kept" ? "text-kept" : l.tone === "wait" ? "text-wait" : "text-ink";
