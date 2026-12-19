@@ -7,10 +7,11 @@ const ICE_MACHINE = "Ice machine";
 
 export const metadata: Metadata = { title: "Call Brévane · coldflow.ai" };
 
-/** "?m=" is a machine's QR label, "?customer=" a customer's number. Without either, the visitor picks who is calling. */
-export default async function CallPage({ searchParams }: { searchParams: Promise<{ m?: string; customer?: string }> }) {
-  const { m, customer: asked } = await searchParams;
-  const label = m ? callFromLabel(m) : null;
+/** "?machine=" (or "?m=") is a machine's QR label, "?customer=" a customer's number. Without either, the visitor picks who is calling. */
+export default async function CallPage({ searchParams }: { searchParams: Promise<{ machine?: string; m?: string; customer?: string }> }) {
+  const { machine: scanned, m, customer: asked } = await searchParams;
+  const token = scanned ?? m;
+  const label = token ? callFromLabel(token) : null;
   if (label) {
     const { customer, machine } = label;
     const caller: Caller = { key: machine.id, name: customer.name, city: customer.city, machine: { type: machine.type, brand: machine.brand, location: machine.location }, makesIce: machine.type === ICE_MACHINE, state: newCall({ customer, trusted: false, machine }) };
