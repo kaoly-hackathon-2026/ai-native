@@ -19,7 +19,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SKIP_DIRS = {".git", "node_modules", ".next", "dist", ".venv", "venv", "data", "docs", ".agents", "scripts", "examples", "templates"}
+SKIP_DIRS = {".git", "node_modules", ".next", "dist", ".venv", "venv", "data", "docs", ".agents", "scripts", "examples", "templates", "app-data", ".next"}
 CODE_EXTS = {".js", ".jsx", ".ts", ".tsx", ".py", ".html", ".vue", ".svelte"}
 
 

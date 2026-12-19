@@ -1,0 +1,10 @@
+data
+docs
+scripts
+examples
+tests
+.agents
+.git
+node_modules
+.next
+.env*

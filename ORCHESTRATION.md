@@ -75,3 +75,4 @@ In the product, understanding and the assistant are planned on the Claude API (O
 | 11:06 | Lenny | Claude Code, Opus 5.5 | Web page or WhatsApp, QR code, sales by technicians: Lenny's ideas, tested on the data | `qr_and_sales.py`, WhatsApp documentation |
 | 11:12 | Lenny | Claude Code, Opus 5.5 | Ten work packages and the shared contract | Reference cases recalculated from the exports |
 | 11:30 | Lenny | Claude Code, Opus 5.5 | Everything moved to English, pull request workflow | Script outputs compared before and after |
+| 11:30 | Lenny | Claude Code, Opus 5.5 | Package A: data files, shared state, CI, home page | 12 tests, then events exchanged between two demo spaces on the built app |
