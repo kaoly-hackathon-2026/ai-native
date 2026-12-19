@@ -9,7 +9,7 @@
 | Brévane's history | **Read-only files built by a script** | It is an export: it never changes. Loaded in memory, instant reads | In production: PostgreSQL, fed by connectors |
 | Live actions | **Redis event log, append-only** | Shared by every server, who-did-what is kept, expires by itself | Memory alone would lie: each server has its own |
 | Validation | **Zod** on every input | Nothing unknown gets in | |
-| AI provider | **Mistral only**: Mistral Large to understand and converse, Voxtral to listen and speak | One key and one bill for text, speech in and speech out; strong in French; a European company for a French customer | Claude or GPT would also work for text, but we would add a second provider for voice. Switching means changing `lib/ai.ts` |
+| AI provider | **Mistral only**: Mistral Medium to understand and converse, Voxtral to listen and speak | One key and one bill for text, speech in and speech out; strong in French; a European company for a French customer. Not Mistral Large: it now always reasons, 5 to 20 s per answer against 0.7 s | Claude or GPT would also work for text, but we would add a second provider for voice. Switching means changing `lib/ai.ts` |
 | AI method | **Structured output, then plain code** | The model understands, the code calculates. No amount ever comes from a model | Letting the model price jobs cannot be tested |
 | Part prediction | **Logistic regression**, not an LLM | Trained on Brévane's history, measured on unseen months, instant and free | An LLM has no knowledge of their breakdowns |
 | Map | **MapLibre** | Open source, no exposed key | |
