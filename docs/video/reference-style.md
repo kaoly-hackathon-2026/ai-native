@@ -1,6 +1,6 @@
 # Reference video: what we borrow
 
-The reference file (`docs/video/reference/reference.mp4`, 42 s, 1024x576, 30 fps) stays on our machines: it is someone else's work, so it is ignored by git and never published.
+The reference file (`docs/video/reference/reference.mp4`, 42 s, 1024x576, 30 fps) is someone else's work, committed for now: REMOVE it (and its history) before the repo goes public.
 
 ## What it does
 
