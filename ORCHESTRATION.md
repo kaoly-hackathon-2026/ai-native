@@ -81,3 +81,4 @@ In the product, one provider covers everything: **Mistral Large** understands re
 | 11:32 | Lenny | Claude Code, Opus 5.5 | Name and visual direction chosen by Lenny from a board comparing five names; logo, icons and tokens | Contrast calculated, screens checked on desktop and phone |
 | 11:45 | Lenny | Claude Code, Opus 5.5 | Site online, interface kit from the brand, single AI client, work shared between four agents | Public URL checked; types, lint, tests and build |
 | 11:58 | Lenny | Claude Code, Opus 5.5 | Lenny's idea of a replayed day: found a real one to replay instead of inventing it | Losses recalculated for each of 231 working days |
+| 12:12 | Greg | Claude Code | Package B: invoice, warranty and suggestion engine, pure functions in cents | The three reference cases; 300 real invoices, 119 of 120 in Paris and 30 of 30 in Lyon without a contract, every other gap explained |
