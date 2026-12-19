@@ -34,10 +34,43 @@ function PartToBring({ part }: { part: PartPlace }) {
   );
 }
 
+/** "the 11th" → "dans le 11e", a town → "à Colombes". */
+const frenchArea = (area: string) => {
+  const district = /^the (\d+)/.exec(area);
+  return district ? `dans le ${district[1]}${district[1] === "1" ? "er" : "e"}` : `à ${area}`;
+};
+
+const dayMonth = (date: string, language: "en" | "fr") =>
+  new Intl.DateTimeFormat(language === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(date));
+
+/** A notice, never a cancellation: the stop stays on the route and the office decides. */
+function MayBeDone({ stop }: { stop: StopView }) {
+  const { language, t } = useLanguage();
+  const done = stop.mayBeDone!;
+  const day = dayMonth(done.date, language);
+  return (
+    <Notice>
+      {done.invoiced
+        ? t(`This repair may already be done: return visit on ${day}, invoiced.`, `Cette réparation est peut-être déjà faite : retour le ${day}, facturé.`)
+        : t(`This repair may already be done: return visit on ${day}.`, `Cette réparation est peut-être déjà faite : retour le ${day}.`)}{" "}
+      {t("Check with the office before you go.", "Vérifiez avec le bureau avant de partir.")}
+      {stop.suggestion?.kind === "leak_check" && stop.machine && (
+        <span className="mt-2 block">
+          {t(
+            `If the office confirms, use this slot for the leak check on the ${stop.machine.name.en.toLowerCase()}.`,
+            `Si le bureau confirme, gardez ce créneau pour le contrôle d'étanchéité : ${stop.machine.name.fr.toLowerCase()}.`,
+          )}
+        </span>
+      )}
+    </Notice>
+  );
+}
+
 function CurrentStop({ stop }: { stop: StopView }) {
   const { language, t } = useLanguage();
   return (
     <section className="flex flex-col gap-5">
+      {stop.mayBeDone && <MayBeDone stop={stop} />}
       <p className="flex flex-wrap items-center gap-x-3 text-lg text-muted">
         <span>{slotText(stop.slot, language)}</span>
         <span>·</span>
@@ -81,6 +114,14 @@ function CurrentStop({ stop }: { stop: StopView }) {
         </figure>
       )}
       {stop.partToBring && <PartToBring part={stop.partToBring} />}
+      {stop.colleagueWithPart && (
+        <p className="-mt-3 text-lg">
+          {t(
+            `${stop.colleagueWithPart.firstName} (${stop.colleagueWithPart.technicianId}) has it in their van and works in ${stop.colleagueWithPart.area} today.`,
+            `${stop.colleagueWithPart.firstName} (${stop.colleagueWithPart.technicianId}) l'a dans son camion et travaille ${frenchArea(stop.colleagueWithPart.area)} aujourd'hui.`,
+          )}
+        </p>
+      )}
     </section>
   );
 }
