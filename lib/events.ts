@@ -32,6 +32,11 @@ export const clientEvent = z.discriminatedUnion("kind", [
     stopId: id,
   }),
   z.object({
+    kind: z.literal("trip_checked"),
+    stopId: id,
+    answer: z.enum(["keep", "already_done"]),
+  }),
+  z.object({
     kind: z.literal("stops_grouped"),
     stopIds: z.array(id).min(2).max(8),
     date: z.iso.date(),
