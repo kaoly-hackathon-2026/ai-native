@@ -18,6 +18,14 @@ function exists(event: ClientEvent): boolean {
         (!event.machineId || getMachine(event.machineId)?.customerId === event.customerId) &&
         event.parts.every((ref) => getPart(ref))
       );
+    case "breakdown_scheduled": {
+      const technician = getTechnician(event.technicianId);
+      const customer = getCustomer(event.customerId);
+      return (
+        !!technician && !!customer && technician.branch === event.branch && customer.branch === event.branch &&
+        (!event.machineId || getMachine(event.machineId)?.customerId === event.customerId)
+      );
+    }
     case "return_scheduled":
       return getStop(event.stopId)?.status === "waiting_for_part";
     case "trip_checked":

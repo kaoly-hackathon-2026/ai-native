@@ -153,6 +153,8 @@ export type EventContent =
   | { kind: "suggestion_answered"; stopId: string; suggestion: Suggestion; answer: "interested" | "not_now" }
   | { kind: "breakdown_logged"; customerId: string; machineId: string | null; symptom: string; priority: Priority; parts: string[] }
   | { kind: "return_scheduled"; stopId: string }
+  /** The office books a visit for a breakdown the phone assistant logged. `loggedId` is that event's id. */
+  | { kind: "breakdown_scheduled"; loggedId: string; customerId: string; machineId: string | null; priority: Priority; branch: Branch; technicianId: string; date: string; slot: string }
   /** The office's answer to "this repair may already be done". Neither answer removes the stop: it only tells the technician. */
   | { kind: "trip_checked"; stopId: string; answer: "keep" | "already_done" }
   | { kind: "stops_grouped"; stopIds: string[]; date: string; technicianId: string }

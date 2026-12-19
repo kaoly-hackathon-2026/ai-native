@@ -10,6 +10,7 @@ import { Tag } from "@/components/ui/Tag";
 export interface DoorHints {
   technician: string;
   office: string;
+  accounts: string;
 }
 
 interface Door {
@@ -23,12 +24,12 @@ interface Door {
   ready: boolean;
 }
 
-/** In the order of a repair's life: the customer calls, the technician goes, the office follows, Marion decides. */
+/** In the order of a repair's life: the customer calls, the technician goes, the office books, accounts bill and chase. */
 const DOORS: Door[] = [
   { id: "customer", href: "/call", who: "Customer", title: "Call Brévane", line: () => "Get your real time slot, or report a breakdown.", place: Restaurant, ready: true },
   { id: "technician", href: "/route/E097", who: "Technician", title: "My next stop", line: (hints) => hints.technician, place: Van, ready: true },
   { id: "office", href: "/activity", who: "Office", title: "Today, live", line: (hints) => hints.office, place: Office, ready: true },
-  { id: "ceo", href: "/monday", who: "Marion, CEO", title: "This Monday's message", line: () => "Three amounts, three decisions", place: Desk, ready: true },
+  { id: "ceo", href: "/office", who: "Accounts and collections", title: "Invoices and reminders", line: (hints) => hints.accounts, place: Desk, ready: true },
 ];
 
 /** The one door to take first. */

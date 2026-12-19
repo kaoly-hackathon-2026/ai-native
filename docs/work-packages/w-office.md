@@ -27,7 +27,7 @@ Reference 1: a list with **one row lifted out of it**, and the work shown next t
 
 **On a phone**: the pile alone; tapping a row opens its sheet full screen with the same three buttons fixed at the bottom, and a back arrow.
 
-**Top of the page**: the title "Drafts to approve", one sentence, the link to Marion's message. And one calm line: **"Nothing is sent: Brévane's customers are fictional. Approved drafts stay here."** It must stay readable.
+**Top of the page**: the title "Invoices and reminders", one sentence, the link to Marion's message. And one calm line: **"Nothing is sent: Brévane's customers are fictional. Approved drafts stay here."** It must stay readable.
 
 **The accounting files** (Sage for Paris, EBP for Lyon): one quiet row at the end of the pile with `<IconBadge name="doc">`, saying how many approved invoices each file holds, and its download. Never the word "connected".
 

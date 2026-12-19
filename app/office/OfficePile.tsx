@@ -89,7 +89,7 @@ export function OfficePile({ drafts, setAside, stops, lastInvoiceNumber }: { dra
       </PageHeader>
 
       <div className="mx-auto flex w-full max-w-[88rem] flex-col gap-1 px-5 pb-5 sm:px-8">
-        <h1 className="text-4xl font-medium tracking-tight sm:text-5xl">Drafts to approve</h1>
+        <h1 className="text-4xl font-medium tracking-tight sm:text-5xl">Invoices and reminders</h1>
         <p className="text-lg text-ink">Every reminder, renewal and invoice is already written, most money first. Read one, decide, and the next one comes.</p>
         <p className="flex items-start gap-2 text-muted">
           <Icon name="info" size={20} className="mt-0.5" />
