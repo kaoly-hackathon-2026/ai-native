@@ -53,15 +53,17 @@ Accounting stays in Sage and EBP. Adoption is measured by the share of visits re
 
 ## The first minute on the site
 
-The home page is a 57-second film that starts by itself: **one breakdown, from the call to the cash**. It is a real job, `LY26-3228`, in Givors on 27 July 2026, told in six beats over an isometric model drawn from the data:
+The home page is the app's entrance. One sentence states the leak (Brévane billed €86 instead of €804.11; €185,000 a year), read from the film's own facts. The one big action is **Take the tour**; three doors stay below for those who want to walk alone. Judges have already seen the film in the video: on the site they get the live product first.
+
+The film lives at `/film`, linked as "Watch the film": 57 seconds that start by themselves, **one breakdown, from the call to the cash**. It is a real job, `LY26-3228`, in Givors on 27 July 2026, told in six beats over an isometric model drawn from the data:
 the customer calls, the part is loaded, the technician repairs, the code prices it (€86 sent by Brévane, €804.11 owed), the office approves, Marion reads her Monday. A log beside it says who acts, tagged AI, Code or A person.
 Pause, skip and six chapters stay on screen; with reduced motion or without WebGL the same story is one still page. The call, the slip and Brévane's invoice are the job's own records; the coldflow.ai steps show how the same job would run, and the page says so.
 
-It ends on "Take the tour": eight stops across the real pages, one thing lit at a time, from the call to Marion's page. "Explore alone" opens `/app`.
+It ends on "Take the tour": eight stops across the real pages, one thing lit at a time, from the call to Marion's page. "Explore alone" opens the home page; the old `/app` address redirects there.
 
 ## Who opens what
 
-`/app` has three doors: the customer, the technician, the management. The management door opens Marion's page, and its map of what runs opens every other desk.
+The home page has three doors: the customer, the technician, the management. The management door opens Marion's page, and its map of what runs opens every other desk.
 
 | Who | Page | What they find |
 |---|---|---|

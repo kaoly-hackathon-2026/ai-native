@@ -21,7 +21,7 @@ export function StillFilm({ visits, roads, facts }: { visits: ReplayVisit[]; roa
     <main className="mx-auto flex max-w-3xl flex-col gap-10 px-4 py-6 sm:px-8">
       <header className="flex min-h-12 items-center justify-between gap-3">
         <Logo height={26} />
-        <Link href="/app" className="press glass-thin inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-medium whitespace-nowrap hover:bg-page sm:px-5">
+        <Link href="/" className="press glass-thin inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-medium whitespace-nowrap hover:bg-page sm:px-5">
           Open the app
           <Icon name="arrow" size={18} />
         </Link>

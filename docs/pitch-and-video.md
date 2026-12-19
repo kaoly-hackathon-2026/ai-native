@@ -6,7 +6,7 @@ Figures come from [`key-figures.md`](key-figures.md) only.
 
 | Time | On screen | Message |
 |---|---|---|
-| 0:00 - 0:25 | The home page film, paused on its fourth beat, "The code prices it" | 27 July. A technician replaces a €718 compressor. Brévane sends an €86 invoice |
+| 0:00 - 0:25 | The film at `/film`, paused on its fourth beat, "The code prices it" | 27 July. A technician replaces a €718 compressor. Brévane sends an €86 invoice |
 | 0:25 - 0:45 | One number | €185k of finished work never billed every year, in a company that can neither hire nor fire |
 | 0:45 - 1:30 | The technician's screen | Like a delivery driver, the technician only sees the next stop. They speak, the right invoice goes for approval |
 | 1:30 - 1:50 | Phone assistant | "When is he coming?", then a breakdown. It ends on one card: machine, symptom, access, parts to load |
@@ -23,7 +23,7 @@ Made from 14:00 to 15:30. Motion design is welcome, but with **real footage of t
 | Time | Content |
 |---|---|
 | 0:00 - 0:20 | The technician, the paper slip, €718 turned into €86 |
-| 0:20 - 1:15 | The home page film (one breakdown from the call to the cash, the same repair billed €804.11), then one full loop in the app, really filmed |
+| 0:20 - 1:15 | The film at `/film` (one breakdown from the call to the cash, the same repair billed €804.11), then one full loop in the app, really filmed |
 | 1:15 - 1:40 | Impact for Brévane, sourced figures |
 | 1:40 - 1:55 | AI diagram and vision |
 

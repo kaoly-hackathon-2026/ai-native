@@ -4,7 +4,6 @@ import { Office, Restaurant, Van } from "@/components/entrance/places";
 import { SCENE, SPOTS, type PlaceId } from "@/components/entrance/route";
 import { Scene, SCENE_STYLES } from "@/components/entrance/Scene";
 import { Icon } from "@/components/ui/Icon";
-import { Tag } from "@/components/ui/Tag";
 
 /** One real line per door, read from Brévane's data by the page: never a made-up preview. */
 export interface DoorHints {
@@ -74,14 +73,7 @@ export function Doors({ hints }: { hints: DoorHints }) {
                     {door.title}
                     <span className="sr-only">. </span>
                   </span>
-                  <span className={`text-sm text-pretty ${first ? "text-ink" : "text-muted"}`}>{door.line(hints)}
-                    {first && <span className="sr-only">. </span>}
-                  </span>
-                  {first && (
-                    <Tag tone="live" icon="route" className="mt-3 self-start">
-                      Start here
-                    </Tag>
-                  )}
+                  <span className={`text-sm text-pretty ${first ? "text-ink" : "text-muted"}`}>{door.line(hints)}</span>
                 </span>
               </Link>
             </li>

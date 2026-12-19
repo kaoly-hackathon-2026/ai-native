@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Snowflake } from "@/components/ui/Snowflake";
 
-const APP = "/app";
+const APP = "/";
 /** The arrows gather, the light passes, the app opens. Never longer: the page is already loaded. */
 const LASTS = 1000;
 

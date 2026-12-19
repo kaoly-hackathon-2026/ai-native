@@ -14,7 +14,7 @@ export default function NotFound() {
         <Snowflake size={88} gather />
         <h1 className="text-4xl font-medium tracking-tight text-balance sm:text-5xl">We can&apos;t find this page.</h1>
         <p className="max-w-md text-lg text-pretty text-muted">The link may be incomplete.</p>
-        <ButtonLink href="/app" className="mt-2">
+        <ButtonLink href="/" className="mt-2">
           Back to the start
           <Icon name="arrow" />
         </ButtonLink>
