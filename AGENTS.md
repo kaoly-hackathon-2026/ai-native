@@ -116,7 +116,7 @@ Pour Lyon, c'est 100 % hors contrat, mais 69 à 82 % sous contrat (Lyon facture 
 | Travail jamais facturé (hors pièces oubliées) | 23 mois, net des factures lyonnaises sans référence rapprochées | **337 k€** : Paris 198, Lyon 139 |
 | Pièce écrite dans le compte rendu, absente de la facture | Lyon, 600 bons, la facture correspond exactement au montant sans la pièce | **121 k€** |
 | Pièces sur des bons eux-mêmes jamais facturés | Lyon, 70 bons | 15 k€ |
-| Garanties constructeur jamais réclamées | 140 sur 198 éligibles (71 %) ; 16 encore dans le délai de 60 jours, soit 4 k€ | 33 k€ |
+| Garanties constructeur jamais réclamées | 161 sur 230 éligibles (70 %) ; 18 encore dans le délai de 60 jours, soit 4,7 k€ | 37 k€ |
 | Clients sous contrat facturés à tort | 339 cas à Lyon : des litiges, pas un gain | 49 k€ |
 | Contrats échus faute de signature | 223 contrats ; 80 autres (106 k€/an) arrivent à échéance sous 90 jours | 306 k€/an |
 
@@ -155,7 +155,7 @@ Nous n'avons que ces informations écrites, pas d'accès à l'appli elle-même.
 | 4. Éviter les retours | 5 705 retours, 9 900 h, 285 k€ de temps par an ; au plus 103 k€ évitables avec les 26 références | Temps libéré, pas du cash direct |
 | 5. Contrôles d'étanchéité | 501 k€/an en théorie | Nouveau revenu, à prospecter |
 | 6. Renouveler les contrats | 306 k€/an échus ; 179 clients encore dépannés. Écart réel limité : 189 k€ perdus, 146 k€ facturés à la place | Revenu récurrent |
-| 7. Garanties | environ 17 k€/an | Petit, mais facile |
+| 7. Garanties | environ 19 k€/an | Petit, mais facile |
 
 - Trace d'une proposition de renouvellement dans la boîte `contrats@` : 38 % des contrats échus contre 91 % des renouvelés.
 - **Les contrats sont rentables**, aucun n'est déficitaire en coût direct : il faut en vendre plus, pas les augmenter.
@@ -179,6 +179,7 @@ Nous n'avons que ces informations écrites, pas d'accès à l'appli elle-même.
 - 1 943 clients sans contrat ont eu au moins 3 dépannages en 12 mois : les meilleurs prospects pour un contrat.
 
 ### Pièges des données
+- Dans `parc_equipements.csv`, les dates mélangent `2010-11-04` et `11/04/12`. Les lire avec `date_mixte()`.
 - 326 lignes en double dans `interventions_idf.csv` : dédoublonner sur l'identifiant.
 - 1 721 factures d'intervention de Lyon n'ont pas de référence de bon : les rapprocher avant de dire « jamais facturé »
   (brut 437 k€, net 139 k€). **Toujours annoncer le net.**
@@ -191,7 +192,7 @@ Nous n'avons que ces informations écrites, pas d'accès à l'appli elle-même.
 
 **Demande de Lenny** : unifier les deux agences (salariés, clients, factures), remplacer le papier, automatiser au maximum, empêcher les pertes,
 et tout montrer dans une visualisation 3D.
-**Traduction proposée, à valider : une seule mémoire, trois faces.**
+**Une seule mémoire, trois faces.** Modules, priorités et décisions : **[`docs/cahier-des-charges.md`](docs/cahier-des-charges.md)**, qui fait foi.
 
 1. **Le talkie (technicien, téléphone).** Un bouton : il parle, relâche, confirme. Remplace le papier de Lyon et l'appli de Paris.
 2. **Le moteur (bureau).** Chaque phrase devient facture juste, garantie, stock, retour ou devis. Relances d'impayés, de devis et de contrats préparées d'avance.
@@ -208,14 +209,9 @@ et tout montrer dans une visualisation 3D.
   aux contacts fictifs : l'interface le dit.
 - **Prix** : l'appli coûte 39 € par technicien. Au même tarif supposé, 62 techniciens = 2 418 € par mois. C'est notre repère face à Marion.
 
-### Ordre de construction, gel à 14:00
-1. Phrase vers facture juste, sur un vrai bon, Paris et Lyon. **Sans ça, pas de projet.**
-2. File du bureau : à facturer, à relancer, à renouveler.
-3. Maquette 3D branchée sur les mêmes données, avec une version 2D si l'appareil ne suit pas.
-4. Le talkie pose une question et retient la réponse.
-5. Briefing vocal avant l'arrivée.
-
-On coupe par la fin. Répartition proposée : un poste sur 1 et 2, l'autre sur 3 et la direction visuelle, avec un format de données commun fixé avant de commencer.
+### Ordre de construction
+Voir les priorités du cahier des charges. Gel à 14:00, on coupe par la fin. Répartition proposée : un poste sur le moteur, la voix et la file du bureau,
+l'autre sur la carte, les tournées, la maquette et la direction visuelle, avec un format de données commun fixé avant de commencer.
 
 ## 8. Exigences de qualité
 
@@ -251,6 +247,7 @@ On coupe par la fin. Répartition proposée : un poste sur 1 et 2, l'autre sur 3
 | Chemin | Contenu |
 |---|---|
 | `ORCHESTRATION.md` | Notre façon de travailler avec l'IA, schéma et journal |
+| `docs/cahier-des-charges.md` | Modules, priorités, décisions et détails cachés |
 | `docs/pitch-et-video.md` | Trame du pitch de 3 min, de la vidéo et questions probables du jury |
 | `scripts/audit_donnees.py`, `scripts/audit_leviers.py` | Tous les chiffres de la section 6 |
 | `scripts/check_submission.py` | Contrôle avant dépôt |

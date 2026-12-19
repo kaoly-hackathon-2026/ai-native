@@ -30,6 +30,12 @@ def date_fr(s):
     return pd.to_datetime(s, dayfirst=True, format="mixed", errors="coerce")
 
 
+def date_mixte(s):
+    """Le parc mélange AAAA-MM-JJ et JJ/MM/AA(AA) : on lit chaque format explicitement."""
+    iso = pd.to_datetime(s, format="%Y-%m-%d", errors="coerce")
+    return iso.fillna(pd.to_datetime(s, format="%d/%m/%Y", errors="coerce")).fillna(pd.to_datetime(s, format="%d/%m/%y", errors="coerce"))
+
+
 def duree_lyon(s):
     hm = s.str.extract(r"^(\d+)h(\d*)$")
     return (pd.to_numeric(hm[0]) * 60 + pd.to_numeric(hm[1].replace("", "0"))).fillna(pd.to_numeric(s, errors="coerce"))
@@ -188,7 +194,7 @@ eqs = I.set_index("id").appareil
 P = pieces.copy()
 P["appareil"] = P.intervention_id.map(eqs).fillna("")
 P["date"] = P.intervention_id.map(I.set_index("id").date)
-P["mes"] = pd.to_datetime(P.appareil.map(parc.date_mise_en_service).replace("", None), errors="coerce")
+P["mes"] = date_mixte(P.appareil.map(parc.date_mise_en_service))
 P["fab"] = P.ref_piece.map(cat.marque)
 P["marque_eq"] = P.appareil.map(parc.marque)
 P["fam"] = P.ref_piece.str[:5].str.rstrip("-")
@@ -230,7 +236,7 @@ titre("9. Contrôles d'étanchéité hors contrat, jamais proposés")
 p = parc.copy()
 p["kg"] = nombre(p.charge_kg.str.replace("kg", "", case=False))
 p["t"] = p.kg * p.fluide.map(PRG) / 1000
-p["dernier"] = pd.to_datetime(p.dernier_controle_etancheite.replace("", None), errors="coerce")
+p["dernier"] = date_mixte(p.dernier_controle_etancheite)
 p["actif"] = p.contrat_id.map(contrats.statut).eq("actif")
 s = p[(p.t > 5)]
 hc = s[~s.actif & ~(s.dernier >= EXPORT - pd.DateOffset(years=1))]
