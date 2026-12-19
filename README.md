@@ -42,7 +42,7 @@
 -->
 [video]: https://coldflow.murte.dev/film
 
-[<img src="assets/readme/demo.webp" width="100%" alt="Watch the demo: one real day at Brévane, as it went on the left, with coldflow.ai on the right">][video]
+[<img src="assets/readme/demo.webp" width="100%" alt="Watch the demo: one real breakdown in Givors, from the customer's call to the invoice the office approves">][video]
 
 <br>
 
@@ -81,17 +81,19 @@ Each line is recalculated by [`audit_beliefs.py`](scripts/audit_beliefs.py). Eve
 
 **For the person in the van, with cold hands and no time.** They see their next stop and one big button. They say what they did, in their own words.
 
-<img src="assets/readme/loop.webp" width="100%" alt="Three steps. 1: the technician says the pump was changed in 45 minutes. 2: it becomes an invoice of €176.03, line by line. 3: the office approves it and Marion sees it in her Monday message.">
+<img src="assets/readme/loop.webp" width="100%" alt="Three steps. 1: the technician says the pump was changed in 45 minutes. 2: it becomes an invoice of €176.03, line by line. 3: the office approves it and Marion sees it on her page.">
 
 1. **They say it.** "Pompe changée, trois quarts d'heure, ça refait des glaçons." If something is missing, they get one question, not a form.
 2. **It becomes an invoice.** Labour, parts, contract and warranty are worked out from Brévane's own rules, and every line says why.
-3. **The office approves.** The draft is on top of the pile, and Marion's Monday message already counts it.
+3. **The office approves.** The draft waits on the finance desk, and Marion's page already counts it.
+
+**For the people who run the company, every page says the same three things**: what was done alone, what waits for a yes, what only a person can do. [Marion](https://coldflow.murte.dev/monday) sees the whole company, and opens the [finance desk](https://coldflow.murte.dev/office?desk=finance), the [sales desk](https://coldflow.murte.dev/office?desk=sales), [today's visits](https://coldflow.murte.dev/activity) or the [vans to load](https://coldflow.murte.dev/logistics) from there.
 
 Everything around the visit draws on the same shared memory:
 
 <table>
   <tr>
-    <td width="50%"><a href="https://coldflow.murte.dev/call"><img src="assets/readme/screen-call.webp" width="100%" alt="A customer asks when the technician is coming and gets the real time slot"></a><br><br><b><a href="https://coldflow.murte.dev/call">The phone is answered</a></b><br>Customers get their real time slot, or report a breakdown, by voice or text.</td>
+    <td width="50%"><a href="https://coldflow.murte.dev/call"><img src="assets/readme/screen-call.webp" width="100%" alt="A customer asks when the technician is coming and gets the real time slot"></a><br><br><b><a href="https://coldflow.murte.dev/call">The phone is answered</a></b><br>Customers get their real time slot, or report a breakdown. The office gets one card: machine, symptom, access, likely parts.</td>
     <td width="50%"><a href="https://coldflow.murte.dev/labels"><img src="assets/readme/screen-machine.webp" width="100%" alt="An ice machine drawn in 3D with its last repair, contract, parts and warranty around it"></a><br><br><b><a href="https://coldflow.murte.dev/labels">Every machine has a memory</a></b><br>Scan its label: the technician sees its history, the customer calls for help.</td>
   </tr>
   <tr>
@@ -109,16 +111,16 @@ Everything around the visit draws on the same shared memory:
   <img src="assets/readme/title-try-light.svg" width="100%" alt="Try it in 60 seconds">
 </picture>
 
-On a phone or a laptop. You get your own private demo space, so you cannot break anything.
+On a phone or a laptop. You get your own private demo space, so you cannot break anything. In a hurry? **[Take the tour](https://coldflow.murte.dev/call?tour=1)**: eight stops, from the call to Marion's page.
 
-1. **Report a repair.** Open **[Laurent's next stop](https://coldflow.murte.dev/route/E097)**, press **Report** and speak, or choose **Type instead** and paste:
+1. **Report a repair.** Open **[Laurent's next stop](https://coldflow.murte.dev/route/E097)**, press **Report this visit** and speak, or choose **Type instead** and paste:
 
    ```text
    Pompe changée, trois quarts d'heure, ça refait des glaçons.
    ```
 
 2. **See the invoice appear: €176.03.** To be sure nothing is written in advance, press **Fix something**, change `trois quarts d'heure` to `deux heures`, and send again: **€262.03**.
-3. **Press Looks right, then follow it.** It is waiting in the **[office](https://coldflow.murte.dev/office)** and at the top of **[Marion's message](https://coldflow.murte.dev/monday)**.
+3. **Press Looks right, sign or send without a signature, then follow it.** It is waiting in the **[office](https://coldflow.murte.dev/office)** and counted on **[Marion's page](https://coldflow.murte.dev/monday)**.
 
 **One more minute?** Press **Run the checks** on the **[proof page](https://coldflow.murte.dev/proof)**: the server prices 300 of Brévane's real invoices again. In Paris, when the contract is known, it lands within €1 for 119 of 120. Every gap is explained, including the 62 Lyon invoices that charged customers for what their contract already covers.
 
@@ -153,7 +155,7 @@ On a phone or a laptop. You get your own private demo space, so you cannot break
   <img src="assets/readme/title-ai-workflow-light.svg" width="100%" alt="How we built it with AI">
 </picture>
 
-<img src="assets/readme/ai-workflow.png" width="100%" alt="Our AI workflow. 1 Understand: Claude Opus 5.5 reads Brévane's rules and audits the losses in Python. 2 Decide: Lenny and Greg choose the problem and the scope, written in one shared context and one shared contract. 3 Build in parallel: each directs Claude Code agents, one pull request per package. 4 Verify and ship: 300 real invoices, 25 reports and 15 calls on the real model, CI and browser checks, then people merge and go live. A gap corrects the code, and what we learn goes back to every agent.">
+<img src="assets/readme/ai-workflow.png" width="100%" alt="Our AI workflow. 1 Understand: Claude Opus 5.5 reads Brévane's rules and audits the losses in Python. 2 Decide: Lenny and Greg choose the problem and the scope, written in one shared context and one shared contract. 3 Build in parallel: each directs Claude Code agents, one pull request per package. 4 Verify and ship: 300 real invoices, 25 reports and 20 calls on the real model, CI and browser checks, then people merge and go live. A gap corrects the code, and what we learn goes back to every agent.">
 
 - **The right model for each job.** Claude Opus 5.5 where money, rules or judgement are at stake, Sonnet 5.5 for a well-specified map. Inside the product, only Mistral: one European provider that listens, understands and speaks, and reads a report in 0.7 s.
 - **Two people, parallel agents, no collisions.** The work was cut into packages, each with its own folders, branch and acceptance criteria, around [one shared contract](docs/work-packages/contract.md).
@@ -186,7 +188,7 @@ flowchart LR
     end
     subgraph V["4. Verify and ship"]
         I["300 real invoices<br/>priced again"]
-        M["25 reports and 15 calls<br/>on the real Mistral models"]
+        M["25 reports and 20 calls<br/>on the real Mistral models"]
         S["CI and browser<br/>on every change"]
         P["Lenny and Greg merge<br/>live on Vercel, Paris"]
         I --> P
@@ -228,7 +230,7 @@ flowchart LR
 | Prices, contracts, warranties | [`lib/engine/`](lib/engine) |
 | The phone assistant and its tools | [`lib/assistant/`](lib/assistant) |
 | 25 spoken reports on the real model | [results](tests/voice/results.md) |
-| 15 phone conversations, traps included | [results](tests/assistant/results.md) |
+| 20 phone conversations, traps included | [results](tests/assistant/results.md) |
 | 300 real invoices against the engine | [results](tests/engine/README.md) |
 
 **Hosted on** Vercel, in Paris, with Redis for what happens live. The reasons behind each choice are in [architecture](docs/architecture.md).
@@ -246,7 +248,7 @@ flowchart LR
 |---|---|---|
 | Speech, understanding and phone answers | Customers, machines, contracts and the schedule of 1 to 5 December 2026 | Nothing is sent: Brévane's customers are fictional |
 | Every invoice and every warranty check | Reminders, credit notes and renewals, drafted from the rules | Sage and EBP get a file to import, not a live link |
-| The checks on the proof page | The replayed day of 27 July 2026. Roads and positions are approximate | The data is synthetic: part predictions must be measured again in the field |
+| The checks on the proof page | The film: a real job of 27 July 2026, with the steps coldflow.ai would have taken. Roads and positions are approximate | The data is synthetic: part predictions must be measured again in the field |
 
 A person approves anything that commits the company. No timer, no score, no ranking of technicians.
 
