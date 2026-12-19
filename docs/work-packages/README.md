@@ -13,6 +13,14 @@ Package A is done: the app, its data, the shared state, the interface kit and th
 | **Greg 2** | [C Technician](c-technician.md) | Plug C into B and D, test on a real phone | [J](j-video-pitch.md): footage |
 | **Greg 3** | [F Live activity](f-activity.md) | Plug F into the technician page | [I Verification](i-verification.md), in a fresh session |
 
+**Added at 13:00.** Each package starts once its owner's current pull request is merged:
+
+| Who | Package | Branch | Builds on |
+|---|---|---|---|
+| **Greg** | [N Credit notes, biggest unpaid invoices, beliefs vs exports](n-credit-notes-and-beliefs.md) | `feat/credit-notes` | G (#14) |
+| **Greg 2** | [M Before the van leaves](m-before-the-van.md) | `feat/trip-check` | C (#13), then F (#12) |
+| **Greg 3** | [L Proof the jury can run](l-proof.md), then I | `feat/proof` | the engine, on `main` |
+
 | Package | Branch | Needs | Slot |
 |---|---|---|---|
 | B Engine | `feat/engine` | nothing | 11:50 - 12:30 |
@@ -50,5 +58,5 @@ flowchart LR
 
 ## If we run late
 
-Decide at **13:15**. Cut in this order: G's accounting file, E's second conversation, K's 3D vans (flat dots instead), F's map (a list instead).
+Decide at **13:15**. L, M and N are cut first, whatever is not merged by 13:55 stays off the screen. Then cut in this order: G's accounting file, E's second conversation, K's 3D vans (flat dots instead), F's map (a list instead).
 **Never cut** B + C + D: report, understand, bill correctly.
