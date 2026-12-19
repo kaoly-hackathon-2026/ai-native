@@ -5,6 +5,41 @@ Status lives in GitHub pull requests, not here.
 
 Package A is done: the app, its data, the shared state, the interface kit and the live site are in place.
 
+## The final look, decided at 14:30
+
+The 13:50 redesign kept the old layouts and Lenny rejected it: the demo's two boxes side by side, the white-on-white screens. **Every screen is rebuilt from a blank page**, in one isometric world, with colour used only as a message.
+**Read [the shared brief](final-look.md) first.** It replaces the layouts of O, P, Q and H; their honesty rules stay.
+
+Four sessions, one per account, **all started at the same time**. Inside a session, packages run in order.
+
+| Account | First | Then | Last | Screens |
+|---|---|---|---|---|
+| **1** | [R The city](r-city.md) | [S The demo](s-demo.md) | | `/` |
+| **2** | [T My next stop](t-next-stop.md) | [U The report](u-report.md) | | `/route/…`, `/m/…` |
+| **3** | [V Marion's message](v-monday.md) | [W The office](w-office.md) | [X Live activity](x-activity.md) | `/monday`, `/office`, `/activity` |
+| **4** | [Y The app's entrance](y-entrance.md) | [Z The call, the proof, the labels](z-call-proof.md) | A last look at every screen | `/app`, `/call`, `/proof`, `/labels` |
+
+```mermaid
+flowchart LR
+    B[Shared brief and base<br/>merged first] --> R & T & V & Y
+    R[R City] --> S[S Demo]
+    T[T Next stop] --> U[U Report]
+    V[V Monday] --> W[W Office] --> X[X Activity]
+    R -.->|scene| X
+    Y[Y Entrance] --> Z[Z Call, proof, labels]
+```
+
+- **Nothing blocks at the start**: no two sessions touch the same folder, and `app/globals.css`, `components/ui/` and `lib/types.ts` are frozen.
+- **One dependency**: X draws its map with R's scene. V and W come first, so R is merged by then; otherwise X keeps the current map.
+- Each package is its own pull request, merged as soon as its screen is better than the one online. After each merge, deploy as [`CONTRIBUTING.md`](../../CONTRIBUTING.md) says.
+- If time runs out, the cut order is at the end of the brief.
+
+To start a session, give it this and nothing else, and **attach reference image 2** (it is not in git):
+
+> Read `AGENTS.md`, then `docs/work-packages/final-look.md`, then do packages **R then S** in `docs/work-packages/`, one pull request each. The attached image is reference 2. Look at your own screenshots at the four sizes before each pull request.
+
+Everything below is the day's earlier plan, kept for the record.
+
 | Who | First | Then | Last |
 |---|---|---|---|
 | **Lenny**, session 1 | [D Voice](d-voice.md) | [E Phone assistant](e-assistant.md) | [H Polish](h-polish.md) |
