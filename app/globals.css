@@ -46,6 +46,7 @@
   --animate-breathe: breathe 2.4s ease-in-out infinite;
   --animate-drift: drift 16s ease-in-out infinite alternate;
   --animate-ring: ring 1.8s var(--ease-out-soft) infinite;
+  --animate-nudge: nudge 1.6s ease-in-out infinite;
 
   @keyframes rise {
     from {
@@ -72,6 +73,11 @@
   @keyframes drift {
     to {
       transform: translate3d(3%, -4%, 0) scale(1.08);
+    }
+  }
+  @keyframes nudge {
+    50% {
+      transform: translateY(4px);
     }
   }
   @keyframes ring {
