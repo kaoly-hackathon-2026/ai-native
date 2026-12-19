@@ -26,6 +26,7 @@ describe("shared state", () => {
     const invoice = { author: "x", event: { kind: "reported", stopId: "a", invoice: { totalExclVat: 1 } } };
     expect(eventRequest.safeParse(invoice).success).toBe(false);
     expect(eventRequest.safeParse({ author: "Customer", event: breakdown("No ice") }).success).toBe(true);
+    expect(eventRequest.safeParse({ author: "Office", event: { kind: "return_scheduled", stopId: "PLAN-2026-0080" } }).success).toBe(true);
   });
 
   it("only accepts simple space names", () => {
