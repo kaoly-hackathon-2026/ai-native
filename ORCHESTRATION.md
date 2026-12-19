@@ -2,28 +2,52 @@
 
 Two people direct agents. Humans choose the problem, decide and approve. Agents read, calculate, code and check.
 
-## Diagram (so far, completed during the day)
+## Diagram
+
+![Our AI workflow: understand, decide, build in parallel, verify and ship](assets/readme/ai-workflow.png)
+
+The same, as text:
 
 ```mermaid
 flowchart LR
-    H["Lenny and Greg<br/>goal, choices, approval"]
-    subgraph D["1. Understand"]
-        A1["Claude Code · Opus 5.5<br/>reads rules, memos, interviews"]
-        A2["Claude Code · Opus 5.5<br/>writes the audit in Python"]
-        RAW[("Raw exports<br/>Paris + Lyon")]
+    subgraph U["1. Understand"]
+        F[("Brévane's files<br/>Paris and Lyon exports,<br/>15 interviews, 13 memos")]
+        A1["Claude Opus 5.5<br/>reads the rules"]
+        A2["Claude Opus 5.5<br/>audits the losses in Python"]
+        F --> A1
+        F --> A2
     end
-    subgraph V["2. Verify"]
-        T["Recalculated amounts<br/>compared with real invoices"]
+    subgraph C["2. Decide"]
+        H["Lenny and Greg<br/>problem, scope, cuts"]
+        X["AGENTS.md<br/>one shared context"]
+        K["contract.md, types.ts<br/>one shared contract"]
+        H --> X
+        H --> K
     end
-    C["AGENTS.md<br/>shared context for both computers"]
-    H --> A1
-    RAW --> A2
-    A1 -->|"billing rules"| A2
-    A2 --> T
-    T -->|"gap: fix the calculation"| A2
-    T --> C
-    A1 --> C
-    H <-->|"decisions"| C
+    subgraph B["3. Build in parallel, in Claude Code"]
+        L["Lenny directs<br/>voice, phone assistant, replayed day,<br/>look and 3D machines"]
+        G["Greg directs<br/>billing engine, technician screen,<br/>live activity, office and Monday"]
+    end
+    subgraph V["4. Verify and ship"]
+        I["300 real invoices<br/>priced again"]
+        M["25 reports and 15 calls<br/>on the real Mistral models"]
+        S["CI and browser<br/>on every change"]
+        P["Lenny and Greg merge<br/>live on Vercel, Paris"]
+        I --> P
+        M --> P
+        S --> P
+    end
+    A1 --> H
+    A2 --> H
+    X --> L
+    X --> G
+    K --> L
+    K --> G
+    L --> M
+    L --> S
+    G --> I
+    G --> S
+    P -.->|"a gap corrects the code,<br/>what we learn goes back"| X
 ```
 
 ## Our choices
@@ -101,3 +125,6 @@ In the product, one provider covers everything: **Mistral Medium** understands r
 | 13:24 | Greg | Claude Code, Opus 5.5 | Package M, step 4: the customer signs with a finger at the end of the report, saved with it; the office sees "Signed by the customer at 13:24" on the invoice to approve. The contract field went in its own pull request, as the package asks | Types, lint, tests; on the dev server at 390 px, signature drawn, report saved and invoice recalculated by the server, signature and time shown in the office pile at 1440 px. Only the model's reading of the report was mocked in the browser, as there is no key here |
 | 13:50 | Lenny | Claude Code | Packages O, P, Q: one kit for the whole app (cold light, glass, click sounds made in the browser, a plain mode for old devices), the scanned machine drawn in 3D for all 12 types with its facts pinned to it, every screen restyled, the demo opened by one play button and closed on a door into the app. Four agents restyled the screens in parallel, each on its own files | Types, lint and 118 tests pass. Every screen opened at four sizes with no page error and no sideways scroll; the 12 models and the demo looked at one by one. Not checked in the build session: live map tiles (host blocked there), answers from the real model (no key), camera scan, print and sound on real devices |
 | 14:35 | Lenny | Claude Code | The 13:50 redesign rejected by Lenny: it kept the old layouts. Nine packages (R to Z) and one shared brief to rebuild every screen from a blank page in one isometric world, split over four accounts running at once. Meaning colours, a status tag and icons added to the kit first, so no session edits shared files | Every current screen opened and screenshotted on the built app before writing; five of the seven references viewed; contrast of each meaning colour calculated (4.76 to 5.8 on its soft shade); the new icons rendered and looked at; types, lint and tests |
+| 14:40 | Lenny | Claude Code, Opus 5.5 | README and its pictures, drawn by `scripts/build_readme_assets.py`. Its screens are captured by using the live site | The 60-second try-out done on the live site with the real model: €176.03, then €262.03 with two hours; 14 of 14 checks on `/proof`; every figure traced to `key-figures.md`; links opened, and the page GitHub renders looked at in light, dark and phone width |
+| 14:46 | Lenny | Claude Code, Opus 5.5 | The suggestion to the customer vanished as soon as the report was saved: the screen now keeps the stop until the technician presses "Next stop" | Found while trying the README's 60 seconds on the live site. New test; whole day of E097 reported in a browser with the real model, suggestion still there after 8 s |
+| 14:55 | Greg | Claude Code | Package Y: the app's entrance drawn again from an empty file. Brévane as a small isometric model in SVG: a restaurant, the van, the office and Marion's desk stand along one blue route in the order of a repair's life, each with its bubble; on a phone the same four hang from a vertical route. No model involved | Built app opened at 1440, 1020, 768 and 390 wide, two rounds of screenshots looked at one by one; keyboard order and the spoken name of each link read in the browser; hover thickens the route under the place; hints still read from the data (13:30 · Grand Hôtel des Voyageurs Sud 49, 51 visits); types, lint and 137 tests |
