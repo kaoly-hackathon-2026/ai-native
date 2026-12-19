@@ -53,7 +53,9 @@ Accounting stays in Sage and EBP. Adoption is measured by the share of visits re
 
 ## The first minute on the site
 
-The home page replays a real day, 27 July 2026, in Paris and Lyon at once: what Brévane billed, and what coldflow.ai would have billed. Then the app opens. See [package K](work-packages/k-demo-day.md).
+The home page is the demo, started by one big play button. Two maps side by side, always the same comparison: **today on the left, with coldflow.ai on the right**.
+First the trips of the week of 1 December, then the invoices of a real day, 27 July 2026. See [package P](work-packages/p-demo.md).
+The app has its own page, `/app`, reached through a short transition drawn from the logo. See [package Q](work-packages/q-app-entrance.md).
 
 ## Decisions
 

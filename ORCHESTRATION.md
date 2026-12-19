@@ -31,7 +31,7 @@ flowchart LR
 - **One shared, versioned context.** Both computers read the same `AGENTS.md`: goal, rules, verified figures, decisions.
 - **The model understands, the code calculates.** No figure comes from a model's memory: they all come from `scripts/`.
 - **Words are checked against data.** Interview claims are tested before we repeat them.
-- **Parallel work without collisions.** Ten work packages, each with its own folders, branch and acceptance criteria, around one shared contract.
+- **Parallel work without collisions.** Work packages, each with its own folders, branch and acceptance criteria, around one shared contract.
 
 ## Plan: one model per kind of work
 
@@ -46,8 +46,8 @@ Starting plan, corrected later with what was really used. Packages: [`docs/work-
 | E Phone assistant | Opus 5.5 | high | Open conversation, many traps |
 | F Live activity | Sonnet 5.5 | high | Well-specified map and algorithm, testable |
 | G Follow-ups | Sonnet 5.5 | medium | Simple rules, a lot of ordinary code |
-| H Polish | Opus 5.5 | high | Visual judgement and consistency |
-| I Verification | Fable 5.2 | high | A fresh eye, different from the builder |
+| O, P, Q, H New look, demo, app's entrance, every screen | Fable 5.2 | high | Visual judgement from reference images, one hand for one style |
+| I Verification | Opus 5.5 | high | A fresh eye, different from the model that drew the screens |
 | J Video and pitch | Sonnet 5.5 | medium | Guided writing, decided by humans |
 
 Work is shared between four parallel agents, each on its own branch and folder: see the [assignment](docs/work-packages/README.md).
@@ -63,6 +63,7 @@ In the product, one provider covers everything: **Mistral Medium** understands r
 - **Warranties our own calculation forgot.** The equipment file mixes two date formats; reading both moved unclaimed warranties from 140 to 161.
 - **A plan that contradicted the customer.** We were preparing three screens to open for a CEO who refuses "yet another tool". Reviewing each demand moved the phone assistant into the core and cut the rest.
 - **Nothing lost in translation.** When the analysis scripts moved to English, every printed figure was compared before and after: identical.
+- **Invoices with no customer.** 961 Sage invoices carry only a name and a contract number. Read as they are, 51 overdue ones had no customer to remind or to protect from a reminder during a dispute. The contract, or else a name held by a single account, now gives the customer.
 
 ## Journal
 
@@ -86,5 +87,10 @@ In the product, one provider covers everything: **Mistral Medium** understands r
 | 12:20 | Greg | Claude Code, Sonnet 5.5 | Package F: live map, parts already in the warehouse, groups of visits in one trip, accepting writes to the shared state | 9 tests (17 of 43 returns as in `hidden_findings.py`; every constraint checked on all five days), then select, accept and schedule clicked through in a browser at four sizes |
 | 12:20 | Greg | Claude Code, Opus 5.5 | Package C: route page, report flow, machine page behind the QR label, printable labels. Coded against the `/api/report` and `/api/transcribe` contract, B and D not merged yet | Types, lint, 17 tests (no internal code in the customer view); built app checked at 390 px in EN and FR, report answer mocked in the browser only for the visual check |
 | 12:30 | Greg | Claude Code, Opus 5.5 | Package C plugged into B and D: D's report and answer format, warranty and suggestion from the engine, customer's words translated, warranty end on the machine page | Reference cases as tests (PLAN-2026-0064 €55.78 and warranty expired at 41 months, PLAN-2026-0012 replacement); full loop on the built app at 390 px, only the model's answer mocked in the browser, saving and warranty real |
+| 12:35 | Greg | Claude Code | Package G: office drafts (reminders by tone, quotes, renewals at 2026 prices), Monday message, files for Sage and EBP | Totals equal `audit_levers.py` (€1,935,922 overdue, €804,455 never chased); no reminder for 18 disputing customers; both files read back by the export readers in TypeScript and in Python; flow clicked from report to file |
 | 12:46 | Lenny | Claude Code, Opus 5.5 | Package K: 27 July 2026 replayed on two live maps, with 3D vans and six real visits | All 106 visits run through the engine: every euro between its total and Brévane's is explained in `tests/replay`. It also corrected our own "29 technicians": 28 are named. 60 images a second on a laptop, checked at four sizes, without WebGL and with reduced motion |
+| 12:46 | Lenny | Claude Code; Mistral Medium, Voxtral | Package E: phone assistant with seven tools on Brévane's data, and the part model exported from Python. The model picks tools and words; code keeps each call on one account, chooses the priority and the parts, and refuses a time that is not in the schedule | Python and TypeScript rank the same three parts on 200 breakdowns; 15 tests on the tools and the answer loop, with a scripted model; call screen tried at four sizes. The 12 written conversations, 4 of them traps, are not run on the real model yet: the build session had no key |
+| 13:10 | Lenny | Claude Code, Opus 5.5 | First interface judged too plain by Lenny: seven visual references, three new packages (O, P, Q), demo rebuilt around today against coldflow.ai | Before and after trips (187 and 135) measured by running the planning code of #12, not estimated |
+| 13:15 | Lenny | Claude Code, Opus 5.5; Mistral Medium, Voxtral | Package E: phone assistant with tools on the real data, likely parts scored in TypeScript from the Python model. The model talks; code decides who the caller is, the slot's words, priority, parts and hand-over | Python and TypeScript rank the same three parts on 200 unseen breakdowns. 15 live conversations, 5 traps among them: [results](tests/assistant/results.md). The first run found two bugs, now fixed: a slot misread aloud, and a guess between two alike ice machines that logged the wrong one. Logged breakdown seen in the activity view |
+| 13:20 | Lenny | Claude Code, Opus 5.5 | Two versions of package E existed: the first on `main` (12:46) replaced by the second (13:15) | Each run on the real model with its own conversations: 10 of 12 against 15 of 15. The first did not log a breakdown from a QR label when a visit was already planned |
 | 13:10 | Greg | Claude Code, Opus 5.5 | Package M, steps 1-3: "this repair may already be done" on my next stop and in the activity view, where the office answers "repair confirmed" or "keep the trip"; the colleague who has the missing part in their van. Code only, no model; nothing cancels or hides a stop, a person decides | Script reread against the earlier reports: 23 of 75 Paris returns, 15 invoiced, the same in `trip-checks.json`, `key-figures.md` and the tests; Lyon left out (returns not linked to their job). Office answer to technician screen run in the browser on PLAN-2026-0064, 390 px EN and FR, 1440 px. Step 4 not started |
