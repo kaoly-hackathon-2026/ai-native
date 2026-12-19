@@ -56,6 +56,15 @@ Everything below is the day's earlier plan, kept for the record.
 | **Greg 2** | [M Before the van leaves](m-before-the-van.md) | `feat/trip-check` | C (#13), then F (#12) |
 | **Greg 3** | [L Proof the jury can run](l-proof.md), then I | `feat/proof` | the engine, on `main` |
 
+**Added at 15:05**, from a second pass over the data. Four packages that share no file section, to run at the same time. After the 14:00 freeze: scripts and docs freely, a filmed screen only with Lenny's OK.
+
+| Package | Branch | Touches the app? | Merge order |
+|---|---|---|---|
+| [R Refrigerant compliance](r-refrigerant-compliance.md) | `fix/leak-check-rule` | Optional, one rule in the engine | any |
+| [S The part is already in the company](s-parts-in-vans.md) | `feat/parts-in-vans` | Optional, a third stock tier | any |
+| [T Contracts, late payers, data traps](t-contracts-and-cash.md) | `docs/contracts-and-cash` | No | any |
+| [U The road to €1M](u-bridge-to-the-million.md) | `docs/bridge-to-million` | No | last, after R and T |
+
 | Package | Branch | Needs | Slot |
 |---|---|---|---|
 | B Engine | `feat/engine` | nothing | 11:50 - 12:30 |
