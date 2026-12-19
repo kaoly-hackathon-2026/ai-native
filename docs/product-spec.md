@@ -51,6 +51,10 @@ Accounting stays in Sage and EBP. Adoption is measured by the share of visits re
 
 **Then, in this order**: warranty claims, replacement quotes, job timeline, collection files (always approved by hand), file for Me Dorval, WhatsApp as a second way to report, 3D wall display.
 
+## The first minute on the site
+
+The home page replays a real day, 27 July 2026, in Paris and Lyon at once: what Brévane billed, and what coldflow.ai would have billed. Then the app opens. See [package K](work-packages/k-demo-day.md).
+
 ## Decisions
 
 **Web page or WhatsApp.** A very simple web page for the technician; WhatsApp only as an optional way to report. A WhatsApp thread mixes route, parts and reports, and the useful

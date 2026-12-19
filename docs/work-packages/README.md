@@ -7,7 +7,8 @@ Package A is done: the app, its data, the shared state, the interface kit and th
 
 | Who | First | Then | Last |
 |---|---|---|---|
-| **Lenny** | [D Voice](d-voice.md) | [E Phone assistant](e-assistant.md), in a second session as soon as D's understanding works | [H Polish](h-polish.md) |
+| **Lenny**, session 1 | [D Voice](d-voice.md) | [E Phone assistant](e-assistant.md) | [H Polish](h-polish.md) |
+| **Lenny**, session 2 | [K A real day, replayed](k-demo-day.md) | Plug K into B | Footage for the video |
 | **Greg** | [B Engine](b-engine.md) | [G Follow-ups](g-followups.md) | [J Video and pitch](j-video-pitch.md) |
 | **Greg 2** | [C Technician](c-technician.md) | Plug C into B and D, test on a real phone | [J](j-video-pitch.md): footage |
 | **Greg 3** | [F Live activity](f-activity.md) | Plug F into the technician page | [I Verification](i-verification.md), in a fresh session |
@@ -20,8 +21,9 @@ Package A is done: the app, its data, the shared state, the interface kit and th
 | E Phone assistant | `feat/assistant` | Mistral key | 12:10 - 13:10 |
 | F Live activity | `feat/activity` | nothing | 11:50 - 13:10 |
 | G Follow-ups | `feat/followups` | B | 12:30 - 13:20 |
-| H Polish | `feat/polish` | C to G merged | 13:15 - 13:50 |
-| I Verification | `fix/…` | C to G merged | 13:15 - 14:00 |
+| H Polish | `feat/polish` | C to K merged | 13:15 - 13:50 |
+| I Verification | `fix/…` | C to K merged | 13:15 - 14:00 |
+| K A real day, replayed | `feat/replay` | nothing; B to compare amounts | 12:00 - 13:30 |
 | J Video and pitch | `docs/submission` | text from 13:00, footage from 14:00 | 13:00 - 15:30 |
 
 Why this split: D and E share the same AI client and key, G reuses the engine its author just wrote, C and F are two separate screens, and verification goes to someone who wrote neither the engine nor the voice.
@@ -31,7 +33,8 @@ flowchart LR
     B[B Engine] --> G[G Follow-ups]
     B -.->|plug in| C[C Technician] & D[D Voice]
     D -.->|plug in| C
-    C & D & E[E Assistant] & F[F Activity] & G --> H[H Polish] & I[I Verification]
+    B -.->|compare| K[K Replay]
+    C & D & E[E Assistant] & F[F Activity] & G & K --> H[H Polish] & I[I Verification]
     H & I --> J[J Video and pitch]
 ```
 
@@ -43,9 +46,9 @@ flowchart LR
 3. **`lib/types.ts` is shared.** A missing field: its own small pull request, announced to the other.
 4. **A missing dependency never blocks**: code against the signatures in `contract.md`. Stubs stay in tests, never on `main`.
 5. **Merge as soon as something works**, not at the end. Flow: [`CONTRIBUTING.md`](../../CONTRIBUTING.md).
-6. Package done: set its door to `ready` in `app/page.tsx` and add a line to the journal in `ORCHESTRATION.md`.
+6. Package done: set its door to `ready` in `components/Doors.tsx` and add a line to the journal in `ORCHESTRATION.md`.
 
 ## If we run late
 
-Decide at **13:15**. Cut in this order: F's map (a list instead), G's accounting file, E's second conversation.
+Decide at **13:15**. Cut in this order: G's accounting file, E's second conversation, K's 3D vans (flat dots instead), F's map (a list instead).
 **Never cut** B + C + D: report, understand, bill correctly.

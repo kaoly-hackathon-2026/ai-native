@@ -13,7 +13,8 @@
 3. **Then one suggestion for the customer**: "Interested" or "Not now". Then the next stop.
 4. **`/m/[token]`**, opened by the phone's own camera:
    - customer: "Report a problem with this machine" and the next visit. **No price, history or internal ID, including in the page source**;
-   - technician on a route: history, warranty left, contract, likely parts and where they are.
+   - technician: history, warranty left, contract, likely parts and where they are;
+   - in the demo, a visible switch "Customer / Technician" lets a judge see both. The technician view asks the server only once chosen.
 5. **`/labels`**: printable sheet. Large QR code, "Trouble with this machine? Scan me."
 6. Microphone refused, no network, failed answer: a simple message, and **the recording is not lost**.
 7. EN / FR switch.
