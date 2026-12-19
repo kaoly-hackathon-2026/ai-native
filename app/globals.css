@@ -13,6 +13,14 @@
   --color-alert: #c0341d;
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --radius-card: 0.75rem;
+  --animate-caption: caption 250ms ease-out;
+
+  @keyframes caption {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
 }
 
 body {
@@ -25,4 +33,31 @@ body {
 :focus-visible {
   outline: 3px solid var(--color-accent);
   outline-offset: 2px;
+}
+
+/* The clock of the replayed day: a thin line that fills up, with a thumb large enough for a finger. */
+.clock-slider {
+  height: 2.75rem;
+  appearance: none;
+  background: linear-gradient(to right, var(--color-accent) var(--done), var(--color-line) var(--done)) center / 100% 4px no-repeat;
+  cursor: pointer;
+}
+
+.clock-slider::-webkit-slider-thumb {
+  width: 20px;
+  height: 20px;
+  appearance: none;
+  border: 3px solid var(--color-page);
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 1px 6px rgb(11 20 24 / 0.25);
+}
+
+.clock-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--color-page);
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 1px 6px rgb(11 20 24 / 0.25);
 }
