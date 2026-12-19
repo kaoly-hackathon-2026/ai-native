@@ -13,17 +13,17 @@ export default async function CallPage({ searchParams }: { searchParams: Promise
   const machine = token ? machineByToken(token) : null;
   const customer = machine ? getCustomer(machine.customerId) : null;
   return (
-    <>
+    <div className="flex min-h-dvh flex-col">
       <PageHeader>
         <LanguageChoice />
       </PageHeader>
-      <main className="mx-auto flex w-full max-w-2xl flex-col px-5 pb-10 sm:px-8">
+      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-5 sm:px-8">
         <CallScreen
           callers={likelyCallers()}
           machine={machine && customer && token ? { token, type: machine.type, location: machine.location, customer: customer.name } : null}
           unknownLabel={!!token && !machine}
         />
       </main>
-    </>
+    </div>
   );
 }

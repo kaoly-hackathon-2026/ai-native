@@ -4,8 +4,8 @@
 A cold, white, calm world, lit from inside by a soft coral, yellow and green light. Generous, deep, alive: the jury should want to touch it.
 The first version was judged too plain. **Start from the images in [`references/`](references/README.md)**, number 1 above all.
 
-The name and the logo do not change: see them in [`board.html`](board.html). Its colours and screens show the first version until [package O](../work-packages/o-new-look.md) updates them.
-The new classes below exist once package O is merged.
+The name and the logo do not change: see them in [`board.html`](board.html). Its colours and screens still show the first version: the app itself is now the reference.
+Everything below exists in `app/globals.css` and `components/ui/`.
 
 ## Name
 
@@ -68,6 +68,31 @@ Body text is at least 16 px. Sentence case, no all-caps labels.
 - Corners: very round. `rounded-card` (28 px) on cards, full pills for buttons, 16 px on blocks inside a card.
 - Icons: thin rounded strokes, like the snowflake. Always with a word next to them.
 - Motion: 150 to 300 ms for controls. The demo, the loader and the three crafted moments of package H may be longer. All of it stops when the device asks for reduced motion.
+
+## The kit
+
+Build every screen from `components/ui/`, never from loose classes.
+
+| Need | Use |
+|---|---|
+| The one main action | `<Button>`: a black pill. `look="secondary"` is a glass pill, `look="quiet"` a text button |
+| A white card with depth, and pale blocks inside it | `<Card>`, `<Block>` |
+| A panel floating over a map or the light | `<Glass>`, or the `glass` and `glass-thin` classes |
+| The light, as atmosphere or as a level from lost to kept | `<Light level>`, `<Level value>`: `level` goes from 0, coral, to 1, green |
+| A very large figure with its quiet label | `<Figure>`, or the `figure` class |
+| The snowflake alive: loader, entrance, assistant | `<Snowflake gather turn lit>` |
+| An icon next to a word | `<Icon name>` |
+| What is unsure or not there | the `hatch` and `dots` classes |
+
+**Sound.** Every button, link and switch clicks by itself: `components/ui/Sounds.tsx` listens once for the whole app, and `lib/sound.ts` draws each sound in the browser, with no audio file.
+A control picks another sound with `data-sound="press | toggle | open | success | none"`; an element with `data-sound-on-show` plays when it appears. Use `play("success")` only when something is really saved.
+The switch in the header turns them off, and the choice stays on the device. Never a sound over the assistant's voice or while the microphone records.
+
+**Old devices.** `app/layout.tsx` adds the class `lite` on a device with little memory or few cores, or one that asks for less transparency: glass turns plain white and the light stops drifting.
+Never animate a blur, and keep glass for small floating panels.
+
+**Machines in 3D.** `components/machine/` draws one model per machine type from simple shapes: smooth white volumes, frost shading, a thin ink contour.
+`models.ts` holds the twelve types of the equipment list; each model names four anchors where the page pins a fact. A type without a model shows its facts as plain blocks, never a wrong machine.
 
 ## We refuse
 

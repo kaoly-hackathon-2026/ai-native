@@ -11,8 +11,8 @@ import { makeVanModel } from "./van-model";
  * Length of a van and radius of a stop on screen, in pixels, on a large map with the whole branch in view.
  * They shrink on a small map, and grow a little up close.
  */
-const VAN_LENGTH = 27;
-const STOP_RADIUS: Record<StopLook, number> = { waiting: 3.5, done: 4.5, lost: 10, kept: 10 };
+const VAN_LENGTH = 32;
+const STOP_RADIUS: Record<StopLook, number> = { waiting: 3.5, done: 4.5, lost: 11, kept: 11 };
 const LARGE_MAP = 440;
 const EARTH = 40_075_016.686;
 
@@ -23,7 +23,9 @@ export interface LiveLayer extends CustomLayerInterface {
 /** Stops and vans drawn with three.js inside the map's own canvas. */
 export function makeLiveLayer({ map, centre, farZoom, visits, vans, clock }: { map: MapLibreMap; centre: Point; farZoom: () => number; visits: ReplayVisit[]; vans: Van[]; clock: ReplayClock }): LiveLayer {
   const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`).trim();
-  const colours: Record<StopLook, Color> = { waiting: new Color(token("muted")), done: new Color(token("ink")), lost: new Color(token("alert")), kept: new Color(token("accent")) };
+  const colours: Record<StopLook, Color> = { waiting: new Color(token("muted")), done: new Color(token("ink")), lost: new Color(token("alert")), kept: new Color(token("glow-high")) };
+  // Kept work is pale green: an Ink ring keeps it readable on the pale map.
+  const rings: Record<StopLook, Color> = { waiting: new Color(token("page")), done: new Color(token("page")), lost: new Color(token("page")), kept: new Color(token("ink")) };
 
   // Everything is placed in metres around the centre: close numbers keep their precision on the GPU.
   const origin = MercatorCoordinate.fromLngLat(centre);
@@ -79,6 +81,7 @@ export function makeLiveLayer({ map, centre, farZoom, visits, vans, clock }: { m
       for (const stop of stops) {
         stop.look = look(stop.visit);
         stop.mark.material.color = colours[stop.look];
+        stop.halo.material.color = rings[stop.look];
         const order = { waiting: 1, done: 2, lost: 4, kept: 4 }[stop.look];
         stop.halo.renderOrder = order * 2;
         stop.mark.renderOrder = order * 2 + 1;

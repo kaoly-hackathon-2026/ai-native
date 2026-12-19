@@ -55,6 +55,8 @@ export interface CustomerMachineView {
   machine: MachineView;
   customer: string;
   nextVisit: { date: string; slot: string } | null;
+  /** When a technician last came for this machine, and how it ended. No detail: this page opens for anyone who scans the label. */
+  lastVisit: { date: string; outcome: Words } | null;
 }
 
 export interface PastVisitView {

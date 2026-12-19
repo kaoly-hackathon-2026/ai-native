@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import Image from "next/image";
+import Link from "next/link";
 import QRCode from "qrcode";
 import { machineView } from "@/components/technician/build";
 import { PrintButton } from "@/components/technician/PrintButton";
+import { Icon } from "@/components/ui/Icon";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { allStops, getCustomer, getMachine, getTechnician } from "@/lib/data";
 import type { Machine } from "@/lib/types";
@@ -37,22 +40,39 @@ export default async function LabelsPage({ searchParams }: { searchParams: Promi
         <PageHeader>
           <PrintButton />
         </PageHeader>
-        <p className="px-5 pb-6 text-lg text-muted sm:px-8">
-          {technician ? `${labels.length} labels for ${technician.firstName} ${technician.lastName}'s route this week.` : `${labels.length} labels for the machines visited this week.`}{" "}
-          Stick one on each machine during the visit.
-        </p>
+        <div className="flex flex-col gap-2 px-5 pt-4 pb-8 sm:px-8">
+          <h1 className="text-4xl font-medium tracking-tight sm:text-5xl">Machine labels</h1>
+          <p className="max-w-2xl text-lg text-muted">
+            {technician ? `${labels.length} labels for ${technician.firstName} ${technician.lastName}'s route this week.` : `${labels.length} labels for the machines visited this week.`}{" "}
+            Stick one on each machine during the visit.
+          </p>
+        </div>
       </div>
-      <main className="grid grid-cols-1 gap-6 px-5 pb-10 sm:grid-cols-2 sm:px-8 lg:grid-cols-3 print:grid-cols-2 print:gap-0 print:p-0">
+      <main className="grid grid-cols-1 gap-5 px-5 pb-12 sm:grid-cols-2 sm:px-8 lg:grid-cols-3 xl:grid-cols-4 print:grid-cols-2 print:gap-0 print:p-0">
         {labels.map(({ machine, view, customer, svg }) => (
-          <article key={machine.id} className="flex break-inside-avoid flex-col items-center gap-4 rounded-card border border-line p-6 text-center print:rounded-none print:border-dashed">
-            <div className="w-full max-w-56" dangerouslySetInnerHTML={{ __html: svg }} />
-            <p className="text-2xl font-medium tracking-tight">Trouble with this machine? Scan me.</p>
-            <p lang="fr" className="text-lg">
-              Un souci avec cette machine ? Scannez-moi.
-            </p>
+          <article
+            key={machine.id}
+            className="card flex break-inside-avoid flex-col items-center gap-4 p-6 text-center print:rounded-none print:border-dashed print:border-muted print:shadow-none"
+          >
+            <Image src="/brand/mark.svg" alt="" width={36} height={36} unoptimized />
+            <div className="w-full max-w-52 rounded-block border border-line bg-page p-4 print:border-0 print:p-0" dangerouslySetInnerHTML={{ __html: svg }} />
+            <div className="flex flex-col gap-1">
+              <p className="text-2xl leading-tight font-medium tracking-tight text-balance">Trouble with this machine? Scan me.</p>
+              <p lang="fr" className="text-lg text-balance">
+                Un souci avec cette machine ? Scannez-moi.
+              </p>
+            </div>
             <p className="text-base text-muted">
               {view.name.en} {view.brand} · {customer}
             </p>
+            <Link
+              href={`/m/${machine.token}`}
+              aria-label={`Open the page of this label: ${view.name.en} ${view.brand}, ${customer}`}
+              className="press mt-auto inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-accent underline-offset-4 hover:bg-surface hover:underline print:hidden"
+            >
+              Open
+              <Icon name="arrow" size={18} />
+            </Link>
           </article>
         ))}
       </main>

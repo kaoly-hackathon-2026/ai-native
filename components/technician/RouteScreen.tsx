@@ -4,7 +4,11 @@ import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { LanguageChoice } from "@/components/ui/LanguageChoice";
 import { Button } from "@/components/ui/Button";
+import { Block } from "@/components/ui/Card";
+import { Icon } from "@/components/ui/Icon";
+import { Light } from "@/components/ui/Light";
 import { Notice } from "@/components/ui/Notice";
+import { Snowflake } from "@/components/ui/Snowflake";
 import { longDate, slotText } from "@/lib/format";
 import { useLanguage } from "@/lib/use-language";
 import { useLiveEvents } from "@/lib/use-live-events";
@@ -15,6 +19,7 @@ import type { PartPlace, StopView } from "./views";
 
 function PartToBring({ part }: { part: PartPlace }) {
   const { language, t } = useLanguage();
+  const ready = part.inVan > 0 || part.arrivedForThisJob;
   const where =
     part.inVan > 0
       ? t("In your van", "Dans votre camion")
@@ -26,11 +31,16 @@ function PartToBring({ part }: { part: PartPlace }) {
           ? t(`Not in your van or the warehouse. ${part.otherBranch} in ${part.otherBranchName}`, `Ni dans le camion ni au dépôt. ${part.otherBranch} à ${part.otherBranchName}`)
           : t("Out of stock everywhere", "En rupture partout");
   return (
-    <div>
-      <p className="text-base text-muted">{t("Bring", "À prendre")}</p>
-      <p className="text-lg font-medium">{part.name[language]}</p>
-      <p className={part.inVan > 0 || part.arrivedForThisJob ? "text-muted" : "text-alert"}>{where}</p>
-    </div>
+    <Block className="flex items-start gap-4">
+      <span className={`grid size-11 shrink-0 place-items-center rounded-full bg-page ${ready ? "text-ink" : "text-alert"}`}>
+        <Icon name="box" />
+      </span>
+      <div className="min-w-0">
+        <p className="text-base text-muted">{t("Bring", "À prendre")}</p>
+        <p className="text-lg font-medium text-pretty">{part.name[language]}</p>
+        <p className={ready ? "text-muted" : "text-alert"}>{where}</p>
+      </div>
+    </Block>
   );
 }
 
@@ -74,16 +84,24 @@ function CurrentStop({ stop, answer }: { stop: StopView; answer: "keep" | "alrea
   return (
     <section className="flex flex-col gap-5">
       {stop.mayBeDone && <MayBeDone stop={stop} answer={answer} />}
-      <p className="flex flex-wrap items-center gap-x-3 text-lg text-muted">
-        <span>{slotText(stop.slot, language)}</span>
-        <span>·</span>
-        <span>{stop.reason[language]}</span>
-        {stop.urgent && <span className="font-medium text-alert">{t("Urgent", "Urgent")}</span>}
+      <p className="flex flex-wrap items-center gap-2 text-base">
+        <span className="inline-flex min-h-9 items-center gap-2 rounded-full bg-surface px-3.5 tabular-nums">
+          <Icon name="clock" size={18} className="text-muted" />
+          {slotText(stop.slot, language)}
+        </span>
+        <span className="inline-flex min-h-9 items-center rounded-full bg-surface px-3.5">{stop.reason[language]}</span>
+        {stop.urgent && <span className="inline-flex min-h-9 items-center rounded-full border border-alert/30 px-3.5 font-medium text-alert">{t("Urgent", "Urgent")}</span>}
       </p>
       <div>
-        <h1 className="text-4xl font-medium tracking-tight text-balance">{stop.customer}</h1>
-        <a href={stop.directionsUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-11 items-center text-lg text-accent underline-offset-4 hover:underline">
-          {stop.address}
+        <h1 className="text-4xl leading-[1.05] font-medium tracking-tight text-balance">{stop.customer}</h1>
+        <a
+          href={stop.directionsUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="press mt-3 -ml-2 flex min-h-14 items-center gap-3 rounded-block px-2 text-lg text-accent underline-offset-4 hover:bg-surface hover:underline"
+        >
+          <Icon name="pin" />
+          <span className="min-w-0 text-pretty">{stop.address}</span>
         </a>
       </div>
       {stop.machine && (
@@ -97,24 +115,26 @@ function CurrentStop({ stop, answer }: { stop: StopView; answer: "keep" | "alrea
         </p>
       )}
       {stop.customerWords && (
-        <figure>
-          <figcaption className="text-base text-muted">{t("The customer said", "Le client a dit")}</figcaption>
-          {language === "en" && stop.customerWordsInEnglish ? (
-            <>
-              <blockquote className="text-xl">“{stop.customerWordsInEnglish}”</blockquote>
-              <p className="mt-1 text-base text-muted">
-                In French: <span lang="fr">“{stop.customerWords}”</span>
-              </p>
-            </>
-          ) : (
-            <>
-              <blockquote lang="fr" className="text-xl">
-                “{stop.customerWords}”
-              </blockquote>
-              {language === "en" && <p className="mt-1 text-base text-muted">In French: the translation is not available right now.</p>}
-            </>
-          )}
-        </figure>
+        <Block>
+          <figure>
+            <figcaption className="text-base text-muted">{t("The customer said", "Le client a dit")}</figcaption>
+            {language === "en" && stop.customerWordsInEnglish ? (
+              <>
+                <blockquote className="mt-1 text-xl text-pretty">“{stop.customerWordsInEnglish}”</blockquote>
+                <p className="mt-2 text-base text-muted">
+                  In French: <span lang="fr">“{stop.customerWords}”</span>
+                </p>
+              </>
+            ) : (
+              <>
+                <blockquote lang="fr" className="mt-1 text-xl text-pretty">
+                  “{stop.customerWords}”
+                </blockquote>
+                {language === "en" && <p className="mt-2 text-base text-muted">In French: the translation is not available right now.</p>}
+              </>
+            )}
+          </figure>
+        </Block>
       )}
       {stop.partToBring && <PartToBring part={stop.partToBring} />}
       {stop.colleagueWithPart && (
@@ -143,50 +163,75 @@ export function RouteScreen({ technicianId, firstName, date, stops }: { technici
   const officeAnswer = new Map(events.flatMap((event) => (event.kind === "trip_checked" ? [[event.stopId, event.answer] as const] : [])));
   const left = stops.filter((stop) => !reported.has(stop.id));
   const [current, ...later] = left;
+  const [next, ...rest] = later;
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-xl flex-col">
+    <div className="relative min-h-dvh overflow-x-clip">
+      {/* The one lit area of the screen: the light the current stop rests on. */}
+      {current && (
+        <div aria-hidden className="pointer-events-none absolute inset-0 sm:opacity-70">
+          <Light level={0.35} className="top-0 left-1/2 h-[34rem] w-[min(150vw,68rem)] -translate-x-1/2" />
+        </div>
+      )}
+      <div className="relative mx-auto flex min-h-dvh max-w-xl flex-col">
       <PageHeader>
         <LanguageChoice />
       </PageHeader>
-      <main className="flex flex-1 flex-col gap-8 px-5 pb-10">
-        <p className="text-lg text-muted">
-          {firstName} · {longDate(date, language)}
+      <main className="relative flex flex-1 flex-col gap-6 px-4 pb-10 sm:px-5">
+        <p className="relative px-2 text-lg">
+          <span className="font-medium">{firstName}</span> · {longDate(date, language)}
         </p>
         {error && <Notice>{t("Connection lost. Your report is kept on this phone.", "Connexion perdue. Votre rapport reste sur ce téléphone.")}</Notice>}
         {current ? (
-          <>
-            <CurrentStop stop={current} answer={officeAnswer.get(current.id) ?? null} />
-            <div id={REPORT_ANCHOR} className="scroll-mt-4">
-              <ReportFlow
-                key={`${current.id}-${round}`}
-                stopId={current.id}
-                technicianId={technicianId}
-                author={firstName}
-                suggestion={current.suggestion}
-                send={send}
-                onDone={() => {
-                  setRound((n) => n + 1);
-                  void refresh();
-                  window.scrollTo({ top: 0 });
-                }}
-              />
+          <div className="relative">
+            <div key={current.id} className="card relative z-10 flex animate-rise flex-col gap-7 p-5 shadow-float sm:p-7">
+              <CurrentStop stop={current} answer={officeAnswer.get(current.id) ?? null} />
+              <div id={REPORT_ANCHOR} className="scroll-mt-4 border-t border-line pt-6">
+                <ReportFlow
+                  key={`${current.id}-${round}`}
+                  stopId={current.id}
+                  technicianId={technicianId}
+                  author={firstName}
+                  suggestion={current.suggestion}
+                  send={send}
+                  onDone={() => {
+                    setRound((n) => n + 1);
+                    void refresh();
+                    window.scrollTo({ top: 0 });
+                  }}
+                />
+              </div>
             </div>
-          </>
+            {/* The next stop, peeking out from under the current one. */}
+            {next && (
+              <div className="glass-thin relative mx-4 -mt-7 flex items-baseline gap-3 rounded-b-card px-5 pt-11 pb-4">
+                <span className="shrink-0 text-base text-muted">{t("Next", "Suivant")}</span>
+                <span className="shrink-0 tabular-nums">{next.slot.slice(0, 5)}</span>
+                <span className="min-w-0 truncate font-medium">{next.customer}</span>
+              </div>
+            )}
+          </div>
         ) : (
-          <p className="text-4xl font-medium tracking-tight">{t("No stop left today.", "Plus d'arrêt aujourd'hui.")}</p>
+          <div className="relative flex flex-col items-center gap-8 py-14 text-center">
+            <Snowflake size={112} lit />
+            <p className="relative text-4xl font-medium tracking-tight text-balance">{t("No stop left today.", "Plus d'arrêt aujourd'hui.")}</p>
+          </div>
         )}
-        <Button look="secondary" onClick={() => setScanning(true)} className="w-full">
+        <Button look="secondary" onClick={() => setScanning(true)} className="relative w-full">
+          <Icon name="scan" />
           {t("Scan a machine", "Scanner une machine")}
         </Button>
-        {later.length > 0 && (
-          <section className="flex flex-col">
-            <h2 className="text-base text-muted">{later.length === 1 ? t("Then", "Ensuite") : t(`Then, ${later.length} stops`, `Ensuite, ${later.length} arrêts`)}</h2>
-            <ul>
-              {later.map((stop) => (
-                <li key={stop.id} className="flex items-baseline gap-4 border-b border-line py-4 last:border-b-0">
+        {rest.length > 0 && (
+          <section className="relative flex flex-col px-2 pt-2">
+            <h2 className="text-base text-muted">{rest.length === 1 ? t("Then", "Ensuite") : t(`Then, ${rest.length} stops`, `Ensuite, ${rest.length} arrêts`)}</h2>
+            <ol className="mt-2">
+              {rest.map((stop, i) => (
+                <li key={stop.id} className="relative flex items-baseline gap-4 py-3.5 pl-7">
+                  {/* The line of the day, with one mark per stop. */}
+                  {i < rest.length - 1 && <span aria-hidden className="absolute top-7 bottom-[-0.75rem] left-[5px] w-px bg-line" />}
+                  <span aria-hidden className="absolute top-[1.35rem] left-0 size-[11px] rounded-full border-2 border-muted/60 bg-page" />
                   <span className="w-14 shrink-0 tabular-nums text-muted">{stop.slot.slice(0, 5)}</span>
-                  <span className="flex-1">
+                  <span className="min-w-0 flex-1">
                     {stop.customer}
                     <span className="block text-base text-muted">
                       {stop.reason[language]}
@@ -195,10 +240,11 @@ export function RouteScreen({ technicianId, firstName, date, stops }: { technici
                   </span>
                 </li>
               ))}
-            </ul>
+            </ol>
           </section>
         )}
       </main>
+      </div>
       {scanning && <Scanner onClose={() => setScanning(false)} />}
     </div>
   );
