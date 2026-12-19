@@ -4,9 +4,11 @@ import { z } from "zod";
 
 /** One provider for the whole product: understanding, conversation, speech to text and text to speech. */
 export const MODELS = {
-  understand: "mistral-large-latest",
-  transcribe: "voxtral-mini-transcribe-latest",
-  speak: "voxtral-mini-tts-latest",
+  // Exact versions on purpose: a "latest" name can change behaviour overnight.
+  // Not Large 4: it always reasons, 5 to 20 s per answer.
+  understand: "mistral-medium-2604",
+  transcribe: "voxtral-mini-transcribe-3",
+  speak: "voxtral-mini-tts-3",
 } as const;
 
 export class AiUnavailable extends Error {}
@@ -24,6 +26,7 @@ export async function askStructured<T extends z.ZodType>(options: { name: string
   const answer = await mistral().chat.complete({
     model: MODELS.understand,
     temperature: 0,
+    reasoningEffort: "none",
     messages: [
       { role: "system", content: system },
       { role: "user", content: user },
