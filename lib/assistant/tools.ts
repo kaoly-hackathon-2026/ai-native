@@ -10,7 +10,8 @@ import { addEvent, readEvents } from "@/lib/state";
 import { longDate } from "@/lib/format";
 import type { Customer, LiveEvent, Machine, Plan, Priority, Stop } from "@/lib/types";
 import type { Language } from "@/lib/use-language";
-import type { Call, HandoverReason } from "./calls";
+import type { Call, Card, Detail, HandoverReason } from "./calls";
+import { saveCard } from "./cards";
 
 const simplify = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const FILLER = new Set(["le", "la", "les", "l", "de", "du", "des", "d", "the", "restaurant", "societe", "sarl", "sas", "et", "and"]);
@@ -85,6 +86,14 @@ const SCHEMAS = {
     caller_words: z.string().min(1).max(600).describe("The caller's description of the problem, in their own words and language"),
     french_description: z.string().min(1).max(300).describe("The problem in short spoken French, as a French restaurant owner would say it"),
     impact: impact.describe("goods_at_risk: no more cold with food inside. service_stopped: the kitchen cannot work. impaired: works badly. minor: noise, small issue"),
+    since_when: z.string().max(120).nullish().describe("Since when it happens, in the caller's words, or null when they have not said it"),
+    reading: z.string().max(120).nullish().describe("What the display, thermometer or error code shows, or a temperature the caller gives (\"the desserts are at 9 degrees\"), in their words, or null when they have not said it"),
+    access: z.string().max(160).nullish().describe("When and how the technician can get in, in the caller's words, or null when they have not said it"),
+  }),
+  add_details: z.object({
+    since_when: z.string().max(120).nullish().describe("Since when it happens, or null when the caller did not answer"),
+    reading: z.string().max(120).nullish().describe("What the display, thermometer or error code shows, or null when the caller did not answer"),
+    access: z.string().max(160).nullish().describe("When and how the technician can get in, or null when the caller did not answer"),
   }),
   could_not_understand: z.object({}),
   hand_over: z.object({ reason: z.enum(["angry", "dispute", "danger", "off_topic", "asked_for_human"]) }),
@@ -98,6 +107,7 @@ const DESCRIPTIONS: Record<ToolName, string> = {
   get_machines: "The caller's machines, numbered, with brand, place and contract.",
   get_contract: "The caller's maintenance contracts: plan, status, end date, response time, what is included.",
   log_breakdown: "Log a breakdown for the office, with its priority, and choose the parts to bring.",
+  add_details: "After log_breakdown asked questions: save the caller's answers on the intervention card.",
   could_not_understand: "Call when you cannot understand what the caller wants.",
   hand_over: "Transfer the call to a person: angry caller, dispute about an invoice or price, danger, off-topic request, or the caller asks for a person.",
 };
@@ -152,6 +162,24 @@ function nextVisit(customer: Customer, events: LiveEvent[], language: Language):
   };
 }
 
+/** Machines that keep things cold show a temperature; the others may show an error code. */
+const COLD = new Set(["Cold room", "Freezer room", "Blast chiller", "Refrigerated display", "Ice machine", "Refrigerated cabinet", "Refrigerated prep table", "Condensing unit"]);
+const NO_DISPLAY = new Set(["Extraction hood", "Range cooker"]);
+
+/** What the code asks about what is still unknown, at most three questions, in the order a technician needs them. */
+function questionsFor(card: Card, type: string | null): { detail: Detail; question: string }[] {
+  const reading =
+    type && COLD.has(type) ? "what temperature the display or thermometer shows"
+    : type && NO_DISPLAY.has(type) ? "what exactly it does or does not do"
+    : "whether the display shows an error code, and which one";
+  const all: { detail: Detail; question: string; known: boolean }[] = [
+    { detail: "reading", question: reading, known: !!card.reading },
+    { detail: "since", question: "since when it happens", known: !!card.since },
+    { detail: "access", question: "when the technician can get in, and by which door", known: !!card.access },
+  ];
+  return all.filter((q) => !q.known).slice(0, 3).map(({ detail, question }) => ({ detail, question }));
+}
+
 async function logBreakdown(space: string, call: Call, customer: Customer, args: z.infer<(typeof SCHEMAS)["log_breakdown"]>): Promise<Result> {
   const machines = machinesOf(customer.id);
   const scanned = call.machineId ? getMachine(call.machineId) : null;
@@ -185,7 +213,19 @@ async function logBreakdown(space: string, call: Call, customer: Customer, args:
     priority,
     parts: parts.map((p) => p.ref),
   });
-  call.logged.push({ eventId: event.id, machine: machine?.id ?? null, priority, parts });
+  const card: Card = {
+    machine: machine ? { type: machine.type, brand: machine.brand, location: machine.location } : null,
+    symptom: args.caller_words,
+    since: args.since_when ?? null,
+    reading: args.reading ?? null,
+    impact: args.impact,
+    access: args.access ?? null,
+    asked: [],
+  };
+  const questions = questionsFor(card, machine?.type ?? null);
+  card.asked = questions.map((q) => q.detail);
+  call.logged.push({ eventId: event.id, machine: machine?.id ?? null, priority, parts, card });
+  await saveCard(space, event.id, card);
 
   const contract = machine?.contractId ? contractsOfCustomer(customer.id).find((c) => c.id === machine.contractId && isRunning(c, TODAY)) : undefined;
   return {
@@ -193,7 +233,29 @@ async function logBreakdown(space: string, call: Call, customer: Customer, args:
     priority: PRIORITY_MEANING[priority],
     contract_response_time: contract ? RESPONSE[contract.plan] : "no maintenance contract on this machine",
     likely_parts_prepared: parts.length,
-    instruction: "Tell the caller it is logged, how urgent it is, and that the scheduler will call back with a time. Never say when the visit or the call back will be.",
+    ...(questions.length
+      ? {
+          questions_for_the_technician: questions.map((q) => q.question),
+          instruction:
+            "Tell the caller it is logged and how urgent it is. Then ask these questions together, in one short spoken sentence, in the caller's language, so the technician brings the right parts. When they answer, use add_details. Never say when the visit or the call back will be.",
+        }
+      : { instruction: "Tell the caller it is logged, how urgent it is, and that the scheduler will call back with a time. Never say when the visit or the call back will be." }),
+  };
+}
+
+/** The caller's answers to the card's questions. Asked once: what is still unknown stays unknown. */
+async function addDetails(space: string, call: Call, args: z.infer<(typeof SCHEMAS)["add_details"]>): Promise<Result> {
+  const logged = call.logged.at(-1);
+  if (!logged) return { error: "No breakdown is logged in this call yet." };
+  const card = logged.card;
+  card.since = args.since_when || card.since;
+  card.reading = args.reading || card.reading;
+  card.access = args.access || card.access;
+  card.asked = [];
+  await saveCard(space, logged.eventId, card);
+  return {
+    status: "saved_on_the_card",
+    instruction: "Thank the caller, and say the scheduler will call back with a time. Never say when the visit or the call back will be. Ask nothing more.",
   };
 }
 
@@ -268,5 +330,7 @@ export async function runTool(space: string, call: Call, name: string, rawArgume
       };
     case "log_breakdown":
       return logBreakdown(space, call, customer, args.data as z.infer<(typeof SCHEMAS)["log_breakdown"]>);
+    case "add_details":
+      return addDetails(space, call, args.data as z.infer<(typeof SCHEMAS)["add_details"]>);
   }
 }

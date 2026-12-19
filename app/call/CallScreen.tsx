@@ -18,6 +18,14 @@ import { useVoice } from "./use-voice";
 
 const NO_VISITS: Visit[] = [];
 
+/** The machine types of the data, in French for the French screen. */
+const FRENCH_TYPE: Record<string, string> = {
+  "Cold room": "Chambre froide", "Freezer room": "Chambre froide négative", "Blast chiller": "Cellule de refroidissement",
+  "Refrigerated display": "Vitrine réfrigérée", "Ice machine": "Machine à glaçons", "Refrigerated cabinet": "Armoire réfrigérée",
+  "Hood dishwasher": "Lave-vaisselle à capot", "Refrigerated prep table": "Saladette", "Condensing unit": "Groupe de condensation",
+  "Combi oven": "Four mixte", "Extraction hood": "Hotte d'extraction", "Range cooker": "Fourneau",
+};
+
 /** A customer's call to Brévane's assistant, by voice or by text: before the call, then the conversation and what it produced. */
 export function CallScreen({ callers, visits, machine, unknownLabel }: { callers: Caller[]; visits: Record<string, Visit[]>; machine: MachineView | null; unknownLabel: boolean }) {
   const { language, t } = useLanguage();
@@ -32,6 +40,7 @@ export function CallScreen({ callers, visits, machine, unknownLabel }: { callers
   const voice = useVoice();
   const end = useRef<HTMLDivElement>(null);
 
+  const machineName = (type: string) => (language === "fr" ? (FRENCH_TYPE[type] ?? type) : type);
   const expected = visits[machine ? machine.customerId : caller] ?? NO_VISITS;
   const tickets = useMemo(() => ticketsByLine(call?.lines ?? [], expected), [call?.lines, expected]);
 
@@ -153,7 +162,7 @@ export function CallScreen({ callers, visits, machine, unknownLabel }: { callers
       <Conversation lines={call.lines} tickets={tickets} language={language} t={t} />
 
       {call.logged.map((logged, i) => (
-        <Breakdown key={i} logged={logged} language={language} t={t} quiet={sound} />
+        <Breakdown key={i} logged={logged} language={language} t={t} quiet={sound} machineName={machineName} />
       ))}
 
       {voiceFailed && sound && <p className="text-sm text-muted">{t("The spoken answer could not be played. It is written above.", "La réponse parlée n'a pas pu être lue. Elle est écrite ci-dessus.")}</p>}

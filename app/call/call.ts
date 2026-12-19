@@ -1,3 +1,4 @@
+import type { Card } from "@/lib/assistant/calls";
 import type { Priority } from "@/lib/types";
 
 /** A likely part for a logged breakdown, and where it is. */
@@ -13,6 +14,7 @@ export interface PartView {
 export interface LoggedView {
   priority: Priority;
   parts: PartView[];
+  card: Card;
 }
 
 export interface Line {

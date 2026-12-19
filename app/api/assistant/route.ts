@@ -18,7 +18,7 @@ const view = (call: Call) => ({
   callId: call.id,
   lines: call.lines,
   ended: call.ended,
-  logged: call.logged.map(({ priority, parts }) => ({ priority, parts: parts.map(({ name, frenchName, place, vansWithIt, inWarehouse, inOtherBranch }) => ({ name, frenchName, place, vansWithIt, inWarehouse, inOtherBranch })) })),
+  logged: call.logged.map(({ priority, parts, card }) => ({ priority, card, parts: parts.map(({ name, frenchName, place, vansWithIt, inWarehouse, inOtherBranch }) => ({ name, frenchName, place, vansWithIt, inWarehouse, inOtherBranch })) })),
 });
 
 export const POST = (request: Request) =>
