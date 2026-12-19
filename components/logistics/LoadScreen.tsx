@@ -191,7 +191,7 @@ export function LoadScreen({ date, vans }: { date: string; vans: VanLoad[] }) {
           </p>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-3">
           <Lane
             tone="kept"
             icon="check"

@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* A phone held sideways: very little height. */
+@custom-variant short (@media (max-height: 500px));
+/* A small phone held upright. */
+@custom-variant small (@media (max-width: 767px) and (max-height: 740px));
+
 /* The whole visual direction lives here. Meaning and rules: docs/moodboard/README.md. */
 @theme {
   --color-page: #ffffff;

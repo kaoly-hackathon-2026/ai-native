@@ -1,3 +1,4 @@
+import { memo } from "react";
 import {
   blockHeight, cameraFor, cityBlocks, COS, growth, LIFTED, liftedSpot, makeLocal, PARKED_HEADING, pixelOf, placeVans, sceneCentre, SIN, SIZE, splitPath, type Camera, type Local, type Place, type Point, type SceneFrame,
   type SceneStop, type SceneView, type Tone,
@@ -66,8 +67,9 @@ function IsoBox({ camera, width, height, at, size, heading = 0, up = 0, top = "#
 /**
  * The same model as the live scene, drawn as an SVG with the same isometric projection.
  * Shown at once, rendered on the server, and kept where WebGL is missing, the device is old or asks for less motion.
+ * Costly to draw (every street and city block is a shape): it only redraws when what it shows changes.
  */
-export function IsoStill({ streets, depots, stops, places = [], view, frame, width = 1280, height = 800, labels = true, className = "" }: IsoStillProps) {
+export const IsoStill = memo(function IsoStill({ streets, depots, stops, places = [], view, frame, width = 1280, height = 800, labels = true, className = "" }: IsoStillProps) {
   const local = makeLocal(sceneCentre(depots, stops));
   const depotsAt = depots.map(local);
   const vans = frame?.vans ?? [];
@@ -208,4 +210,4 @@ export function IsoStill({ streets, depots, stops, places = [], view, frame, wid
       })()}
     </svg>
   );
-}
+});

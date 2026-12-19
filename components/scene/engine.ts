@@ -33,7 +33,6 @@ export interface EngineInput {
   read: () => { frame: SceneFrame; view: SceneView; animated: boolean };
   onDraw: (camera: Camera, width: number, height: number, local: (p: Point) => Local, bubble: DrawnVan | null, vans: [number, number][], pins: Pins) => void;
   onReady: () => void;
-  onFail: () => void;
 }
 
 export interface Engine {
@@ -49,8 +48,8 @@ export interface Engine {
 const GLIDE = 1200;
 const LOOK = new Vector3(1, Math.tan(Math.asin(Math.tan(Math.PI / 6))) * Math.SQRT2, 1).normalize();
 const DISTANCE = 60_000;
-/** A device that cannot draw 30 images a second for two seconds gives way to the still picture. */
-const SLOW = { frame: 1 / 30, window: 2 };
+/** A device that draws clearly under 30 images a second for two seconds gets fewer pixels. Phones saving their battery hold 30: they keep theirs. */
+const SLOW = { frame: 1 / 27, window: 2, ratio: 0.75 };
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
@@ -104,6 +103,8 @@ export function startEngine(input: EngineInput): Engine {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: !lite, stencil: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 2));
   renderer.setClearColor(0x000000, 0);
+  // Asking the graphics card for its compilation notes makes the film wait: only useful while developing.
+  renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
 
   const centre = sceneCentre(input.depots, input.stops);
   const local = makeLocal(centre);
@@ -174,7 +175,16 @@ export function startEngine(input: EngineInput): Engine {
 
   // ---------- Stops: pucks ----------
   const capacity = Math.max(input.stops.length, 1) + 64;
-  let stops = input.stops.slice(0, capacity);
+  let stops: SceneStop[] = [];
+  /** Where each stop stands on the table, and its place in the list: worked out once, read on every image. */
+  let spots: Local[] = [];
+  let stopAt = new Map<string, number>();
+  const keepStops = (next: SceneStop[]) => {
+    stops = next.slice(0, capacity);
+    spots = stops.map((stop) => local(stop.at));
+    stopAt = new Map(stops.map((stop, i) => [stop.id, i]));
+  };
+  keepStops(input.stops);
   const unit = new CylinderGeometry(1, 1, 0.5, 36).translate(0, 0.25, 0);
   const contourMaterial = new MeshBasicMaterial({ color: token("ink"), side: BackSide });
   contourMaterial.onBeforeCompile = (shader) => {
@@ -215,7 +225,7 @@ export function startEngine(input: EngineInput): Engine {
   const buildings = new Map<string, { group: Group; born: number; gone: number | null }>();
 
   // ---------- Routes ----------
-  const routes = new Map<string, { key: string; geometry: BufferGeometry; total: number; meshes: Mesh[]; main: boolean; seen: number }>();
+  const routes = new Map<string, { path: Point[]; main: boolean; geometry: BufferGeometry; points: Local[]; along: number[]; total: number; meshes: Mesh[]; seen: number }>();
   const routeShadow = () => {
     const material = ribbonMaterial({ done: new Color("#28536b"), opacity: 0.2, soft: 0.6, transparent: true });
     Object.assign(material, { stencilWrite: true, stencilRef: 1, stencilFunc: NotEqualStencilFunc, stencilZPass: ReplaceStencilOp });
@@ -228,16 +238,16 @@ export function startEngine(input: EngineInput): Engine {
   scene.add(head, headRing);
 
   function routeFor(id: string, path: Point[], main: boolean, now: number) {
-    const key = `${main}:${path.length}:${path[0]}:${path.at(-1)}`;
     const known = routes.get(id);
-    if (known && known.key === key) {
+    if (known && known.path === path && known.main === main) {
       known.seen = now;
       return known;
     }
     if (known) dropRoute(id);
     const points = path.map(local);
     const geometry = ribbonGeometry([points]);
-    const total = lengths(points).at(-1) ?? 0;
+    const along = lengths(points);
+    const total = along.at(-1) ?? 0;
     const meshes = main
       ? [new Mesh(geometry, routeShadow()), new Mesh(geometry, ribbonMaterial({ done: live, ahead: mixOnSnow(live, 0.36), chevrons: true, transparent: true }))]
       : [new Mesh(geometry, ribbonMaterial({ done: mixOnSnow(live, 0.25) }))];
@@ -247,7 +257,7 @@ export function startEngine(input: EngineInput): Engine {
       if (main && i === 1) (mesh.material as ShaderMaterial).depthTest = true;
       scene.add(mesh);
     });
-    const route = { key, geometry, total, meshes, main, seen: now };
+    const route = { path, main, geometry, points, along, total, meshes, seen: now };
     routes.set(id, route);
     return route;
   }
@@ -261,6 +271,12 @@ export function startEngine(input: EngineInput): Engine {
     route.geometry.dispose();
     routes.delete(id);
   }
+
+  // What only appears later in the film is prepared now, so that its first image is not late.
+  const later = new Group();
+  const laterRoute = new Mesh(spot, ribbonMaterial({ done: live, transparent: true }));
+  later.add(buildingModel, laterRoute);
+  renderer.compile(later, camera, scene);
 
   // ---------- Camera ----------
   let width = 1;
@@ -311,17 +327,19 @@ export function startEngine(input: EngineInput): Engine {
 
   // ---------- Drawing ----------
   const matrix = new Matrix4();
+  const position = new Vector3();
+  const size3 = new Vector3();
   const quaternion = new Quaternion();
   const hidden = new Matrix4().makeScale(0, 0, 0);
   const put = (mesh: InstancedMesh, i: number, x: number, y: number, z: number, s: number, sy = s) => {
-    matrix.compose(new Vector3(x, y, z), quaternion, new Vector3(s, sy, s));
+    matrix.compose(position.set(x, y, z), quaternion, size3.set(s, sy, s));
     mesh.setMatrixAt(i, matrix);
   };
 
   let ready = false;
   let visible = true;
   let running = false;
-  let failed = false;
+  let gone = false;
   let last = performance.now();
   let drawnSize: [number, number] = [0, 0];
   let ratio = renderer.getPixelRatio();
@@ -368,8 +386,7 @@ export function startEngine(input: EngineInput): Engine {
         if (drawn.main && i === 0) u.uShift!.value.set(1.5 * px, 1.5 * px);
       });
       if (drawn.main && (route.done ?? 1) > 0 && (route.done ?? 1) < 1) {
-        const points = route.path.map(local);
-        const along = lengths(points);
+        const { points, along } = drawn;
         const next = Math.max(along.findIndex((d) => d >= done), 1);
         const a = points[next - 1]!;
         const b = points[next]!;
@@ -392,7 +409,7 @@ export function startEngine(input: EngineInput): Engine {
     let pulsing = false;
     stops.forEach((stop, i) => {
       const lifted = Boolean(stop.lifted);
-      const [e, n] = lifted ? liftedSpot(local(stop.at), puckRadius) : local(stop.at);
+      const [e, n] = lifted ? liftedSpot(spots[i]!, puckRadius) : spots[i]!;
       const tone = toneOf(stop);
       const r = puckRadius * (lifted ? LIFTED.plinth : 1);
       put(bodies, i, e, 0, -n, r);
@@ -433,18 +450,19 @@ export function startEngine(input: EngineInput): Engine {
       }
     }
     for (const [id, building] of buildings) {
-      const stop = stops.find((s) => s.id === id);
+      const i = stopAt.get(id);
+      const stop = i === undefined ? undefined : stops[i];
       if (!stop?.lifted && building.gone === null) building.gone = now;
       const grown = Math.min((now - building.born) / 700, 1);
       const shrink = building.gone === null ? 1 : 1 - Math.min((now - building.gone) / 400, 1);
       const k = (1 - (1 - grown) ** 3) * shrink;
       if (grown < 1 || building.gone !== null) rising = true;
-      if (!stop || shrink <= 0) {
+      if (!stop || i === undefined || shrink <= 0) {
         scene.remove(building.group);
         buildings.delete(id);
         continue;
       }
-      const [e, n] = liftedSpot(local(stop.at), puckRadius);
+      const [e, n] = liftedSpot(spots[i]!, puckRadius);
       const size = puckRadius * LIFTED.building;
       building.group.position.set(e, puckRadius * LIFTED.plinth * 0.5, -n);
       building.group.scale.set(size, size * Math.max(k, 0.001), size);
@@ -511,10 +529,11 @@ export function startEngine(input: EngineInput): Engine {
         return pixelOf(cam, width, height, e, n, up * px);
       },
       stop: (id) => {
-        const stop = stops.find((s) => s.id === id);
-        if (!stop) return null;
+        const i = stopAt.get(id);
+        if (i === undefined) return null;
+        const stop = stops[i]!;
         const r = puckRadius * (stop.lifted ? LIFTED.plinth : 1);
-        const [e, n] = stop.lifted ? liftedSpot(local(stop.at), puckRadius) : local(stop.at);
+        const [e, n] = stop.lifted ? liftedSpot(spots[i]!, puckRadius) : spots[i]!;
         return pixelOf(cam, width, height, e, n, stop.lifted ? liftedTop(puckRadius) : r * 0.5);
       },
     };
@@ -526,32 +545,33 @@ export function startEngine(input: EngineInput): Engine {
     return animated || glide !== null || pulsing || mainHead !== null || rising || moving || [...routes.values()].some((r) => r.main);
   }
 
+  let next = 0;
   function tick(now: number) {
     const step = (now - last) / 1000;
     const again = draw(now);
     last = now;
-    if (again && step < 0.25 && !failed) {
+    if (again && step < 1) {
       speed.time += step;
       speed.frames += 1;
       if (speed.time >= SLOW.window) {
         // A slow device draws fewer pixels: the film never stops half way for a still page.
-        if (speed.time / speed.frames > SLOW.frame && ratio > 1) {
-          ratio = Math.max(1, ratio - 0.5);
+        if (speed.time / speed.frames > SLOW.frame && ratio > SLOW.ratio) {
+          ratio = Math.max(SLOW.ratio, ratio - 0.5);
           renderer.setPixelRatio(ratio);
           drawnSize = [0, 0];
         }
         speed.time = speed.frames = 0;
       }
     }
-    if (again && visible && !failed) requestAnimationFrame(tick);
+    if (again && visible) next = requestAnimationFrame(tick);
     else running = false;
   }
 
   function invalidate() {
-    if (running || !visible || failed) return;
+    if (running || !visible || gone) return;
     running = true;
     last = performance.now();
-    requestAnimationFrame(tick);
+    next = requestAnimationFrame(tick);
   }
 
   invalidate();
@@ -559,7 +579,7 @@ export function startEngine(input: EngineInput): Engine {
   return {
     invalidate,
     setStops(next) {
-      stops = next.slice(0, capacity);
+      keepStops(next);
       invalidate();
     },
     setView(next) {
@@ -576,8 +596,8 @@ export function startEngine(input: EngineInput): Engine {
       if (!current) return null;
       let best: string | null = null;
       let distance = 24;
-      for (const stop of stops) {
-        const [e, n] = local(stop.at);
+      for (const [i, stop] of stops.entries()) {
+        const [e, n] = spots[i]!;
         const [sx, sy] = pixelOf(current, width, height, e, n);
         const d = Math.hypot(sx - x, sy - y);
         if (d < distance) [best, distance] = [stop.id, d];
@@ -585,7 +605,8 @@ export function startEngine(input: EngineInput): Engine {
       return best;
     },
     dispose() {
-      failed = true;
+      gone = true;
+      cancelAnimationFrame(next);
       for (const id of [...routes.keys()]) dropRoute(id);
       scene.traverse((object) => {
         if (object instanceof Mesh) {
@@ -594,9 +615,14 @@ export function startEngine(input: EngineInput): Engine {
           for (const m of Array.isArray(material) ? material : [material]) m.dispose();
         }
       });
+      laterRoute.material.dispose();
       shadowTexture.dispose();
       haloTexture.dispose();
       renderer.dispose();
+      // Browsers keep few graphics contexts: give this one back as soon as its canvas has left the page.
+      setTimeout(() => {
+        if (!canvas.isConnected) renderer.forceContextLoss();
+      });
     },
   };
 }

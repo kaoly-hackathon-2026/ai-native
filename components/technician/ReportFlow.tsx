@@ -9,14 +9,15 @@ import { Snowflake } from "@/components/ui/Snowflake";
 import { IconBadge, Tag, type Tone } from "@/components/ui/Tag";
 import type { ClientEvent } from "@/lib/events";
 import type { Outcome, Suggestion, Warranty } from "@/lib/types";
+import { bringIntoView } from "@/lib/scroll";
 import { play } from "@/lib/sound";
 import { useLanguage } from "@/lib/use-language";
+import { useRecorder } from "@/lib/use-recorder";
 import { Receipt } from "./Receipt";
 import { CallFailed, confirmReport, transcribe, understandReport, warrantyOf, type Pending, type Understood } from "./report-api";
 import { ReportThread, type Stage } from "./ReportThread";
 import { SignaturePad } from "./SignaturePad";
 import { useLoudness } from "./use-loudness";
-import { useRecorder } from "./use-recorder";
 
 /** A report understood, with the warranty on its parts: null when no part is concerned, "unknown" when the check failed. */
 interface Result extends Understood {
@@ -119,7 +120,7 @@ export function ReportFlow({
 
   // Each new step starts at the top of the screen, so the answer is never below the fold.
   useEffect(() => {
-    if (step.name !== "ready" && step.name !== "typing") document.getElementById(REPORT_ANCHOR)?.scrollIntoView({ block: "start", behavior: "smooth" });
+    if (step.name !== "ready" && step.name !== "typing") bringIntoView(document.getElementById(REPORT_ANCHOR), "start");
   }, [step.name, stage]);
 
   const problemText = (error: unknown) => {

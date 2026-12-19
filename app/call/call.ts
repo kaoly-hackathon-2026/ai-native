@@ -50,7 +50,9 @@ export interface MachineView {
 export type T = (english: string, french: string) => string;
 
 export async function post<R>(url: string, body: unknown): Promise<R> {
-  const response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => {
+    throw new Error("The connection was lost.");
+  });
   const answer = await response.json().catch(() => ({ error: "The connection was lost." }));
   if (!response.ok) throw new Error(answer.error ?? "Something went wrong.");
   return answer as R;

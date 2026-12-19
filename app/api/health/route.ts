@@ -1,8 +1,6 @@
 import { mistral } from "@/lib/ai";
 import { openRedis } from "@/lib/redis";
 
-export const revalidate = 60;
-
 async function works(check: () => Promise<unknown>): Promise<boolean> {
   try {
     await check();
@@ -22,5 +20,6 @@ export async function GET() {
     }),
     works(() => mistral().models.list()),
   ]);
-  return Response.json({ state, ai });
+  // Kept a minute by the host, so that asking often costs our services nothing.
+  return Response.json({ state, ai }, { headers: { "Cache-Control": "public, s-maxage=60" } });
 }

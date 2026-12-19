@@ -77,7 +77,7 @@ export function ActivityMap({
       if (cancelled || !element.current) return;
       makeMarker.current = (el, anchor) => new MapMarker({ element: el, anchor });
       setWorkerUrl(`${location.origin}/activity/worker?v=${getVersion()}`);
-      const instance = new Maplibre({ container: element.current, style: MAP_STYLE, center: [2.6, 47.2], zoom: 5, attributionControl: { compact: true }, cooperativeGestures: false });
+      const instance = new Maplibre({ container: element.current, style: MAP_STYLE, center: [2.6, 47.2], zoom: 5, minZoom: 4, attributionControl: { compact: true }, cooperativeGestures: false });
       map.current = instance;
       instance.on("error", (event) => {
         if (!instance.isStyleLoaded() && !instance.getSource("stops")) setFailed(true);

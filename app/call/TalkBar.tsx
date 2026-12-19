@@ -1,7 +1,7 @@
 import type { FormEvent } from "react";
 import { Icon } from "@/components/ui/Icon";
 import type { T } from "./call";
-import type { RecorderState } from "./use-recorder";
+import type { RecorderState } from "@/lib/use-recorder";
 
 /** The customer's turn: one large microphone, and a field to type instead. Fixed at the bottom of the call. */
 export function TalkBar({

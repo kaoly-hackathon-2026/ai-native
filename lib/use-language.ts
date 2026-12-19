@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { recall, remember } from "./storage";
 
 export type Language = "en" | "fr";
 
@@ -13,11 +14,11 @@ function subscribe(listener: () => void) {
 }
 
 function read(): Language {
-  return localStorage.getItem(KEY) === "fr" ? "fr" : "en";
+  return recall(KEY) === "fr" ? "fr" : "en";
 }
 
 function setLanguage(language: Language) {
-  localStorage.setItem(KEY, language);
+  remember(KEY, language);
   document.documentElement.lang = language;
   listeners.forEach((listener) => listener());
 }

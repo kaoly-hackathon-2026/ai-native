@@ -12,6 +12,7 @@ import { nextNumber } from "@/lib/accounting";
 import type { StopInfo } from "@/lib/followups/facts";
 import { approvalOrder, invoiceDraftId, isApproval, reportedOf, reviewsOf, type Review } from "@/lib/followups/live";
 import type { Draft, DraftKind, SetAside } from "@/lib/followups/types";
+import { bringIntoView } from "@/lib/scroll";
 import { play } from "@/lib/sound";
 import type { Branch, LiveEvent } from "@/lib/types";
 import { useLiveEvents } from "@/lib/use-live-events";
@@ -155,7 +156,7 @@ export function OfficePile({
     const at = shown.indexOf(after);
     const next = [...shown.slice(at + 1), ...shown.slice(0, at)].find((other) => !skip.has(other.id) && isOpen(other));
     setPicked(next?.id ?? null);
-    if (next) document.getElementById(`row-${next.id}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    if (next) bringIntoView(document.getElementById(`row-${next.id}`), "nearest");
   };
 
   /** Saved first, then the sound and the next draft: nothing looks approved before it is. */
@@ -164,7 +165,7 @@ export function OfficePile({
     try {
       await save(item, action, text);
     } catch {
-      setProblem({ message: "This decision was not saved. Check the connection and try again.", retry: () => void decide(item)(action, text) });
+      setProblem({ message: "This decision was not saved. Check the connection and try again.", retry: () => void decide(item)(action, text).catch(() => {}) });
       throw new Error("not saved");
     }
     if (action !== "dismissed") play("success");
@@ -226,7 +227,7 @@ export function OfficePile({
           />
         </div>
 
-        <div role="tablist" aria-label="Lanes" className="grid gap-2 min-[1000px]:grid-cols-3">
+        <div role="tablist" aria-label="Lanes" className="grid grid-cols-[minmax(0,1fr)] gap-2 min-[1000px]:grid-cols-3">
           {lanes.map((l) => {
             const active = lane === l.id;
             const strong = l.tone === "kept" ? "text-kept" : l.tone === "wait" ? "text-wait" : "text-ink";
@@ -256,7 +257,7 @@ export function OfficePile({
 
         {(error || problem) && (
           <div className="flex flex-wrap items-center gap-2">
-            <Notice>{problem?.message ?? `Live updates paused: ${error}. They resume by themselves.`}</Notice>
+            <Notice>{problem?.message ?? `Live updates paused: ${error} They resume by themselves.`}</Notice>
             {problem && (
               <Button look="secondary" onClick={problem.retry}>
                 Try again

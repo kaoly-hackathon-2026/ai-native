@@ -1,5 +1,6 @@
-import { BackSide, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, TorusGeometry, Vector3, type Material } from "three";
+import { BackSide, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, TorusGeometry, Vector3, type BufferGeometry, type Material } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 /** Where a fact is pinned on a machine: its door, its technical part, its nameplate, its feet. */
 export type AnchorName = "front" | "tech" | "plate" | "base";
@@ -56,6 +57,37 @@ interface Options {
   into?: Group;
 }
 
+/**
+ * One mesh per material: a machine or a van is a handful of draw calls, not a hundred.
+ * See-through parts stay apart, so that they are still drawn from the back to the front.
+ */
+export function bake(group: Group): Group {
+  group.updateMatrixWorld(true);
+  const baked = new Group();
+  const byMaterial = new Map<Material, BufferGeometry[]>();
+  group.traverse((object) => {
+    if (!(object instanceof Mesh)) return;
+    if ((object.material as Material).transparent) {
+      const apart = new Mesh(object.geometry, object.material);
+      apart.renderOrder = object.renderOrder;
+      object.matrixWorld.decompose(apart.position, apart.quaternion, apart.scale);
+      baked.add(apart);
+      return;
+    }
+    const geometry = (object.geometry as BufferGeometry).clone().applyMatrix4(object.matrixWorld);
+    const flat = geometry.index ? geometry.toNonIndexed() : geometry;
+    for (const name of Object.keys(flat.attributes)) if (!["position", "normal"].includes(name)) flat.deleteAttribute(name);
+    const list = byMaterial.get(object.material as Material) ?? [];
+    list.push(flat);
+    byMaterial.set(object.material as Material, list);
+  });
+  for (const [material, geometries] of byMaterial) {
+    const merged = mergeGeometries(geometries, false);
+    if (merged) baked.add(new Mesh(merged, material));
+  }
+  return baked;
+}
+
 /** A few simple shapes, enough to draw a professional kitchen. Positions are the shapes' centres, in metres, y up, front towards +z. */
 export class Builder {
   readonly group = new Group();
@@ -106,6 +138,6 @@ export class Builder {
   done(): MachineModel {
     const { front, tech, plate, base } = this.anchors;
     if (!front || !tech || !plate || !base) throw new Error("A machine model needs its four anchors");
-    return { group: this.group, anchors: { front, tech, plate, base } };
+    return { group: bake(this.group), anchors: { front, tech, plate, base } };
   }
 }

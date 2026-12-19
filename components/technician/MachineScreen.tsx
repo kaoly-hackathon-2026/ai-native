@@ -12,6 +12,7 @@ import { Snowflake } from "@/components/ui/Snowflake";
 import { IconBadge, Tag, type Tone } from "@/components/ui/Tag";
 import { longDate, slotText } from "@/lib/format";
 import { play } from "@/lib/sound";
+import { recall } from "@/lib/storage";
 import { useLanguage, type Language } from "@/lib/use-language";
 import { dateWithYear } from "./dates";
 import { TECHNICIAN_KEY } from "./technician-key";
@@ -219,7 +220,7 @@ function TechnicianDetails({ details }: { details: TechnicianMachineView }) {
 /** The page behind a machine's label: the machine itself, turning, with what the customer needs or what a technician must know before opening it. */
 export function MachineScreen({ view }: { view: CustomerMachineView }) {
   const { language, t } = useLanguage();
-  const technicianId = useSyncExternalStore(noSubscription, () => localStorage.getItem(TECHNICIAN_KEY), () => null);
+  const technicianId = useSyncExternalStore(noSubscription, () => recall(TECHNICIAN_KEY), () => null);
   const [chosen, setChosen] = useState<Viewer | null>(null);
   const viewer: Viewer = chosen ?? (technicianId ? "technician" : "customer");
   const { machine, nextVisit, lastVisit } = view;

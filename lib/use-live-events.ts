@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ClientEvent } from "./events";
 import type { LiveEvent } from "./types";
 
@@ -8,22 +8,32 @@ const REFRESH_MS = 2000;
 
 async function call<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, init);
-  const body = await response.json();
-  if (!response.ok) throw new Error(body.error);
+  const body = await response.json().catch(() => null);
+  if (!response.ok || body === null) throw new Error(body?.error ?? "The connection was lost.");
   return body as T;
 }
+
+const same = (a: LiveEvent[], b: LiveEvent[]) => a.length === b.length && a.every((event, i) => event.id === b[i]!.id);
 
 /** Follows the shared state and lets the page write to it. */
 export function useLiveEvents(author: string) {
   const [events, setEvents] = useState<LiveEvent[]>([]);
   const [error, setError] = useState<string | null>(null);
+  /** Requests are numbered: an answer that arrives after a newer one is dropped. */
+  const asked = useRef(0);
+  const shown = useRef(0);
 
   const refresh = useCallback(async (signal?: AbortSignal) => {
+    const turn = ++asked.current;
     try {
-      setEvents((await call<{ events: LiveEvent[] }>("/api/state", { signal })).events);
+      const { events: latest } = await call<{ events: LiveEvent[] }>("/api/state", { signal });
+      if (turn < shown.current) return;
+      shown.current = turn;
+      // Nothing new: the same list is kept, so no screen redraws for nothing.
+      setEvents((known) => (same(known, latest) ? known : latest));
       setError(null);
     } catch (e) {
-      if (!signal?.aborted) setError(e instanceof Error ? e.message : "Connection lost.");
+      if (!signal?.aborted) setError(e instanceof TypeError || !(e instanceof Error) ? "The connection was lost." : e.message);
     }
   }, []);
 
@@ -35,9 +45,13 @@ export function useLiveEvents(author: string) {
       if (!stop.signal.aborted) timer = setTimeout(loop, REFRESH_MS);
     };
     void loop();
+    // Back on this tab: what changed meanwhile shows at once.
+    const back = () => !document.hidden && void refresh(stop.signal);
+    document.addEventListener("visibilitychange", back);
     return () => {
       stop.abort();
       clearTimeout(timer);
+      document.removeEventListener("visibilitychange", back);
     };
   }, [refresh]);
 

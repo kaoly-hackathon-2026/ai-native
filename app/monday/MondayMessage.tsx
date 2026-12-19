@@ -224,13 +224,13 @@ export function MondayMessage({
           </div>
           {error && (
             <Notice>
-              Live updates paused: {error}. They resume by themselves.
+              Live updates paused: {error} They resume by themselves.
             </Notice>
           )}
 
           <div
             data-tour="ceo-lanes"
-            className="grid items-start gap-5 min-[1000px]:grid-cols-[minmax(0,0.92fr)_minmax(0,1fr)_minmax(0,1.18fr)]"
+            className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 min-[1000px]:grid-cols-[minmax(0,0.92fr)_minmax(0,1fr)_minmax(0,1.18fr)]"
           >
             <Lane
               tone="kept"
