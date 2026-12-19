@@ -1,0 +1,68 @@
+[
+ {
+  "id": "bill_everything",
+  "who": "President",
+  "source": "data/context-en/entretiens/01_presidente.md",
+  "quote": "I'm sure we bill everything we do.",
+  "holds": false,
+  "visits": 609,
+  "exclVat": 185466.92
+ },
+ {
+  "id": "dso",
+  "who": "CFO",
+  "source": "data/context-en/entretiens/02_daf.md",
+  "quote": "Our DSO is around 50 days.",
+  "holds": false,
+  "days": 67
+ },
+ {
+  "id": "first_visit",
+  "who": "Paris dispatcher",
+  "source": "data/context-en/entretiens/06_planificateur_idf.md",
+  "quote": "On the first visit we fix 9 breakdowns out of 10.",
+  "holds": false,
+  "paris": 69,
+  "lyon": 68
+ },
+ {
+  "id": "lyon_returns",
+  "who": "Lyon branch director",
+  "source": "data/context-en/entretiens/15_directeur_agence_lyon.md",
+  "quote": "We have half as many return visits as Paris, our guys know their customers.",
+  "holds": false,
+  "lyonPer100": 36,
+  "parisPer100": 34
+ },
+ {
+  "id": "warranties",
+  "who": "Warranty buyer",
+  "source": "data/context-en/entretiens/10_acheteuse_garanties.md",
+  "quote": "I feel like we miss half of them.",
+  "holds": false,
+  "missed": 161,
+  "eligible": 230,
+  "percent": 70
+ },
+ {
+  "id": "large_first",
+  "who": "Collections officer",
+  "source": "data/context-en/entretiens/11_chargee_recouvrement.md",
+  "quote": "I follow up on the large amounts first.",
+  "holds": false,
+  "largeNeverChasedPercent": 42,
+  "largeCount": 80,
+  "smallNeverChasedPercent": 42
+ },
+ {
+  "id": "contract_fees",
+  "who": "Lyon dispatcher",
+  "source": "data/context-en/entretiens/07_planificatrice_lyon.md",
+  "quote": "We sometimes bill the call-out fee to Confort customers and they complain.",
+  "holds": false,
+  "lyonInvoices": 339,
+  "allInvoices": 353,
+  "exclVat": 50243.7,
+  "creditNotesIssued": 0
+ }
+]
