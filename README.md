@@ -79,6 +79,10 @@ Each line is recalculated by [`audit_beliefs.py`](scripts/audit_beliefs.py). Eve
   <img src="assets/readme/title-product-light.svg" width="100%" alt="What we built">
 </picture>
 
+<a href="https://coldflow.murte.dev/app"><img src="assets/readme/app.webp" width="100%" alt="The app's entrance: who are you today? A customer, a technician and the management stand along one blue route through a small city"></a>
+
+**Three doors, no login.** Every repair follows the same route: a customer calls, a technician goes, the management sees it.
+
 **For the person in the van, with cold hands and no time.** They see their next stop and one big button. They say what they did, in their own words.
 
 <img src="assets/readme/loop.webp" width="100%" alt="Three steps. 1: the technician says the pump was changed in 45 minutes. 2: it becomes an invoice of €176.03, line by line. 3: the office approves it and Marion sees it on her page.">
@@ -87,7 +91,7 @@ Each line is recalculated by [`audit_beliefs.py`](scripts/audit_beliefs.py). Eve
 2. **It becomes an invoice.** Labour, parts, contract and warranty are worked out from Brévane's own rules, and every line says why.
 3. **The office approves.** The draft waits on the finance desk, and Marion's page already counts it.
 
-**For the people who run the company, every page says the same three things**: what was done alone, what waits for a yes, what only a person can do. [Marion](https://coldflow.murte.dev/monday) sees the whole company, and opens the [finance desk](https://coldflow.murte.dev/office?desk=finance), the [sales desk](https://coldflow.murte.dev/office?desk=sales), [today's visits](https://coldflow.murte.dev/activity) or the [vans to load](https://coldflow.murte.dev/logistics) from there.
+**For the people who run the company, every page says the same three things**: what was done alone, what waits for a yes, what only a person can do. Marion sees the whole company, then opens the [finance desk](https://coldflow.murte.dev/office?desk=finance) or the [sales desk](https://coldflow.murte.dev/office?desk=sales) to see it as the person who approves.
 
 Everything around the visit draws on the same shared memory:
 
@@ -98,6 +102,10 @@ Everything around the visit draws on the same shared memory:
   </tr>
   <tr>
     <td width="50%"><a href="https://coldflow.murte.dev/activity"><img src="assets/readme/screen-activity.webp" width="100%" alt="Live map of Paris with the visits of the day and the decisions to take"></a><br><br><b><a href="https://coldflow.murte.dev/activity">Fewer wasted trips</a></b><br>The office sees repairs that may already be done, and visits worth grouping.</td>
+    <td width="50%"><a href="https://coldflow.murte.dev/logistics"><img src="assets/readme/screen-vans.webp" width="100%" alt="Load the vans: what is ready, what to take from a colleague, what to order, then the parts for each van"></a><br><br><b><a href="https://coldflow.murte.dev/logistics">The right part is in the van</a></b><br>The evening before, the parts to load are listed, each tied to its visit.</td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="https://coldflow.murte.dev/monday"><img src="assets/readme/screen-marion.webp" width="100%" alt="Marion's page in three columns: done by coldflow.ai, for you to approve, for you to do"></a><br><br><b><a href="https://coldflow.murte.dev/monday">Marion knows what to do on Monday</a></b><br>Three decisions only she can take, each with its amount and its calculation.</td>
     <td width="50%"><a href="https://coldflow.murte.dev/proof"><img src="assets/readme/screen-proof.webp" width="100%" alt="Proof page: 119 of 120 real Paris invoices reproduced to the euro"></a><br><br><b><a href="https://coldflow.murte.dev/proof">Numbers you can check</a></b><br>Press a button: real invoices are priced again in front of you.</td>
   </tr>
 </table>
@@ -183,8 +191,8 @@ flowchart LR
         H --> K
     end
     subgraph B["3. Build in parallel, in Claude Code"]
-        L["Lenny directs<br/>voice, phone assistant, replayed day,<br/>look and 3D machines"]
-        G["Greg directs<br/>billing engine, technician screen,<br/>live activity, office and Monday"]
+        L["Lenny directs<br/>voice, phone assistant, demo film,<br/>look and 3D machines"]
+        G["Greg directs<br/>billing engine, technician screen,<br/>live activity, office and Marion's page"]
     end
     subgraph V["4. Verify and ship"]
         I["300 real invoices<br/>priced again"]
@@ -219,7 +227,7 @@ flowchart LR
   <img src="assets/readme/title-architecture-light.svg" width="100%" alt="How it works">
 </picture>
 
-<img src="assets/readme/architecture.webp" width="100%" alt="How the product works. The technician speaks, Voxtral listens, Mistral Medium understands, the engine prices, the office approves. The customer calls, Voxtral listens and speaks, Mistral Medium answers with tools, code finds the slot and the parts, the office schedules.">
+<img src="assets/readme/architecture.webp" width="100%" alt="How the product works. The technician speaks, Voxtral listens, Mistral Medium understands, the engine prices, the office approves. The customer calls, Voxtral listens and speaks, Mistral Medium answers with tools, code finds the slot and the parts, the office books the visit.">
 
 **No amount ever comes from a model.** The AI fills in a strict form: machine, result, time, parts. Plain, tested code turns it into euros. If an answer cannot be trusted, the screen says so and offers to try again.
 
