@@ -2,7 +2,7 @@
 
 Issu de la liste de Lenny, des données, puis vérifié contre les demandes de Marion, du comité de direction et des équipes.
 
-**Une mémoire commune, et aucun outil à ouvrir : le travail arrive là où chacun est déjà.**
+**Une mémoire commune. Le technicien a un seul écran, « mon prochain arrêt ». Le bureau a une seule vue. Tous les autres gardent leurs habitudes.**
 
 **Règle d'automatisation** : l'outil prépare tout seul, un humain valide ce qui engage l'entreprise.
 L'envoi aux contacts du jeu de données est désactivé (contacts fictifs) et l'interface le dit clairement.
@@ -14,17 +14,20 @@ Marion a raison, et ses propres données le prouvent :
 - au SAV, **30 % des appels décrochés n'ont pas de motif** : « trop de clics » ;
 - à Lyon, les techniciens utilisent déjà WhatsApp sans qu'on le leur ait demandé.
 
-**Test à passer pour chaque fonction : la personne doit-elle ouvrir quelque chose de nouveau ? Si oui, on change la fonction.**
+Mais à Paris, **tous les techniciens utilisent l'appli terrain depuis juin 2025**, et les oublis de facture sont passés de 9,2 % à 1,6 %.
+Un outil s'ouvre quand il fait gagner du temps à celui qui l'utilise et qu'on en a besoin pour travailler.
+
+**Test à passer pour chaque écran : remplace-t-il quelque chose, et la personne en a-t-elle besoin pour finir sa journée ? Sinon, on l'enlève.**
 
 | Qui | Où il est déjà | Ce qui change pour lui | Ce qu'il arrête de faire |
 |---|---|---|---|
-| Technicien | Téléphone, WhatsApp | Un contact de plus, à qui il parle | Bon papier, compte rendu de 5 min, photos du vendredi |
+| Technicien | Téléphone | Un seul écran : son prochain arrêt, un gros bouton pour raconter | Bon papier ou appli actuelle, coups de fil au magasin, photos du vendredi |
 | Client | Téléphone, mail | On décroche et on lui donne son créneau | Rappeler |
-| Planificateur | Teams, téléphone | La tournée et les pièces reçues lui sont proposées | Chercher qui est dispo, répondre « il arrive quand ? » |
+| Planificateur, direction | Excel, tableau blanc, Teams | Une vue de toute l'activité, en direct : qui est où, ce qui bloque, ce qui est proposé | Chercher qui est dispo, répondre « il arrive quand ? » |
 | Assistante devis, comptable, recouvrement | Outlook | Des brouillons prêts, à envoyer | Rédiger une relance à la fois |
 | Marion | Outlook, 120 mails par jour | **Un message le lundi : où l'argent se perd, combien, quoi faire** | Consolider les chiffres |
 
-Le site web ne sert qu'à deux choses : traiter une exception, ouverte depuis un message, et laisser les juges essayer.
+La comptabilité reste dans Sage et EBP : elle n'est pas dans la vue d'activité.
 
 **Si le technicien oublie, c'est l'outil qui vient à lui.** Le planning est connu : une intervention finie sans compte rendu déclenche le soir même un message,
 « C'est fait chez Pizza Nino ? Raconte-moi. » C'est la réponse aux « bons qui ne reviennent jamais ».
@@ -37,7 +40,7 @@ Le site web ne sert qu'à deux choses : traiter une exception, ouverte depuis un
 |---|---|---|
 | Marion : « où on perd de l'argent, avec un chiffre, et ce que je fais lundi » | Message du lundi : trois montants, trois décisions | **Ajouté au socle** |
 | Marion : « l'IA fait le travail des deux personnes du plateau, je signe demain » | Le standard répond et prend les pannes | **Remonté de la dernière place au socle** |
-| Marion : « un énième outil que personne n'ouvre » | Voir ci-dessus | **Plan corrigé : plus d'application à adopter** |
+| Marion : « un énième outil que personne n'ouvre » | Un écran qui en remplace deux, le papier et l'appli actuelle | Couvert, si on tient la règle |
 | Comité : pertes chiffrées | Audit, 185 k€ par an prouvés | Couvert |
 | Comité : ce qui change dès janvier sans embaucher | Lyon d'abord, 18 techniciens | Couvert |
 | Comité : absorber Service client **et** devis | Standard, plus devis de remplacement préparés depuis la phrase du technicien | **Devis à ajouter après le socle** |
@@ -57,9 +60,9 @@ et 650 h de devis simples (25 par semaine × 30 min). Soit **environ 2 400 h par
 **Socle, la démo en dépend**
 | Module | Ce qu'il fait | Terminé quand |
 |---|---|---|
-| **1. Le technicien raconte** | Une note vocale. L'IA retrouve client, appareil et pièces ; le code applique grille, contrat et stock. Relance s'il oublie. Saisie manuelle possible au bureau. | Le vrai bon LY26-3228 passe de 86 € à 804,11 €, et un bon de Paris sous contrat donne le bon montant |
+| **1. Mon prochain arrêt** | L'écran du technicien : l'arrêt, ce qu'il faut savoir, un gros bouton pour raconter. L'IA retrouve client, appareil et pièces ; le code applique grille, contrat et stock. Scan du QR code et **une** proposition à faire au client. | Le vrai bon LY26-3228 passe de 86 € à 804,11 €, et un bon de Paris sous contrat donne le bon montant |
 | **2. Le standard répond** | « Il passe quand ? » : le vrai créneau. « Ma vitrine ne refroidit plus » : la demande est créée et les 3 pièces à charger sont choisies. | Les deux conversations marchent sur un client du planning, et l'agent passe la main quand il ne sait pas |
-| **3. Les tournées se regroupent** | Par quartier, date commune, pièces et compétences vérifiées, pièce arrivée signalée. Petite carte. | Les 190 interventions du 1er au 5 décembre sont placées et un regroupement peut être accepté |
+| **3. La vue d'activité** | Carte de la journée pour le planificateur et la direction. Regroupe les arrêts par quartier, vérifie pièces et compétences, signale la pièce arrivée. | Les 190 interventions du 1er au 5 décembre sont placées et un regroupement peut être accepté |
 | **4. Rien ne reste sans relance** | Impayés, devis et contrats : brouillons triés par euros en jeu, plus le message du lundi de Marion. | Approuver ou corriger change vraiment l'état, et chaque montant du message se vérifie |
 
 Si l'un des quatre prend du retard, on réduit le 3 à une liste, jamais le 1 ni le 2.
@@ -73,16 +76,73 @@ Si l'un des quatre prend du retard, on réduit le 3 à une liste, jamais le 1 ni
 | Dossier de recouvrement | Dernière étape : factures, bons, relances et décompte réunis. **Validation manuelle obligatoire.** |
 | Dossier pour Me Dorval | Encours par client et par ancienneté, échéances des contrats, deux agences réunies. |
 | Comptabilité | Un connecteur à part : il envoie la facture validée à Sage (Paris) ou EBP (Lyon). Aujourd'hui il produit un fichier prêt à importer ; le branchement réel est décrit plus bas. On ne dit jamais « connecté » tant qu'il ne l'est pas. |
-| Maquette 3D | Un écran mural toujours allumé à l'agence, que personne n'a besoin d'ouvrir. Forte pour la vidéo, inutile au quotidien : elle passe donc en dernier. |
+| WhatsApp | Une deuxième porte d'entrée pour raconter. Même moteur, même mémoire. |
+| Maquette 3D | La vue d'activité en volume, sur un écran mural. Forte pour la vidéo, elle passe en dernier. |
 
 **Si le temps le permet** : contrôles d'étanchéité, remplacement des machines usées.
 
-## Les canaux, en vrai et dans la démo
+## Application ou WhatsApp : tranché
 
-- **Cible** : WhatsApp pour les techniciens, téléphone pour les clients, Teams et Outlook au bureau.
-- **Pour la démo** : une page sans connexion où le juge parle au même moteur. On la présente comme un simulateur de conversation, sans prétendre que c'est WhatsApp.
-- **À tenter, 30 minutes maximum** : un vrai numéro de test WhatsApp sur le téléphone de Lenny ou Greg. Très fort sur scène. Sinon, on garde la page.
-- Teams et Outlook ne sont pas branchés : les brouillons se voient dans la page, et on le dit.
+**Une page web très simple pour le technicien. WhatsApp seulement pour raconter, en option.**
+
+Un fil WhatsApp est une suite de messages : la route, les pièces et les comptes rendus s'y mélangent, et l'information utile remonte hors de l'écran.
+Il peut afficher [trois boutons](https://developers.facebook.com/docs/whatsapp/cloud-api/messages/interactive-reply-buttons-messages/),
+[une liste de dix lignes](https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/interactive-list-messages.md) ou un lien,
+pas une route qui reste à jour. Plusieurs canaux voudraient dire plusieurs numéros à suivre : on recrée le problème.
+
+| | Page web | WhatsApp |
+|---|---|---|
+| Recevoir la route, les pièces, l'historique | **Oui** | Non |
+| Scanner une machine | **Oui**, l'appareil photo ouvre la page | Non |
+| Raconter l'intervention | Oui | **Oui**, pour qui préfère |
+| Être prévenu d'un oubli | Non | **Oui**, un seul message le soir |
+
+Un lien reçu une fois, posé sur l'écran d'accueil. Pas de magasin d'applications, pas de mot de passe.
+
+**Ce que l'écran montre, et rien d'autre** : l'arrêt en cours (client, adresse, machine, panne, pièces à prendre), un gros bouton « Raconter »,
+un bouton « Scanner ». En bas, le nombre d'arrêts restants. L'arrêt suivant s'affiche quand celui-ci est raconté : impossible d'oublier sans le voir.
+
+**La référence à Amazon** : une phrase dans le pitch, « comme un livreur, il ne voit que son prochain arrêt ». Pas plus. Amazon évoque aussi la surveillance
+des chauffeurs, à l'opposé des « 150 familles » de Marion. On ne montre donc ni chronomètre, ni score, ni classement des techniciens.
+
+**Démo** : la page marche en direct, sans connexion. Un vrai numéro de test WhatsApp se tente en 30 minutes maximum, après le socle.
+Teams et Outlook ne sont pas branchés : les brouillons se voient dans la page, et on le dit.
+
+## Le QR code sur chaque machine
+
+**Pourquoi** : 46 % des visites à Lyon et 5 % à Paris ne disent pas quelle machine a été réparée, soit 3 809 visites en un an. Sans machine, pas de garantie,
+pas de contrat vérifié, pas d'historique. 856 appareils n'ont même pas de date de mise en service.
+
+**Déploiement sans campagne** : des étiquettes déjà numérotées, toutes différentes, dans chaque camion. Le technicien en colle une à l'installation ou à sa prochaine visite,
+la scanne et choisit la machine. Au rythme actuel, au moins 44 % du parc est vu en un an, sans un seul déplacement de plus.
+
+| Qui scanne | Ce qu'il voit |
+|---|---|
+| Technicien | Historique, garantie restante, date d'installation, contrat, pièces les plus probables et où elles sont |
+| Client | « Signaler une panne sur cette machine » et la date du prochain passage. Aucune donnée interne, ni prix, ni autre client |
+
+Le code est un identifiant aléatoire, pas le numéro de l'appareil : on ne peut pas deviner celui du voisin.
+
+**En finale** : une étiquette collée sur une vraie machine de la salle, que le jury scanne avec son téléphone. Elle ouvre une machine du parc Brévane, en direct.
+
+## Le technicien repère, le bureau vend
+
+**Pourquoi** : les devis nés d'une intervention sont signés à **40 %, contre 33 %** pour les autres, et leur montant médian est de **7 573 €** contre environ 5 260 € pour une demande entrante.
+Pourtant, sur 26 292 visites terminées en un an, 275 seulement en ont déclenché un : **environ 1 %**. Corrélation, pas garantie.
+
+Sur les 190 visites du 1er au 5 décembre, **88 ont une bonne raison de proposer quelque chose**, sans compter les contrôles d'étanchéité :
+
+| Proposition | Quand | Visites |
+|---|---|---:|
+| Contrat | 3 pannes ou plus en un an, aucun contrat | 72 |
+| Remplacement | Machine de 10 ans ou plus, 3 pannes ou plus en un an | 13 |
+| Reprise de contrat | Contrat échu jamais renouvelé | 11 |
+| Contrôle d'étanchéité | Machine soumise, pas de contrôle récent chez nous | 62 |
+
+Règles :
+- **Une seule proposition par visite**, celle qui aide le plus le client, avec sa raison : « 4e panne en un an sur une machine de 15 ans ».
+- **Après la réparation**, jamais avant. Rien si le client a un litige ou attend depuis longtemps.
+- Le technicien touche « Intéressé », « Pas maintenant » ou l'ignore. Le bureau prépare le devis. Il n'a ni prix à négocier, ni objectif.
 
 ## Décisions
 

@@ -1,6 +1,6 @@
 # Pitch, vidéo et questions du jury
 
-Trame de départ, bâtie sur l'idée « aucun outil à ouvrir ». À ajuster une fois l'idée validée.
+Trame de départ, bâtie sur « mon prochain arrêt » et le QR code. À ajuster une fois l'idée validée.
 
 ## Pitch final : 3 minutes, en direct
 
@@ -8,7 +8,7 @@ Trame de départ, bâtie sur l'idée « aucun outil à ouvrir ». À ajuster une
 |---|---|---|
 | 0:00 - 0:25 | Le bon papier LY26-3228 | Un technicien change un compresseur à 718 €. Brévane envoie une facture de 86 €. |
 | 0:25 - 0:45 | Un seul chiffre | 185 k€ par an de travail fait et jamais facturé, dans une entreprise en sauvegarde qui ne peut ni recruter ni licencier. |
-| 0:45 - 1:30 | La conversation, en direct | « Je ne veux pas d'un énième outil que personne n'ouvre. » Alors il n'y a rien à ouvrir : le technicien raconte, la facture juste part en validation. |
+| 0:45 - 1:30 | Le QR code, puis l'écran du technicien | Le jury scanne l'étiquette avec son téléphone. Comme un livreur, le technicien ne voit que son prochain arrêt. Il raconte, la facture juste part en validation. |
 | 1:30 - 1:50 | Le standard | Un client demande « il passe quand ? », puis décrit une panne. Les pièces à charger sont déjà choisies. |
 | 1:50 - 2:15 | Le message du lundi | Marion lit trois montants et trois décisions. La facture qu'on vient de créer y figure. |
 | 2:15 - 2:35 | Diapo commerciale | Ce que Marion a lundi, notre coût face au prix, pourquoi elle signe. |
@@ -32,7 +32,9 @@ les juges notent la preuve, pas le montage.
 
 ## Questions probables
 
-- **Un outil de plus ?** Non. Le portail Premium a reçu 111 demandes en deux ans : on a retenu la leçon. Les techniciens parlent, le bureau reçoit des brouillons.
+- **Un outil de plus ?** Non, un de moins : il remplace le papier et l'appli actuelle. Le portail Premium, dont personne n'avait besoin, a reçu 111 demandes en deux ans. L'appli terrain, elle, est utilisée par tous à Paris.
+- **Vous surveillez les techniciens ?** Non. Ni chronomètre, ni score. On suit les interventions, pas les personnes.
+- **Coller 28 580 étiquettes ?** Personne ne se déplace pour ça. On étiquette à chaque visite, au moins 44 % du parc en un an.
 - **L'IA remplace-t-elle les deux embauches ?** Jusqu'à un poste et demi d'après notre estimation, et personne ne part. Elle passe la main dès qu'elle ne sait pas.
 - **Vos 185 k€ sont-ils réels ?** Ce sont les 12 derniers mois clos. Règles de la grille et des contrats rejouées sur les factures existantes, doublons retirés, factures sans référence rapprochées.
 - **Peut-on récupérer le passé ?** Pour l'essentiel non : la règle interne ferme la facturation après six semaines. On arrête la fuite.

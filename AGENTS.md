@@ -194,15 +194,16 @@ Nous n'avons que ces informations écrites, pas d'accès à l'appli elle-même.
 
 **Demande de Lenny** : unifier les deux agences (salariés, clients, factures), remplacer le papier, automatiser au maximum, empêcher les pertes,
 et tout montrer dans une visualisation 3D.
-**Une seule mémoire, aucun outil à ouvrir.** Modules, priorités et décisions : **[`docs/cahier-des-charges.md`](docs/cahier-des-charges.md)**, qui fait foi.
+**Une seule mémoire. Un écran pour le technicien, une vue pour le bureau.** Modules, priorités et décisions : **[`docs/cahier-des-charges.md`](docs/cahier-des-charges.md)**, qui fait foi.
 
 > **Règle numéro un, celle de Marion : « Je ne veux pas d'un énième outil que personne n'ouvre. »**
-> Personne n'a d'application à adopter. Le travail arrive dans WhatsApp, au téléphone, dans Teams et dans Outlook.
+> Chaque écran doit remplacer quelque chose et être utile pour finir sa journée. Sinon, on l'enlève.
 
-1. **Le terrain** : le technicien raconte à un contact de son téléphone. Il oublie ? On lui écrit le soir même.
+1. **Le terrain** : une page web, « mon prochain arrêt », avec un gros bouton pour raconter. Elle remplace le papier et l'appli de Paris.
+   Il scanne le QR code de la machine et reçoit **une** proposition à faire au client. WhatsApp reste une option, pour raconter seulement.
 2. **Le standard** : il répond aux clients, donne le créneau, prend les pannes et prévoit les pièces.
    C'est la condition de Marion : « si l'IA fait le travail des deux personnes, je signe demain ».
-3. **Le bureau** : factures, relances et devis arrivent en brouillon, un humain valide.
+3. **Le bureau** : une vue d'activité en direct (carte, blocages, regroupements), hors comptabilité. Factures, relances et devis arrivent en brouillon, un humain valide.
 4. **Marion** : un message le lundi. Où l'argent se perd, combien, quoi faire.
 
 La maquette 3D reste une idée d'écran mural pour la vidéo, après tout le reste.
@@ -256,7 +257,7 @@ l'autre sur le standard, les tournées et la direction visuelle, avec un format 
 | `ORCHESTRATION.md` | Notre façon de travailler avec l'IA, schéma et journal |
 | `docs/cahier-des-charges.md` | Modules, priorités, décisions et détails cachés |
 | `docs/pitch-et-video.md` | Trame du pitch de 3 min, de la vidéo et questions probables du jury |
-| `scripts/audit_donnees.py`, `audit_leviers.py`, `charge_standard.py` | Tous les chiffres de la section 6 |
+| `scripts/audit_donnees.py`, `audit_leviers.py`, `charge_standard.py`, `qr_et_ventes.py` | Tous les chiffres de la section 6 |
 | `scripts/check_submission.py` | Contrôle avant dépôt |
 | `examples/load_data.py` | Lecture des fichiers sans dépendance |
 | `data/SCHEMA.json` | Colonnes, formats et traductions |
