@@ -4,22 +4,28 @@ import Image from "next/image";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { machineView } from "@/components/technician/build";
-import { PrintButton } from "@/components/technician/PrintButton";
+import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { Tag } from "@/components/ui/Tag";
 import { allStops, getCustomer, getMachine, getTechnician } from "@/lib/data";
 import type { Machine } from "@/lib/types";
+import { GOOD_MODELS } from "./good-models";
+import { PrintAll } from "./PrintAll";
 
 export const metadata: Metadata = { title: "Machine labels · coldflow.ai" };
 
+/** A number from 0 to n - 1, drawn on the server for each visit: the page is rendered on demand. */
+const draw = (n: number) => Math.floor(Math.random() * n);
+
+const qr = (url: string) => QRCode.toString(url, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#0b1418", light: "#ffffff" } });
+
 /**
- * One label per machine visited this week, or on one technician's route: stuck on during the visit, no extra trip.
- * On screen they are stickers on a Snow sheet, the first one larger to be scanned. On paper every `print:` class
- * brings back the plain sheet: two columns, dashed cutting lines, black on white, no shadow.
+ * On screen: one sticker, large, for a machine drawn at random among those whose 3D model looks finished, and "Another machine".
+ * On paper: the plain sheet as before, one label per machine visited this week (or on one technician's route),
+ * two columns, dashed cutting lines, black on white.
  */
-export default async function LabelsPage({ searchParams }: { searchParams: Promise<{ technician?: string }> }) {
-  const { technician: technicianId } = await searchParams;
+export default async function LabelsPage({ searchParams }: { searchParams: Promise<{ technician?: string; pick?: string }> }) {
+  const { technician: technicianId, pick } = await searchParams;
   const technician = technicianId ? getTechnician(technicianId) : null;
   const machines = new Map<string, Machine>();
   for (const stop of allStops().sort((a, b) => a.date.localeCompare(b.date) || a.slot.localeCompare(b.slot))) {
@@ -35,66 +41,92 @@ export default async function LabelsPage({ searchParams }: { searchParams: Promi
       machine,
       view: machineView(machine),
       customer: getCustomer(machine.customerId)?.name ?? "",
-      svg: await QRCode.toString(`${origin}/m/${machine.token}`, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#0b1418", light: "#ffffff" } }),
+      svg: await qr(`${origin}/m/${machine.token}`),
     })),
   );
 
+  // The one shown on screen: chosen by `pick`, else at random, among the machines whose model looks finished.
+  const pool = labels.filter(({ machine }) => GOOD_MODELS.has(machine.type));
+  const wanted = pick !== undefined && /^\d+$/.test(pick) ? Number(pick) : null;
+  const shown = pool.length === 0 ? null : wanted !== null ? wanted % pool.length : draw(pool.length);
+  const one = shown === null ? null : pool[shown]!;
+  const another = pool.length > 1 && shown !== null ? (shown + 1 + draw(pool.length - 1)) % pool.length : null;
+  const query = (index: number) => `/labels?${new URLSearchParams({ ...(technician ? { technician: technician.id } : {}), pick: String(index) })}`;
+
   return (
-    <div className="min-h-dvh bg-surface print:bg-page">
+    <div className="min-h-dvh print:bg-page">
       <div className="print:hidden">
         <PageHeader>
-          <PrintButton />
+          <PrintAll count={labels.length} />
         </PageHeader>
-        <div className="flex flex-col gap-3 px-5 pt-4 pb-8 sm:px-8">
-          <h1 className="text-4xl font-medium tracking-tight sm:text-5xl">Scan one with your phone</h1>
-          <p className="max-w-2xl text-lg text-pretty text-muted">
-            It opens the machine&apos;s page, as it would for a customer.{" "}
-            {technician ? `${labels.length} labels for ${technician.firstName} ${technician.lastName}'s route this week.` : `${labels.length} labels for the machines visited this week.`} Stick one on each machine during the visit.
-          </p>
-        </div>
-      </div>
-      <main className="grid grid-cols-2 gap-4 px-5 pb-12 sm:grid-cols-3 sm:gap-5 sm:px-8 lg:grid-cols-5 xl:grid-cols-6 print:grid-cols-2 print:gap-0 print:p-0">
-        {labels.map(({ machine, view, customer, svg }, i) => {
-          const first = i === 0;
-          return (
-            <article
-              key={machine.id}
-              className={`card relative flex break-inside-avoid flex-col items-center gap-3 p-4 text-center print:col-span-1 print:row-span-1 print:gap-4 print:rounded-none print:border-dashed print:border-muted print:p-6 print:shadow-none ${first ? "col-span-2 row-span-2 justify-center gap-4 p-6 shadow-float sm:p-8" : ""}`}
-            >
-              {first && (
-                <Tag tone="live" icon="scan" className="print:hidden">
-                  Try this one
-                </Tag>
-              )}
-              <Image src="/brand/mark.svg" alt="" width={36} height={36} unoptimized className={first ? "" : "hidden print:block"} />
-              <div className={`w-full rounded-block border border-line bg-page print:max-w-52 print:border-0 print:p-0 ${first ? "max-w-72 p-5" : "max-w-40 p-3"}`} dangerouslySetInnerHTML={{ __html: svg }} />
-              <div className={`flex-col gap-1 print:flex ${first ? "flex" : "hidden"}`}>
+        <main className="mx-auto grid w-full max-w-5xl items-center justify-items-center gap-6 px-5 pt-2 pb-16 text-center md:grid-cols-[1fr_auto] md:gap-x-10 md:text-left lg:gap-x-16">
+          <div className="flex flex-col items-center gap-3 md:col-start-1 md:row-start-1 md:items-start md:self-end md:justify-self-start">
+            <h1 className="text-4xl font-medium tracking-tight text-balance sm:text-5xl">Scan it with your phone</h1>
+            <p className="max-w-md text-lg text-pretty text-muted">It opens this machine&apos;s page, as it would for a customer.</p>
+          </div>
+          {one ? (
+            <article className="card flex w-full max-w-sm flex-col items-center gap-5 p-6 text-center shadow-float sm:p-8 md:col-start-2 md:row-span-2 md:row-start-1">
+              <Image src="/brand/mark.svg" alt="" width={36} height={36} unoptimized />
+              <div
+                role="img"
+                aria-label={`QR code for the ${one.view.name.en} ${one.view.brand} at ${one.customer}`}
+                className="w-full max-w-64 rounded-block border border-line bg-page p-5"
+                dangerouslySetInnerHTML={{ __html: one.svg }}
+              />
+              <div className="flex flex-col gap-1">
                 <p className="text-2xl leading-tight font-medium tracking-tight text-balance">Trouble with this machine? Scan me.</p>
                 <p lang="fr" className="text-lg text-balance">
                   Un souci avec cette machine ? Scannez-moi.
                 </p>
               </div>
-              <p className="hidden text-base text-muted print:block">
-                {view.name.en} {view.brand} · {customer}
-              </p>
-              <p className="flex flex-col print:hidden">
-                <span className={`font-medium text-pretty ${first ? "text-lg" : ""}`}>
-                  {view.name.en} {view.brand}
+              <p className="flex w-full flex-col border-t border-line pt-4">
+                <span className="text-lg font-medium text-pretty">
+                  {one.view.name.en} {one.view.brand}
                 </span>
-                <span className="text-sm text-pretty text-muted">{customer}</span>
+                <span className="text-base text-pretty text-muted">{one.customer}</span>
               </p>
+            </article>
+          ) : (
+            <p className="text-lg">No machine to label{technician ? ` on ${technician.firstName}'s route` : ""} this week.</p>
+          )}
+          <div className="flex flex-col items-center gap-2 md:col-start-1 md:row-start-2 md:items-start md:self-start md:justify-self-start md:-ml-1">
+            {another !== null && (
+              <ButtonLink href={query(another)} scroll={false}>
+                <Icon name="rotate" />
+                Another machine
+              </ButtonLink>
+            )}
+            {one && (
               <Link
-                href={`/m/${machine.token}`}
-                aria-label={`Open the page of this label: ${view.name.en} ${view.brand}, ${customer}`}
-                className="press mt-auto inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm text-live underline-offset-4 hover:bg-live-soft hover:underline print:hidden"
+                href={`/m/${one.machine.token}`}
+                className="press inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-base text-live underline-offset-4 hover:bg-live-soft hover:underline"
               >
-                Open
+                No phone at hand? Open its page
                 <Icon name="arrow" size={18} />
               </Link>
-            </article>
-          );
-        })}
-      </main>
+            )}
+          </div>
+        </main>
+      </div>
+
+      {/* The full sheet, on paper only, as it was printed before. */}
+      <div className="hidden print:grid print:grid-cols-2">
+        {labels.map(({ machine, view, customer, svg }) => (
+          <article key={machine.id} className="flex break-inside-avoid flex-col items-center gap-4 rounded-none border border-dashed border-muted p-6 text-center">
+            <Image src="/brand/mark.svg" alt="" width={36} height={36} unoptimized />
+            <div className="w-full max-w-52" dangerouslySetInnerHTML={{ __html: svg }} />
+            <div className="flex flex-col gap-1">
+              <p className="text-2xl leading-tight font-medium tracking-tight text-balance">Trouble with this machine? Scan me.</p>
+              <p lang="fr" className="text-lg text-balance">
+                Un souci avec cette machine ? Scannez-moi.
+              </p>
+            </div>
+            <p className="text-base text-muted">
+              {view.name.en} {view.brand} · {customer}
+            </p>
+          </article>
+        ))}
+      </div>
     </div>
   );
 }
