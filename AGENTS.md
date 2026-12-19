@@ -106,7 +106,7 @@ Details and decisions: [`docs/product-spec.md`](docs/product-spec.md). Technical
 **Product**: Paris **and** Lyon. No login. A text input whenever there is a microphone. No dead button, no fake loading, no invented figure: unfinished things leave the screen.
 No raw code on screen (`piece_a_commander`, `null`, `411LY0580`): human words. A failed AI answer is visible and recoverable, never quietly replaced.
 
-**Design**: one strong direction from `docs/moodboard/`, one primary action per screen. Avoid purple gradients, neon on black, widget grids, emojis in headings, template looks.
+**Design**: the product is called **coldflow.ai**. Before any screen, slide or video frame, read the settled direction in [`docs/moodboard/README.md`](docs/moodboard/README.md): logo, colours, type, rules. One primary action per screen. Avoid purple gradients, neon on black, widget grids, emojis in headings, template looks.
 Check at 1440×900, 1020×800, 768×1024 and 390×844.
 
 **Interface text**: simple, clear and intuitive like a consumer app, or minimal. Say what the screen or button does. Never list features or copy this document.
@@ -132,7 +132,9 @@ Full rules: [`CONTRIBUTING.md`](CONTRIBUTING.md). In short:
 | `docs/pitch-and-video.md` | Pitch, video and jury questions |
 | `ORCHESTRATION.md` | How we work with AI, diagram and journal |
 | `scripts/` | Analysis behind the figures, data preparation, submission check |
-| `app/`, `lib/`, `tests/` | The application |
+| `docs/moodboard/` | **Visual direction: name, logo, colours, type, rules** |
+| `public/brand/` | Logo, snowflake, icon and cover, in SVG and PNG, built by `scripts/build_brand_assets.py` |
+| `app/`, `components/`, `lib/`, `tests/` | The application |
 | `app-data/` | Files the app reads, built by `scripts/build_app_data.py`. Never edit by hand |
 | `data/` | Original exports. `SCHEMA.json` describes the columns, `context-en/` holds memos and interviews in English |
 | `docs/organizers/` | Official rules: they win in case of doubt |
