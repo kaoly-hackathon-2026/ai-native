@@ -61,7 +61,7 @@ export function ProofRun({ children }: { children: ReactNode }) {
                 <span className="text-lg font-medium">checks pass</span>
               </p>
               <p className="text-sm text-muted">
-                Ran on the server at {time(result.ranAt)}, in {result.ms} ms.
+                Ran on the server on {time(result.ranAt)}, in {result.ms} ms.
               </p>
             </div>
           ) : (
