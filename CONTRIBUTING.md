@@ -10,6 +10,18 @@
 4. Review: the other teammate has a look at anything touching `lib/types.ts`, money, security or shared styles. Otherwise the author merges once CI is green.
 5. **Squash and merge**, then delete the branch. The pull request title becomes the commit on `main`.
 
+## Going live
+
+The live site is **https://coldflow.murte.dev**. While the repo is private, Vercel cannot follow it: after a merge, Lenny's session runs, on an up-to-date `main`:
+
+```bash
+npx vercel deploy --prod --yes
+```
+
+Once the repo is public, it can be connected to Vercel so every merge deploys by itself.
+
+## Several sessions
+
 Two sessions on one computer each need their own folder:
 `git worktree add ../ai-native-voice -b feat/voice origin/main`
 
