@@ -51,7 +51,7 @@ Open **[Live App URL](https://your-live-app.example.com)** and try this exact 3-
 
 ## 5. Mandatory AI Workflow Visual Flowchart (10 Points)
 
-*Required for scoring! Show HOW your team researched, designed, built, and verified this project with AI (models, swarms/orchestration, research pipeline, coding & QA loop). **No raw prompts needed** — clarity and engineering judgment win. See [`exemples-schema-ia.md`](./exemples-schema-ia.md) for examples.*
+*Required for scoring! Show HOW your team researched, designed, built, and verified this project with AI (models, swarms/orchestration, research pipeline, coding & QA loop). **No raw prompts needed** — clarity and engineering judgment win. See [`ai-workflow-examples.md`](./ai-workflow-examples.md) for examples.*
 
 ```mermaid
 flowchart LR

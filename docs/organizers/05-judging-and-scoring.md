@@ -65,7 +65,7 @@ To keep judging fair and fast across 40–50 teams, the following trigger immedi
 - **Hour 1:** Deploy your live cloud URL immediately so you never face a `17:25` deploy panic.
 - **Hours 2–5:** Build the core end-to-end live loop on real Brévane data — make the "aha!" moment unforgettable for a non-technical French user or SMB CEO.
 - **Hour 6:** Verify every edge case in an incognito browser, draw your clean **AI Workflow Visual Flowchart** (Mermaid/SVG/image), and prepare your crisp ~2-minute demo link.
-- **17:15:** Fill out [`CASE-STUDY-TEMPLATE.md`](./modele-readme.md) as your `README.md`, test every link publicly, and submit on BuilderBase before `17:30`.
+- **17:15:** Fill out [`CASE-STUDY-TEMPLATE.md`](./readme-template.md) as your `README.md`, test every link publicly, and submit on BuilderBase before `17:30`.
 
 ---
 

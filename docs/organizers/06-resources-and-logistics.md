@@ -90,4 +90,4 @@ This repository includes root [`AGENTS.md`](../../AGENTS.md) and 4 auto-discover
 
 ---
 
-**Templates:** [Case Study `README` Template →](./modele-readme.md) · [AI Workflow Flowchart Examples →](./exemples-schema-ia.md)
+**Templates:** [Case Study `README` Template →](./readme-template.md) · [AI Workflow Flowchart Examples →](./ai-workflow-examples.md)

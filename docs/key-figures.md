@@ -1,0 +1,112 @@
+# Key figures
+
+Single reference for the pitch, the video, the README and the interface, most important first.
+Everything comes from Brévane's exports unless stated otherwise. **Never round up, never invent another one.**
+
+**Reliability**: ✅ measured · 🟡 measured, say it with its caveat · 🔶 our estimate or assumption
+
+## 1. The five to remember
+
+| # | Figure | Ready-to-say line | What it supports | | Source |
+|---|---|---|---|---|---|
+| 1 | **€718 fitted, €86 billed** | "A technician replaces a €718 compressor. Brévane sends an €86 invoice." Job LY26-3228, Self Les Glycines Nord 46; €804.11 excl. VAT was owed | Report by voice | ✅ | `audit_losses.py` |
+| 2 | **€185k a year** | "€185,000 of finished work never gets billed, every year." Lyon 74, Paris 48, forgotten parts 63 | The whole project | ✅ | `audit_levers.py`, H |
+| 3 | **46% of Lyon visits** | "In Lyon, almost one visit in two does not say which machine was repaired." Paris: 5%. Total: 3,809 visits a year | QR code on every machine | ✅ | `qr_and_sales.py` |
+| 4 | **68%** | "Two times out of three, the customer's own words are enough to predict the right part." In our top 3, on 1,535 breakdowns stuck for a missing part that the model had never seen | Phone assistant, parts to load | 🟡 synthetic data, and the part must be in stock | `predict_part.py` |
+| 5 | **9.2% → 1.6%** | "When Paris moved from paper to an app, forgotten invoices fell more than fivefold." | "Technicians do use a tool that helps them" | 🟡 before/after, other causes possible | `audit_levers.py`, A |
+
+## 2. By product idea
+
+### Technician screen
+| Figure | What to say | | Source |
+|---|---|---|---|
+| 1 day vs 15-16 days | Median time from visit to invoice, Paris app vs Lyon paper | ✅ | `audit_losses.py`, 3 |
+| 600 jobs, €121k | Part written down by the technician, missing from the invoice, Lyon, 22.5 months | ✅ | `audit_losses.py`, 4b |
+| 8.6% | Billable visits never invoiced in Lyon | ✅ | `audit_levers.py`, A |
+| 22% | Lyon jobs signed with initials shared by two technicians | ✅ | `audit_levers.py`, G |
+| 111 requests in 24 months, under 0.5% | Use of the Paris customer portal: "yet another tool nobody opens" | ✅ | `interventions_idf.csv`, `canal` |
+| 30% | Answered after-sales calls with no reason logged: "too many clicks" | ✅ | `call_center_load.py` |
+
+### QR code
+| Figure | What to say | | Source |
+|---|---|---|---|
+| 44% of machines | Seen within 12 months, so labelled with no extra trip. A minimum: 46% of Lyon visits are not linked to a machine | ✅ | `qr_and_sales.py` |
+| 28,580 machines, 856 with no installation date | No date, no verifiable warranty | ✅ | `qr_and_sales.py` |
+| 96% | Customers with two machines or more: knowing which one matters | ✅ | `qr_and_sales.py` |
+
+### The technician spots, the office sells
+| Figure | What to say | | Source |
+|---|---|---|---|
+| **40% vs 33%** | Quotes born from a visit are signed more often | 🟡 correlation | `qr_and_sales.py` |
+| **1 visit in 100** | 275 quotes for 26,292 completed visits in a year | ✅ | `qr_and_sales.py` |
+| 88 of 190 visits | Have a good reason to suggest something, 1-5 December, leak checks excluded | ✅ by our rules | `qr_and_sales.py` |
+| €7,573 vs about €5,260 | Median quote born from a visit, vs an inbound request | 🟡 correlation | `qr_and_sales.py` |
+| 671 machines | 3+ breakdowns in a year, median age 15. 420 sit with customers who got no works quote | ✅ | `hidden_findings.py`, 4 |
+
+### Phone assistant
+| Figure | What to say | | Source |
+|---|---|---|---|
+| **32%** | Calls lost on Mondays from 8 to 10 am, 15% on average | ✅ | `audit_losses.py`, 10 |
+| **31 December** | The call centre's temp leaves; renewal was refused | ✅ | email "Recrutements plateau et ADV : refusés" |
+| 41% | "When is the technician coming?" among calls with a specific reason | 🟡 excludes "other" and blanks | `call_center_load.py` |
+| 44% | Lost calls followed by another call within the hour | ✅ | `call_center_load.py` |
+| Up to 1.5 jobs | About 2,400 hours a year. Marion asks for two: say so | 🔶 durations declared in interviews | `call_center_load.py`, interviews |
+| 73% vs 15% | Right part in the top 3, all part breakdowns, vs always suggesting the most common | 🟡 synthetic data | `predict_part.py` |
+
+### Routes and parts
+| Figure | What to say | | Source |
+|---|---|---|---|
+| **17 of 43** | Visits "waiting for a part" that is already in the warehouse, 6 of them urgent | ✅ 1 December snapshot | `hidden_findings.py`, 1 |
+| **80%** | Visits in a postcode another technician visits the same day | ✅ | `hidden_findings.py`, 2 |
+| 175 of 190 | Stops this week that share their postcode with another | ✅ | `hidden_findings.py`, 2 |
+| 1 in 4 | Breakdown visits stopped by a missing part. Fixed first time: 69% Paris, 68% Lyon | ✅ | `audit_losses.py`, 4 |
+| 5,705 return visits, €285k | Time spent on returns per year, at most €103k avoidable | 🟡 time, not cash | `audit_levers.py`, B |
+| 26 of 378 references | Cover half of the missing parts | ✅ | `audit_losses.py`, 4 |
+
+### Follow-ups and contracts
+| Figure | What to say | | Source |
+|---|---|---|---|
+| **€804k incl. VAT** | Overdue invoices with no recorded reminder, out of €1.94M overdue | ✅ cash, not profit | `audit_levers.py`, D |
+| **0 follow-ups** | Found in 1,946 emails sent from the quotes mailbox | 🟡 emails only | `hidden_findings.py`, 5 |
+| €12.5M | Unanswered quotes in 12 months | 🟡 quoted, not lost | `audit_levers.py`, F |
+| 42% vs 24% | Quotes signed when sent within 2 days vs after 20 days | 🟡 correlation | `audit_losses.py`, 7 |
+| 80 contracts, €106k a year | Expire within 90 days | ✅ | `audit_losses.py`, 6 |
+| 131 contracts, €131k a year | Paris contracts without a single preventive visit in a year | ✅ | `hidden_findings.py`, 3 |
+| 38% vs 91% | Lapsed vs renewed contracts with a proposal found by email | 🟡 emails only | `audit_levers.py`, E |
+
+### Warranties and checks
+| Figure | What to say | | Source |
+|---|---|---|---|
+| 70% | Eligible warranties never claimed: 161 of 230, €37k in two years | ✅ | `audit_losses.py`, 5 |
+| 18 cases, €4.7k | Still within the 60-day window | ✅ | `audit_losses.py`, 5 |
+| €501k a year | Theoretical market for leak checks without a contract | 🔶 ceiling, never a gain | `audit_losses.py`, 9 |
+
+## 3. Company context
+
+- 150 staff, 5,259 customers, 62 vans, 2 branches never merged (organizers).
+- 2025: €13.08M revenue, **−€410k**. 2026 forecast: €14.15M, **−€660k**.
+- From 2024 to 2026 revenue grows by €1.94M and costs by €2.09M: **the more Brévane sells, the more it loses**.
+- Marion's target: €1M better result per year. No hiring, no firing, under €10k capex without approval.
+- Our answer: **€185k proven, about €590k** with cautious assumptions 🔶. We do not promise the million.
+- The current app costs €39 per technician per month: €2,418 a month for 62 technicians at the same assumed price 🔶.
+
+## 4. What people say vs what the data shows
+
+| They say | The data says |
+|---|---|
+| Marion: "we bill everything we do" | €185k a year is not |
+| Scheduler: "9 breakdowns out of 10 fixed first time" | 69% |
+| Sales: "quotes go out in 48 hours" | 5 to 7 days, median |
+| Lyon: "half as many returns as Paris" | Same first-visit fix rate |
+
+## 5. Do not use
+
+| Figure | Why |
+|---|---|
+| €14.2M and −€410k in the same year (slides) | The accounts disagree: two years mixed up |
+| €250k or €473k lost per year | €473k covers 22.5 months, partly before the Paris app |
+| €437k or €635k not billed | Gross, before matching invoices without a reference |
+| "50% of Lyon visits" | It is 46% |
+| €565k of late-payment fees | Theoretical and harsh on customers |
+| Hours or kilometres saved by routing | Not measurable in this data |
+| "AI replaces two people" | Our estimate is 1.5 jobs at most, and nobody leaves |

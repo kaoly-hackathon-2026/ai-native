@@ -39,7 +39,7 @@ Choose whichever format communicates your product fastest and clearest:
 
 > **What we grade:** Clarity of the idea, ambition of the vision, and real proof that your hosted software runs on Brévane's data — **NOT** agency video editing or marketing polish.
 
-Use [`templates/CASE-STUDY-TEMPLATE.md`](./modele-readme.md) as your `README.md` starter so judges find every link in 5 seconds.
+Use [`templates/CASE-STUDY-TEMPLATE.md`](./readme-template.md) as your `README.md` starter so judges find every link in 5 seconds.
 
 ---
 
@@ -53,7 +53,7 @@ Every team must include a **clear visual flowchart diagram** in their repository
 
 **What we do NOT want:** Raw prompt dumps or chat transcripts. You do **not** need to paste prompts. The clearer, more honest, and more thoughtful your AI engineering architecture diagram, the higher your score.
 
-See concrete copy-and-adapt examples in [`templates/AI-WORKFLOW-FLOWCHART-EXAMPLE.md`](./exemples-schema-ia.md).
+See concrete copy-and-adapt examples in [`templates/AI-WORKFLOW-FLOWCHART-EXAMPLE.md`](./ai-workflow-examples.md).
 
 ---
 
