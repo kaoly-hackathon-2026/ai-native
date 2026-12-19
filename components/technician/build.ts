@@ -124,10 +124,12 @@ export function customerMachineView(machine: Machine): CustomerMachineView {
   const next = allStops()
     .filter((stop) => stop.machineId === machine.id && stop.date >= TODAY)
     .sort((a, b) => a.date.localeCompare(b.date) || a.slot.localeCompare(b.slot))[0];
+  const last = visitsOfMachine(machine.id).find((visit) => visit.date && visit.date <= TODAY);
   return {
     machine: machineView(machine),
     customer: getCustomer(machine.customerId)?.name ?? "",
     nextVisit: next ? { date: next.date, slot: next.slot } : null,
+    lastVisit: last?.date ? { date: last.date, outcome: OUTCOME[last.outcome] } : null,
   };
 }
 
