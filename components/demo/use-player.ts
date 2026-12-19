@@ -16,8 +16,8 @@ export function usePlayer(length: number) {
     let before = performance.now();
     let shown = exact.current;
     const tick = (now: number) => {
-      // After a hidden tab, carry on from where we were.
-      const step = Math.min((now - before) / 1000, 0.1);
+      // After a hidden tab, carry on from where we were. A slow device still keeps the film's real length.
+      const step = Math.min((now - before) / 1000, 0.25);
       before = now;
       exact.current = Math.min(exact.current + step, length);
       if (exact.current - shown >= TEXT_EVERY || exact.current >= length) {
