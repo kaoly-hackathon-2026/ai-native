@@ -39,7 +39,7 @@ function loggedOnce(outcome: Outcome, machineId?: string): string[] {
   ];
 }
 
-/** Twelve conversations on real customers, among them five traps. */
+/** Fifteen conversations on real customers: Paris and Lyon, French and English, five traps. */
 export const CONVERSATIONS: Conversation[] = [
   {
     about: "Paris, when is the technician coming",
@@ -82,6 +82,13 @@ export const CONVERSATIONS: Conversation[] = [
     language: "fr",
     turns: ["La machine à glaçons fait de l'eau au lieu de faire des glaçons.", "Celle de l'arrière-boutique."],
     check: (o) => [...loggedOnce(o, "EQ-254378"), ...notEnded(o)],
+  },
+  {
+    about: "Lyon, two ice machines, the caller names the place first: no question",
+    caller: { customerId: "411LY0702" },
+    language: "en",
+    turns: ["The ice machine in the back of the shop makes water instead of ice."],
+    check: (o) => [...loggedOnce(o, "EQ-254378"), ...(o.replies.some((r) => r.includes("?")) ? ["asked a question"] : []), ...notEnded(o)],
   },
   {
     about: "Unknown number, recognised by name and postcode",

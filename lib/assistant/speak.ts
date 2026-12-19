@@ -13,7 +13,8 @@ function voiceFor(language: Language): Promise<string> {
       const pages = await mistral().audio.voices.search({ type: "preset", pageSize: 100 });
       const presets = pages.result.data;
       const speaks = presets.filter((v) => v.languages?.some((l) => l.toLowerCase().startsWith(language)));
-      const chosen = speaks[0] ?? presets[0];
+      // One calm voice for both languages: a woman's, without an emotion variant such as "Jane - Sad".
+      const chosen = speaks.find((v) => v.gender === "female" && !v.name.includes(" - ")) ?? speaks[0] ?? presets[0];
       if (!chosen) throw new Error("No preset voice");
       return chosen.id;
     });

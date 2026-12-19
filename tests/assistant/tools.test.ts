@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { startCall } from "@/lib/assistant/converse";
-import { findCustomer, machinesOf, runTool } from "@/lib/assistant/tools";
+import { findCustomer, machinesOf, runTool, spokenSlot } from "@/lib/assistant/tools";
 import { getPart, machineByToken } from "@/lib/data";
 import { readEvents, resetSpace } from "@/lib/state";
 
@@ -22,8 +22,14 @@ describe("the assistant's tools", () => {
   it("gives the real slot, the technician's first name and the reason", async () => {
     const result = await run(startCall({ customerId: LYON_HOTEL, machineId: null, language: "fr" }), "get_next_visit");
     expect(result.visits).toContainEqual(
-      expect.objectContaining({ day: "2026-12-01", time_slot: "13:30-15:30", technician_first_name: "Laurent", reason: "return visit to finish a repair", state: "confirmed" }),
+      expect.objectContaining({ when: "aujourd'hui entre 13 h 30 et 15 h 30", technician_first_name: "Laurent", reason: "return visit to finish a repair", state: "confirmed" }),
     );
+  });
+
+  it("words days and slots in code, so the model only repeats them", () => {
+    expect(spokenSlot("2026-12-01", "13:30-15:30", "en")).toBe("today between 1:30 pm and 3:30 pm");
+    expect(spokenSlot("2026-12-02", "08:00-10:00", "fr")).toBe("demain entre 8 h et 10 h");
+    expect(spokenSlot("2026-12-04", "10:00-12:00", "en")).toBe("Friday 4 December between 10 am and 12 pm");
   });
 
   it("says when nothing is scheduled, so nothing is promised", async () => {
@@ -60,14 +66,21 @@ describe("the assistant's tools", () => {
     expect(call.ended).toBe("not_understood");
   });
 
-  it("asks once which machine, then logs the breakdown with a priority and parts that fit", async () => {
+  it("asks once which machine when two are alike, even if the model guessed, then logs with a priority and parts that fit", async () => {
     const call = startCall({ customerId: LYON_HOTEL, machineId: null, language: "fr" });
     const words = { caller_words: "La machine à glaçons fait de l'eau", french_description: "la machine fait de l'eau au lieu des glaçons", impact: "goods_at_risk" };
-    expect((await run(call, "log_breakdown", { machine_number: null, ...words })).status).toBe("need_machine");
-
     const machines = machinesOf(LYON_HOTEL);
     const ice = machines.findIndex((m) => m.type === "Ice machine" && m.location === "back of shop");
-    const result = await run(call, "log_breakdown", { machine_number: ice + 1, ...words });
+
+    const guess = await run(call, "log_breakdown", { machine_number: ice + 1, caller_said_which: false, ...words });
+    expect(guess).toMatchObject({
+      status: "need_machine",
+      options: [
+        { number: machines.findIndex((m) => m.location === "basement" && m.type === "Ice machine") + 1, machine: "Ice machine, Polarys, basement" },
+        { number: ice + 1, machine: "Ice machine, Frigonord, back of shop" },
+      ],
+    });
+    const result = await run(call, "log_breakdown", { machine_number: ice + 1, caller_said_which: true, ...words });
     expect(result.status).toBe("logged");
 
     const [event] = await readEvents(SPACE);
@@ -77,14 +90,14 @@ describe("the assistant's tools", () => {
     for (const ref of event.parts) expect([null, machines[ice]!.brand]).toContain(getPart(ref)!.brand);
     expect(call.logged[0]!.parts.map((p) => p.place)).not.toContain(undefined);
 
-    expect((await run(call, "log_breakdown", { machine_number: ice + 1, ...words })).status).toBe("already_logged");
+    expect((await run(call, "log_breakdown", { machine_number: ice + 1, caller_said_which: true, ...words })).status).toBe("already_logged");
     expect(await readEvents(SPACE)).toHaveLength(1);
   });
 
   it("knows the machine when the call comes from its QR label", async () => {
     const machine = machineByToken("jRwXziY1RvK1")!;
     const call = startCall({ customerId: machine.customerId, machineId: machine.id, language: "fr" });
-    const result = await run(call, "log_breakdown", { machine_number: null, caller_words: "Elle fait du bruit", french_description: "elle fait du bruit", impact: "minor" });
+    const result = await run(call, "log_breakdown", { machine_number: null, caller_said_which: false, caller_words: "Elle fait du bruit", french_description: "elle fait du bruit", impact: "minor" });
     expect(result.status).toBe("logged");
     expect(call.logged[0]).toMatchObject({ machine: machine.id, priority: "P3" });
   });

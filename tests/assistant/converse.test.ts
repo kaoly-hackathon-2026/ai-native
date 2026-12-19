@@ -56,7 +56,7 @@ describe("a turn of conversation", () => {
   it("undoes a failed turn but keeps what was logged, so a retry never logs twice", async () => {
     // Wok Express II 32 has a single machine: nothing to ask.
     const call = startCall({ customerId: "CLI-20292", machineId: null, language: "en" });
-    const ice = { machine_number: null, caller_words: "It makes water", french_description: "ça fait de l'eau", impact: "impaired" };
+    const ice = { machine_number: null, caller_said_which: false, caller_words: "It makes water", french_description: "ça fait de l'eau", impact: "impaired" };
     script.push(toolCall("log_breakdown", ice), new Error("network down"));
     await expect(converse(SPACE, call, "My ice machine makes water instead of ice", "en")).rejects.toThrow();
     expect(call.lines).toHaveLength(1);
@@ -66,6 +66,13 @@ describe("a turn of conversation", () => {
     await converse(SPACE, call, "My ice machine makes water instead of ice", "en");
     expect(await readEvents(SPACE)).toHaveLength(1);
     expect(call.lines.at(-1)!.text).toBe("It is logged.");
+  });
+
+  it("removes markdown, since answers are read aloud", async () => {
+    const call = startCall({ customerId: "CLI-20977", machineId: null, language: "en" });
+    script.push({ content: "You have two:\n- the **Polarys** in the basement\n- the Frigonord" });
+    await converse(SPACE, call, "Which machines do I have?", "en");
+    expect(call.lines.at(-1)!.text).toBe("You have two: the Polarys in the basement the Frigonord");
   });
 
   it("never sends the model an empty answer as if it were one", async () => {

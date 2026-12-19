@@ -53,6 +53,9 @@ export function startCall(options: { customerId: string | null; machineId: strin
   return call;
 }
 
+/** Answers are read aloud: markdown the model slips in would be spoken or shown as symbols. */
+const plainText = (text: string) => text.replace(/\*\*|__|`/g, "").replace(/^\s*(#+|[-*•]|\d+\.)\s+/gm, "").replace(/\s*\n\s*/g, " ").trim();
+
 function say(call: Call, text: string) {
   call.messages.push({ role: "assistant", content: text });
   call.lines.push({ who: "assistant", text });
@@ -110,7 +113,7 @@ export async function converse(space: string, call: Call, words: string, screenL
         continue;
       }
 
-      const reply = textOf(message?.content).trim();
+      const reply = plainText(textOf(message?.content));
       if (!reply) throw new AiUnavailable("Empty answer");
       return say(call, reply);
     }

@@ -61,7 +61,7 @@ function SentToOffice({ logged, t, language }: { logged: CallView["logged"][numb
       <p className="text-lg font-medium tracking-tight">{priorityText(logged.priority, t)}</p>
       {logged.parts.length > 0 && (
         <div>
-          <p className="text-base text-muted">{t("Parts to load in the van", "Pièces à charger")}</p>
+          <p className="text-base text-muted">{t("Likely parts, and where they are", "Pièces probables, et où elles sont")}</p>
           <ul className="mt-1">
             {logged.parts.map((part) => (
               <li key={part.name} className="flex flex-wrap justify-between gap-x-4 border-b border-line py-2 last:border-b-0">
@@ -310,7 +310,7 @@ export function CallScreen({
         </div>
       )}
 
-      <div ref={end} />
+      <div ref={end} className="scroll-mb-40" />
 
       {ended ? (
         <div className="flex flex-col gap-3">

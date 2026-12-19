@@ -6,7 +6,9 @@ import { isRunning } from "@/lib/engine/rules";
 import { predictParts } from "@/lib/parts/predict";
 import { whereIs } from "@/lib/parts/where";
 import { addEvent, readEvents } from "@/lib/state";
+import { longDate } from "@/lib/format";
 import type { Customer, LiveEvent, Machine, Plan, Priority, Stop } from "@/lib/types";
+import type { Language } from "@/lib/use-language";
 import type { Call, HandoverReason } from "./calls";
 
 const simplify = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -82,6 +84,7 @@ const SCHEMAS = {
   get_contract: z.object({}),
   log_breakdown: z.object({
     machine_number: z.number().int().nullable().describe("Number from get_machines, or null when it is not clear yet"),
+    caller_said_which: z.boolean().describe("true when the caller's words name which machine it is, by its place (in any language: \"arrière-boutique\" is \"back of shop\") or its brand, or it is their only one of its kind. false when you picked it yourself"),
     caller_words: z.string().min(1).max(600).describe("The caller's description of the problem, in their own words and language"),
     french_description: z.string().min(1).max(300).describe("The problem in short spoken French, as a French restaurant owner would say it"),
     impact: impact.describe("goods_at_risk: no more cold with food inside. service_stopped: the kitchen cannot work. impaired: works badly. minor: noise, small issue"),
@@ -111,7 +114,25 @@ type Result = Record<string, unknown>;
 
 const NOT_IDENTIFIED: Result = { error: "The caller's business is not recognised yet. Ask for its name and postcode or town, then use find_customer." };
 
-function nextVisit(customer: Customer, events: LiveEvent[]): Result {
+/** "13:30" said aloud: "1:30 pm", or "13 h 30". */
+function hour(time: string, language: Language): string {
+  const [h, m] = time.split(":").map(Number) as [number, number];
+  if (language === "fr") return `${h} h${m ? ` ${String(m).padStart(2, "0")}` : ""}`;
+  return `${h % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""} ${h < 12 ? "am" : "pm"}`;
+}
+
+/** The day and slot in the words the assistant says: the model repeats them rather than reading a time itself. */
+export function spokenSlot(date: string, slot: string, language: Language): string {
+  const [from = "", to = ""] = slot.split("-");
+  const days = Math.round((Date.parse(date) - Date.parse(TODAY)) / 86_400_000);
+  const day =
+    days === 0 ? (language === "fr" ? "aujourd'hui" : "today")
+    : days === 1 ? (language === "fr" ? "demain" : "tomorrow")
+    : longDate(date, language);
+  return language === "fr" ? `${day} entre ${hour(from, "fr")} et ${hour(to, "fr")}` : `${day} between ${hour(from, "en")} and ${hour(to, "en")}`;
+}
+
+function nextVisit(customer: Customer, events: LiveEvent[], language: Language): Result {
   const visits = upcomingStops(customer.id, events).map((s) => {
     const technician = getTechnician(s.technicianId);
     const machine = getMachine(s.machineId);
@@ -122,11 +143,10 @@ function nextVisit(customer: Customer, events: LiveEvent[]): Result {
         : s.status === "waiting_for_part"
           ? "planned, but waiting for a part: the date is not confirmed yet"
           : "confirmed";
-    return { day: s.date, time_slot: s.slot, technician_first_name: technician?.firstName ?? null, reason: VISIT[s.type], machine: machine ? machineWords(machine) : null, state };
+    return { when: spokenSlot(s.date, s.slot, language), technician_first_name: technician?.firstName ?? null, reason: VISIT[s.type], machine: machine ? machineWords(machine) : null, state };
   });
   const logged = events.filter((e) => e.kind === "breakdown_logged" && e.customerId === customer.id);
   return {
-    now: { day: TODAY, time: "09:30" },
     visits,
     breakdowns_logged_today_without_slot: logged.length,
     ...(visits.length ? {} : { note: "No visit is scheduled. Say so, and promise no date." }),
@@ -135,13 +155,22 @@ function nextVisit(customer: Customer, events: LiveEvent[]): Result {
 
 async function logBreakdown(space: string, call: Call, customer: Customer, args: z.infer<(typeof SCHEMAS)["log_breakdown"]>): Promise<Result> {
   const machines = machinesOf(customer.id);
-  let machine = args.machine_number !== null ? (machines[args.machine_number - 1] ?? null) : null;
-  if (!machine && call.machineId) machine = getMachine(call.machineId);
+  const scanned = call.machineId ? getMachine(call.machineId) : null;
+  let machine = scanned ?? (args.machine_number !== null ? (machines[args.machine_number - 1] ?? null) : null);
   if (!machine && machines.length === 1) machine = machines[0]!;
-  if (!machine && !call.askedWhichMachine && machines.length > 1) {
+
+  // The code, not the model, decides whether the machine is clear: a guess between two alike would send the wrong parts.
+  const alike = machine ? machines.filter((m) => m.type === machine!.type) : machines;
+  const unclear = !scanned && alike.length > 1 && (!machine || !args.caller_said_which);
+  if (unclear && !call.askedWhichMachine) {
     call.askedWhichMachine = true;
-    return { status: "need_machine", instruction: "Ask once which machine it is, using get_machines. If the caller does not know, log it with machine_number null." };
+    return {
+      status: "need_machine",
+      options: alike.map((m) => ({ number: machines.indexOf(m) + 1, machine: machineWords(m) })),
+      instruction: "If the caller's words already name one of these, log it again now with its number and caller_said_which true. Otherwise ask once which one it is, by its place. If they do not know, log it with machine_number null.",
+    };
   }
+  if (unclear && !args.caller_said_which) machine = null;
   if (call.logged.some((l) => l.machine === (machine?.id ?? null))) return { status: "already_logged", instruction: "It is already logged in this call. Do not log it again." };
 
   const priority = PRIORITY[args.impact];
@@ -165,7 +194,7 @@ async function logBreakdown(space: string, call: Call, customer: Customer, args:
     priority: PRIORITY_MEANING[priority],
     contract_response_time: contract ? RESPONSE[contract.plan] : "no maintenance contract on this machine",
     likely_parts_prepared: parts.length,
-    instruction: "Tell the caller it is logged, how urgent it is, and that the scheduler will call back with a time. Do not promise a time or a day.",
+    instruction: "Tell the caller it is logged, how urgent it is, and that the scheduler will call back with a time. Never say when the visit or the call back will be.",
   };
 }
 
@@ -215,7 +244,7 @@ export async function runTool(space: string, call: Call, name: string, rawArgume
 
   switch (tool) {
     case "get_next_visit":
-      return nextVisit(customer, await readEvents(space));
+      return nextVisit(customer, await readEvents(space), call.language);
     case "get_machines":
       return {
         machines: machinesOf(customer.id).map((m, i) => ({
