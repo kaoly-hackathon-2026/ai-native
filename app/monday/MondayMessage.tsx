@@ -1,10 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { ButtonLink } from "@/components/ui/Button";
-import { Block } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
-import { Light } from "@/components/ui/Light";
 import { Notice } from "@/components/ui/Notice";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Snowflake } from "@/components/ui/Snowflake";
@@ -14,112 +11,106 @@ import { money } from "@/lib/followups/messages";
 import type { DraftKind } from "@/lib/followups/types";
 import type { Branch } from "@/lib/types";
 import { useLiveEvents } from "@/lib/use-live-events";
+import { Decision } from "./Decision";
+import { LOOKS } from "./looks";
 
 type StopName = { customerName: string; technician: string; branch: Branch };
 
 const euro = (amount: number) => money(amount, "en");
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
+const SOURCE = "Calculated by our code from Brévane's own exports. Nothing is sent to anyone.";
+
+/** Marion's Monday: a message she received, three amounts, three decisions. Every figure comes from `mondayPoints()`. */
 export function MondayMessage({ points, stakes, stops }: { points: MondayPoint[]; stakes: Record<string, { kind: DraftKind; stake: number }>; stops: Record<string, StopName> }) {
   const { events, error } = useLiveEvents("Marion");
-  const summary = useMemo(() => demoSummary(events, stakes), [events, stakes]);
-  const reported = summary.reported.filter((r) => stops[r.stopId]);
-  const live: Partial<Record<MondayPoint["id"], string>> = {};
-  if (summary.reminders.count > 0) live.collect = `This morning the office approved ${plural(summary.reminders.count, "reminder")}: ${euro(summary.reminders.amount)} incl. VAT now chased.`;
-  if (summary.contracts.count > 0) live.renew = `This morning the office approved ${plural(summary.contracts.count, "contract proposal")}: ${euro(summary.contracts.amount)} a year.`;
-  if (reported.length > 0) {
-    const total = reported.reduce((sum, r) => sum + r.exclVat, 0);
-    const approved = reported.filter((r) => r.approved).length;
-    live.bill = `Today: ${plural(reported.length, "visit")} reported, ${euro(total)} excl. VAT ready to bill the same day${approved > 0 ? `, ${approved} already approved` : ""}.`;
-  }
-  const latest = reported[0];
-  const latestStop = latest ? stops[latest.stopId] : null;
-  /** The light leans coral while the week only shows leaks, and green once something was kept today. */
-  const kept = Object.keys(live).length;
+  /** What already happened in this demo space: the message knows it. */
+  const trace = useMemo(() => {
+    const summary = demoSummary(events, stakes);
+    const reported = summary.reported.filter((r) => stops[r.stopId]);
+    const lines: string[] = [];
+    const latest = reported[0];
+    const stop = latest ? stops[latest.stopId] : undefined;
+    if (latest && stop) {
+      lines.push(
+        `Just now, ${stop.technician} reported a visit at ${stop.customerName}: ${euro(latest.exclVat)} excl. VAT, ${latest.approved ? `approved, in the file for ${connectorFor(stop.branch).software}.` : "waiting for approval in the office."}`,
+      );
+    }
+    if (reported.length > 1) {
+      const total = reported.reduce((sum, r) => sum + r.exclVat, 0);
+      lines.push(`Today: ${plural(reported.length, "visit")} reported, ${euro(total)} excl. VAT ready to bill the same day.`);
+    }
+    if (summary.reminders.count > 0) lines.push(`This morning the office approved ${plural(summary.reminders.count, "reminder")}: ${euro(summary.reminders.amount)} incl. VAT now chased.`);
+    if (summary.contracts.count > 0) lines.push(`This morning the office approved ${plural(summary.contracts.count, "contract proposal")}: ${euro(summary.contracts.amount)} a year.`);
+    if (summary.quotes.count > 0) lines.push(`This morning the office approved ${plural(summary.quotes.count, "quote")}.`);
+    return lines;
+  }, [events, stakes, stops]);
 
   return (
-    <div className="relative isolate overflow-x-clip">
-      {/* A pale mint to blue-grey sky, as on a cold morning. */}
-      <div aria-hidden className="absolute inset-x-0 top-0 -z-20 h-[44rem] bg-linear-to-b from-glow-high/20 via-surface to-transparent" />
+    <div className="relative isolate min-h-dvh overflow-x-clip">
+      {/* A pale mint to blue-grey morning: the page is never white, so the white message stands out. */}
+      <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-br from-[#e4f3ec] via-[#edf3f6] to-[#dce6ee]" />
       <PageHeader />
-      <main className="mx-auto flex max-w-2xl flex-col gap-14 px-5 pt-4 pb-24 sm:px-8 sm:pt-8">
-        <header className="stagger relative flex flex-col gap-6">
-          <Light level={kept > 0 ? 0.85 : 0.15} className="-inset-x-16 -top-10 -z-10 h-80 opacity-70 sm:-inset-x-32" />
-          <p className="glass-thin flex items-center gap-3 self-start rounded-[1.75rem] py-1.5 pr-5 pl-2 text-ink">
-            <span className="grid size-9 place-items-center rounded-full bg-page">
+
+      <main className="mx-auto grid max-w-7xl gap-10 px-5 pb-20 sm:px-8 min-[1000px]:grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)] min-[1000px]:gap-14">
+        <aside className="flex flex-col gap-7 min-[1000px]:sticky min-[1000px]:top-6 min-[1000px]:self-start">
+          <p className="flex items-center gap-3 text-muted">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-page shadow-card">
               <Snowflake size={22} />
             </span>
-            From coldflow.ai to Marion, 1 December 2026
+            <span>
+              <span className="font-medium text-ink">coldflow.ai</span> to Marion · Monday 1 December 2026
+            </span>
           </p>
-          <h1 className="text-5xl leading-[1.02] font-medium tracking-tight text-balance sm:text-7xl">Marion, three things this week.</h1>
-          {latest && latestStop ? (
-            <p data-sound-on-show="open" className="card flex items-start gap-4 p-5 text-lg">
-              <span className="relative mt-2 grid size-3 shrink-0 place-items-center" aria-hidden>
-                <span className="absolute inset-0 rounded-full bg-accent motion-safe:animate-ring" />
-                <span className="size-3 rounded-full bg-accent" />
-              </span>
-              <span>
-                Just now, {latestStop.technician} reported a visit at {latestStop.customerName}: <span className="font-medium">{euro(latest.exclVat)} excl. VAT</span>,{" "}
-                {latest.approved ? `approved, in the file for ${connectorFor(latestStop.branch).software}.` : "waiting for approval in the office."}
-              </span>
-            </p>
-          ) : (
-            <p className="max-w-lg text-xl text-ink">Where money leaks, how much, and what to decide. Each figure shows its calculation.</p>
-          )}
-        </header>
 
-        {error && <Notice>Live updates paused: {error}. They resume by themselves.</Notice>}
+          <h1 className="text-5xl leading-[1.02] font-medium tracking-tight text-balance min-[1000px]:text-[3.5rem]">Marion, three things this week.</h1>
 
-        <ol className="flex flex-col gap-16">
-          {points.map((point, i) => (
-            <li key={point.id} className="flex flex-col gap-5">
-              <p className="flex items-center gap-3 text-muted">
-                <span className="grid size-9 place-items-center rounded-full bg-surface font-medium text-ink">{i + 1}</span>
-                of {points.length}
-              </p>
-              <h2 className="flex flex-col gap-3">
-                <span className="figure text-[clamp(3.5rem,17vw,7rem)] text-alert">{point.amount}</span>{" "}
-                <span className="max-w-xl text-2xl leading-snug tracking-tight text-balance sm:text-3xl">{point.headline}</span>
-              </h2>
-              <Block className="flex flex-col gap-1">
-                <span className="text-muted">Decision</span>
-                <span className="text-lg">{point.decision}</span>
-              </Block>
-              {live[point.id] && (
-                <p data-sound-on-show="tick" className="flex animate-rise items-start gap-3 text-lg">
-                  <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-glow-high text-ink">
-                    <Icon name="check" size={18} />
+          {trace.length > 0 && (
+            <ul data-sound-on-show="tick" aria-live="polite" className="flex animate-rise flex-col gap-2 rounded-block bg-kept-soft p-4">
+              {trace.map((line) => (
+                <li key={line} className="flex items-start gap-3 text-ink">
+                  <span aria-hidden className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-kept text-on-ink">
+                    <Icon name="check" size={16} className="stroke-[2.5]" />
                   </span>
-                  {live[point.id]}
-                </p>
-              )}
-              {point.belief && (
-                <p className="max-w-xl text-muted">
-                  {point.belief.who} told us: <q>{point.belief.said}</q> The exports say: {point.belief.exports}
-                </p>
-              )}
-              <details className="group">
-                <summary className="press inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full pr-4 text-muted hover:text-ink [&::-webkit-details-marker]:hidden">
-                  <Icon name="arrow" size={18} className="transition-transform duration-200 group-open:rotate-90" />
-                  See the calculation
-                </summary>
-                <div className="mt-2 flex animate-rise flex-col gap-3 border-l border-line pl-5">
-                  <ul className="flex flex-col gap-2">
-                    {point.calculation.map((line) => (
-                      <li key={line}>{line}</li>
-                    ))}
-                  </ul>
-                  <p className="text-muted">Source: {point.source}.</p>
-                </div>
-              </details>
-            </li>
-          ))}
-        </ol>
+                  {line}
+                </li>
+              ))}
+            </ul>
+          )}
 
-        <ButtonLink href="/office" className="w-full sm:w-auto sm:self-start">
-          Open the drafts
-          <Icon name="arrow" size={20} />
-        </ButtonLink>
+          <nav aria-label="The three amounts">
+            <ol className="flex flex-col">
+              {points.map((point) => {
+                const look = LOOKS[point.id];
+                return (
+                  <li key={point.id} className="border-t border-ink/10 first:border-t-0">
+                    <a
+                      href={`#${point.id}`}
+                      className="group flex items-center justify-between gap-4 py-3.5 min-[1000px]:flex-col min-[1000px]:items-start min-[1000px]:gap-1.5"
+                    >
+                      <span className={`figure text-[2rem] font-extralight! sm:text-5xl ${look.text}`}>{point.amount}</span>
+                      <span className="flex items-center gap-1.5 text-right whitespace-nowrap text-ink min-[1000px]:text-left">
+                        <Icon name={look.icon} size={18} className={look.text} />
+                        {look.summary}
+                        <Icon name="down" size={18} className="hidden text-muted sm:block transition-transform group-hover:translate-y-0.5" />
+                      </span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ol>
+          </nav>
+
+          <p className="hidden text-muted min-[1000px]:block">{SOURCE}</p>
+        </aside>
+
+        <div className="flex min-w-0 flex-col gap-8">
+          {error && <Notice>Live updates paused: {error}. They resume by themselves.</Notice>}
+          {points.map((point, i) => (
+            <Decision key={point.id} point={point} index={i + 1} />
+          ))}
+          <p className="text-muted min-[1000px]:hidden">{SOURCE}</p>
+        </div>
       </main>
     </div>
   );
