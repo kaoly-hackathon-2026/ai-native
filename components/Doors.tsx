@@ -2,7 +2,7 @@ import Link from "next/link";
 
 /** Each package switches its door to ready once the page works, so no door ever opens on an empty page. */
 const DOORS = [
-  { href: "/route/E097", title: "Technician", text: "See my next stop", ready: false },
+  { href: "/route/E097", title: "Technician", text: "See my next stop", ready: true },
   { href: "/call", title: "Customer", text: "Call Brévane", ready: true },
   { href: "/activity", title: "Office", text: "Follow today, live", ready: false },
   { href: "/monday", title: "Marion", text: "Read this Monday's message", ready: false },
