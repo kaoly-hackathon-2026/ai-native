@@ -6,13 +6,13 @@ Figures come from [`key-figures.md`](key-figures.md) only.
 
 | Time | On screen | Message |
 |---|---|---|
-| 0:00 - 0:25 | Paper slip LY26-3228 | A technician replaces a €718 compressor. Brévane sends an €86 invoice |
+| 0:00 - 0:25 | The replayed day, stopped on one van in Lyon | 27 July. A technician replaces a €718 compressor. Brévane sends an €86 invoice |
 | 0:25 - 0:45 | One number | €185k of finished work never billed every year, in a company that can neither hire nor fire |
-| 0:45 - 1:30 | QR code, then the technician's screen | The jury scans the label. Like a delivery driver, the technician only sees the next stop. They speak, the right invoice goes for approval |
+| 0:45 - 1:30 | The technician's screen | Like a delivery driver, the technician only sees the next stop. They speak, the right invoice goes for approval |
 | 1:30 - 1:50 | Phone assistant | "When is he coming?", then a breakdown. The parts to load are already chosen |
 | 1:50 - 2:15 | Monday message | Three amounts, three decisions, including the invoice we just created |
 | 2:15 - 2:35 | Commercial slide | What Marion gets on Monday, our cost vs our price, why she signs |
-| 2:35 - 3:00 | Back to the button | Every company whose knowledge lives in its people's heads and voices |
+| 2:35 - 3:00 | A large QR code | "This is a real machine. Scan it." The jury leaves with the product in their hands, and keeps it open during the questions |
 
 One speaks, one drives. Backup video open in a tab. At least five timed rehearsals.
 
@@ -23,7 +23,7 @@ Made from 14:00 to 15:30. Motion design is welcome, but with **real footage of t
 | Time | Content |
 |---|---|
 | 0:00 - 0:20 | The technician, the paper slip, €718 turned into €86 |
-| 0:20 - 1:15 | One full loop in the app, really filmed |
+| 0:20 - 1:15 | The replayed day, then one full loop in the app, really filmed |
 | 1:15 - 1:40 | Impact for Brévane, sourced figures |
 | 1:40 - 1:55 | AI diagram and vision |
 

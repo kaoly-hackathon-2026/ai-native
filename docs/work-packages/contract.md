@@ -17,6 +17,8 @@ The boundary between packages. **`lib/types.ts` is the reference for types**; th
 | English and French | `const { t } = useLanguage()`, then `t("Report", "Raconter")` |
 | Amounts, dates, slots | `lib/format.ts` |
 | Call a model | `askStructured` and `mistral()` in `lib/ai.ts`. Model names only there |
+| Map style and views | `lib/map.ts`. `maplibre-gl`, `three` and `qrcode` are already installed |
+| Check live services | `GET /api/health` |
 | Protect a paid route | `limitCalls(request, space)` first, inside `answer(…)` from `lib/http.ts` |
 
 ## Demo spaces
@@ -41,7 +43,7 @@ A discreet button resets the space. Spaces expire after 24 h.
 
 | Address | For | Package |
 |---|---|---|
-| `/` | Enter as technician, customer, office or Marion, in one click | A, styled by H |
+| `/` | The replayed day, then one door per person | K |
 | `/route/[technicianId]` | Technician: next stop | C |
 | `/m/[token]` | QR code of a machine: customer view, or technician view during a route | C |
 | `/labels` | Printable QR codes | C |

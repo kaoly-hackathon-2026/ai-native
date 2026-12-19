@@ -27,6 +27,11 @@ Everything comes from Brévane's exports unless stated otherwise. **Never round 
 | 111 requests in 24 months, under 0.5% | Use of the Paris customer portal: "yet another tool nobody opens" | ✅ | `interventions_idf.csv`, `canal` |
 | 30% | Answered after-sales calls with no reason logged: "too many clicks" | ✅ | `call_center_load.py` |
 
+### The replayed day
+| Figure | What to say | | Source |
+|---|---|---|---|
+| **€1,690 on 27 July 2026** | Finished work never billed that day: 106 visits, 29 technicians, including the €718 compressor. The average weekday is about €770: never present this one as typical | ✅ chosen day | `build_replay.py` (package K) |
+
 ### QR code
 | Figure | What to say | | Source |
 |---|---|---|---|
