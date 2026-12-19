@@ -20,7 +20,7 @@ A tool gets opened when it saves its user time and they need it to work.
 | Customer | Phone, email | Someone answers and gives them their slot | Calling back |
 | Scheduler, management | Excel, whiteboard, Teams | One live view: who is where, what is stuck, what is suggested | Hunting for who is free, answering "when is he coming?" |
 | Quotes, accounting, collections | Outlook | Drafts ready to approve | Writing follow-ups one by one |
-| Marion | Outlook, 120 emails a day | **One Monday message: where money leaks, how much, what to do** | Consolidating figures |
+| Marion | Outlook, 120 emails a day | **One page on Monday: what ran alone, what waits for her, what to decide** | Consolidating figures |
 
 Accounting stays in Sage and EBP. Adoption is measured by the share of visits reported the same day, not by logins.
 
@@ -28,7 +28,7 @@ Accounting stays in Sage and EBP. Adoption is measured by the share of visits re
 
 | Demand | Answer | Status |
 |---|---|---|
-| Marion: "tell me where we lose money, with a number, and what I do on Monday" | Monday message: three amounts, three decisions | Core |
+| Marion: "tell me where we lose money, with a number, and what I do on Monday" | Her page: what ran alone, what waits for her yes, three decisions with their amount | Core |
 | Marion: "if AI does the work of the two people I can't hire, I sign tomorrow" | Phone assistant answers and logs breakdowns | Core |
 | Marion: "not another tool nobody opens" | One screen replacing two | Core |
 | Committee: what can change from January without hiring | Lyon first, 18 technicians | Covered |
@@ -45,19 +45,37 @@ Accounting stays in Sage and EBP. Adoption is measured by the share of visits re
 | Core module | What it does |
 |---|---|
 | **1. My next stop** | The stop, what to know, one big button to report. AI finds the machine and parts; code applies rates, contract and warranty. QR scan and **one** suggestion for the customer |
-| **2. The assistant answers** | "When is he coming?": the real slot. "My display no longer cools": request logged, 3 parts chosen |
+| **2. The assistant answers** | "When is he coming?": the real slot. "My display no longer cools": request logged on one card, 3 parts chosen |
 | **3. Live activity** | Map of the day. Groups nearby stops, checks parts and skills, flags parts that have arrived |
-| **4. Nothing left unchased** | Overdue invoices, quotes and contracts drafted, sorted by money at stake, plus Marion's Monday message |
+| **4. Nothing left unchased** | Overdue invoices, quotes and contracts drafted, sorted by money at stake, plus Marion's page |
 
 **Then, in this order**: warranty claims, replacement quotes, job timeline, collection files (always approved by hand), file for Me Dorval, WhatsApp as a second way to report, 3D wall display.
 
 ## The first minute on the site
 
-The home page is the demo: a 48-second film, started by one big play button, over a single isometric model of Lyon drawn from the data (no map tile).
-It follows one van, LMA, to one repair in Givors on 27 July 2026, and tells it twice: the paper slip names a €718 compressor and Brévane sends an €86 invoice; then the same report through coldflow.ai gives €804.11, waiting for the office's approval.
-It ends on the whole day in Lyon (€1,690 never billed, €0 in Paris, which already reports on a phone), every lost stop turning green, then €185k a year and "Open the app".
-One picture at a time, with play, pause, a scrubber and six chapters; tapping a stop shows that visit. With reduced motion, without WebGL or on a slow device, the same story is shown as still pictures. See [package S](work-packages/s-demo.md).
-The app has its own page, `/app`, reached through a short transition drawn from the logo. See [package Q](work-packages/q-app-entrance.md).
+The home page is a 57-second film that starts by itself: **one breakdown, from the call to the cash**. It is a real job, `LY26-3228`, in Givors on 27 July 2026, told in six beats over an isometric model drawn from the data:
+the customer calls, the part is loaded, the technician repairs, the code prices it (€86 sent by Brévane, €804.11 owed), the office approves, Marion reads her Monday. A log beside it says who acts, tagged AI, Code or A person.
+Pause, skip and six chapters stay on screen; with reduced motion or without WebGL the same story is one still page. The call, the slip and Brévane's invoice are the job's own records; the coldflow.ai steps show how the same job would run, and the page says so.
+
+It ends on "Take the tour": eight stops across the real pages, one thing lit at a time, from the call to Marion's page. "Explore alone" opens `/app`.
+
+## Who opens what
+
+`/app` has three doors: the customer, the technician, the management. The management door opens Marion's page, and its map of what runs opens every other desk.
+
+| Who | Page | What they find |
+|---|---|---|
+| Customer | `/call` | The real slot, or a breakdown logged on one card: machine, symptom, since when, access, likely parts |
+| Technician | `/route/E097` | The day as a strip with a van that moves at each report, the next stop, one big button |
+| Marion, CEO | `/monday` | Three lanes, her three decisions, the map of what runs |
+| Chief Financial Officer | `/office?desk=finance` | Invoices from the field, reminders, credit notes, the Sage and EBP files |
+| Sales Director | `/office?desk=sales` | Quotes to chase, contracts ending, suggestions accepted on site |
+| Operations Director | `/activity` | The day's visits, trips to group, breakdowns to book |
+| Logistics manager | `/logistics` | What to put in each van, what to move, what to order |
+
+**The three lanes** are the same on Marion's page, the office and logistics: done by coldflow.ai, for you to approve, for you to do.
+
+Not built: ordering or moving a part from `/logistics` (it lists, a person acts), the map of the technician's own day, and opening `/activity` directly on Lyon.
 
 ## Decisions
 

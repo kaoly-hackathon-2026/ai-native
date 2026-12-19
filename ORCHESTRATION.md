@@ -30,7 +30,7 @@ flowchart LR
     end
     subgraph V["4. Verify and ship"]
         I["300 real invoices<br/>priced again"]
-        M["25 reports and 15 calls<br/>on the real Mistral models"]
+        M["25 reports and 20 calls<br/>on the real Mistral models"]
         S["CI and browser<br/>on every change"]
         P["Lenny and Greg merge<br/>live on Vercel, Paris"]
         I --> P
@@ -49,6 +49,29 @@ flowchart LR
     G --> S
     P -.->|"a gap corrects the code,<br/>what we learn goes back"| X
 ```
+
+## What runs in the product
+
+Two things are a model: the phone assistant and the report reader. Everything else is code, and a person approves. It is the same map as "What runs for you" on [Marion's page](https://coldflow.murte.dev/monday), where each card opens the screen of the person who approves.
+
+```mermaid
+flowchart LR
+    C(["Customer calls"]) --> P["<b>Phone assistant · AI</b><br/>Voxtral, Mistral Medium"]
+    P --> L["<b>Parts model · Code</b><br/>parts to load in each van"]
+    L --> T["<b>Trip grouping · Code</b><br/>visits worth one trip"]
+    T --> R["<b>Report reader · AI</b><br/>Voxtral, Mistral Medium"]
+    R --> I["<b>Invoice engine · Code</b><br/>rates, contract, warranty"]
+    I --> F["<b>Follow-up writer · Code</b><br/>reminders, credit notes, renewals"]
+    F --> M(["Marion decides"])
+    P -.-> OD(["Operations Director<br/>/activity"])
+    T -.-> OD
+    L -.-> LM(["Logistics manager<br/>/logistics"])
+    R -.-> TE(["Technician<br/>/route"])
+    I -.-> CFO(["CFO<br/>/office?desk=finance"])
+    F -.-> SD(["Sales Director<br/>/office?desk=sales"])
+```
+
+The dotted lines lead to the person who checks or approves.
 
 ## Our choices
 
@@ -72,6 +95,9 @@ Starting plan, corrected later with what was really used. Packages: [`docs/work-
 | G Follow-ups | Sonnet 5.5 | medium | Simple rules, a lot of ordinary code |
 | O, P, Q, H New look, demo, app's entrance, every screen | Fable 5.2 | high | Visual judgement from reference images, one hand for one style |
 | R to Z The final look: city, demo, technician, office, entrance, call | Fable 5.2 | high | Four sessions at once, one per account, each from a blank page with the same brief |
+| The jury pass, lots 1 and 2: the demo, the entrance and the tour | Fable 5.2 | high | The two screens a judge sees first |
+| The jury pass, lots 3 to 7 and 9: strip, call card, desks, Marion's lanes, vans, last look | Opus 5.5 | high | Rules, events and figures behind each screen |
+| The jury pass, lots 0 and 8: imported checklist, one label | Sonnet 5.5 | medium, high | Small and closely specified |
 | I Verification | Opus 5.5 | high | A fresh eye, different from the model that drew the screens |
 | J Video and pitch | Sonnet 5.5 | medium | Guided writing, decided by humans |
 
@@ -146,3 +172,12 @@ In the product, one provider covers everything: **Mistral Medium** understands r
 | 15:45 | Greg | Claude Code, Opus 5.5 | Package T: sections 7 to 10 of `hidden_findings.py` (contracts that lapse, preventive visits, chains that pay late, what is really unchased, three data traps, knowledge that left), figures in `key-figures.md`, traps in `AGENTS.md` | Every figure rerun before writing it. All match the package but two: per-contract preventive averages are 0.98 and 0.92 for lapsed contracts, not 0.96 and 0.90 (3 contracts ending before the visit export were counted as zero), and "all Lyon rows" in `charge_kg` is every Lyon decimal value, 3,083 of 6,802 rows, the rest blank or 0. Sections 1 to 6 print the same as before |
 | 16:20 | Lenny, session asked by him | Claude Code, Sonnet 5.5 | Jury pass, lot 0: imported the MIT-licensed `ui-ux-pro-max` skill into `.claude/skills/ui-ux-pro-max/` as a UX checklist for the later lots. Cloned outside the repo, read `SKILL.md`, both references and the imports and file writes of every script, licence kept, upstream tests left out. No model in the product, nothing of it runs in the app | Licence read (MIT, fine for a public repo); scripts use only the Python standard library, no network, no keys; none was run; copied files compared byte for byte with the clone; `npm run check` |
 | 17:00 | Lenny | Claude Code, Opus 5.5 | Last pass before the jury. The film no longer redraws its hidden still picture ten times a second, and its fonts, shaders and sound are prepared during the opening; machines in 3D are merged by material; the microphone and the voice close when leaving a page; layouts for small phones and phones held sideways; a content security policy, writes refused from other sites, limits on size and rate; pages for an unknown address and an error. No model in the product changed | Film on a processor slowed four times: the first film went from about 1.5 images a second to over 50, the new one holds 57 to 60 once loaded; every page captured at six sizes; report, office, call, microphone, proof and map played in Chrome against the real services; `npm run check` |
+| 16:25 | Cloud session, merged by Greg | Claude Code; Mistral Medium | Jury pass, lot 4 (#60): the call ends on one intervention card. Code chooses up to three questions, the model words them and reads the answers | 20 of 20 conversations on the real model, five of them new; the first run was 19 of 20, corrected then run again in full |
+| 16:28 | Cloud session, merged by Greg | Claude Code | Jury pass, lot 5 (#62): the office as a finance desk and a sales desk, in three lanes, with the first draft open and "Approve the 30 like this one" | Screenshots of both desks at four sizes. Approving was not tried here: see lot 9 |
+| 16:28 | Cloud session, merged by Greg | Claude Code | Jury pass, lot 6 (#59): Marion's page as three lanes, then the map of what runs, AI or code, where each card opens the screen of the person who approves | Screenshots at four sizes; every figure from the events and the drafts |
+| 16:35 | Cloud session, merged by Greg | Claude Code | Jury pass, lot 3 (#58): the technician's day as a strip, with a van that moves on each report. The map planned next to it was not built | Two reports sent to the real route: the van moved two stops without a reload |
+| 16:35 | Cloud session, merged by Greg | Claude Code | Jury pass, lot 7 (#61): `/logistics`, the parts to load in each van the evening before, each traced to its visit. It lists, it does not order. The Lyon preselection of `/activity` was not built | Screenshots at four sizes, three rounds. Parts and stock from the same code as the technician's screen |
+| 16:35 | Cloud session, merged by Greg | Claude Code | Jury pass, lot 8 (#63): `/labels` shows one machine to scan, among the ten types whose 3D model looks finished; the sheet stays for print | 155 machines drawn, all of a kept type; the printed sheet still holds 190 labels. Not scanned with a real phone |
+| 16:44 | Lenny's account 1, merged by Greg | Claude Code, cloud session | Jury pass, lot 1 (#64): the home film written again as one breakdown from the call to the cash, six beats in 57 seconds, with a log of who acts, each line tagged AI, Code or A person | `tests/replay`: every amount, the customer's call compared with the export, six beats, 75 s at most. Screenshots of every beat at four sizes. Not on a real phone |
+| 16:51 | Lenny's account 1, merged by Greg | Claude Code, cloud session with one sub-agent | Jury pass, lot 2 (#65): three doors on `/app` (customer, technician, management) and a guided tour of eight stops across the pages | Walked from the film's last button at four sizes, no page error. Known limit: the second stop shows no card until a call has logged a breakdown |
+| 17:05 | Lenny | Claude Code, Opus 5.5 | Jury pass, lot 9: last look by a session that wrote none of the screens, a wrong weekday on Marion's page, these documents and the README's pictures | Film, tour and eight roles at four sizes on the built `main`: no page error, dead link or sideways scroll. One report typed, sent without a signature, found again on Marion's page and in the office; one call to the real model ending on its card; one draft approved, then 30 at once; `/proof` at 14 of 14; `npm run check` |
