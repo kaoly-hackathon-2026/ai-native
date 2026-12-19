@@ -18,6 +18,6 @@ Remplace le tableau Excel du planificateur. Hors comptabilité.
 
 ## Terminé quand
 - [ ] Les 190 arrêts sont visibles, fluides sur un ordinateur ordinaire
-- [ ] Les interventions dont la pièce est en magasin sont trouvées par le calcul : au plus 17 à la fois après réservation des autres retours (`scripts/details_caches.py`)
+- [ ] Les interventions dont la pièce est en magasin sont trouvées par le calcul : 17 après réservation des autres retours, comme dans `scripts/details_caches.py`
 - [ ] Aucun regroupement ne casse une contrainte : testé sur les cinq jours
 - [ ] Accepter un regroupement se voit aussi sur la page du technicien
