@@ -103,8 +103,8 @@ Entreprise fictive de 150 personnes qui installe et répare le froid commercial 
 
 ## 6. Ce que disent vraiment les données
 
-Calculé par `scripts/audit_donnees.py` sur les exports bruts. Relancer :
-`uv run --with pandas python scripts/audit_donnees.py`.
+Calculé sur les exports bruts par `scripts/audit_donnees.py` (pertes) et `scripts/audit_leviers.py` (appli, leviers, identités).
+Relancer : `uv run --with pandas python -W ignore scripts/audit_leviers.py`.
 Contrôle : les montants dus que nous reconstituons tombent à 1 € près sur au moins 99 % des factures d'intervention de Paris.
 Pour Lyon, c'est 100 % hors contrat, mais 69 à 82 % sous contrat (Lyon facture à tort des clients couverts).
 
@@ -120,7 +120,8 @@ Pour Lyon, c'est 100 % hors contrat, mais 69 à 82 % sous contrat (Lyon facture 
 | Clients sous contrat facturés à tort | 339 cas à Lyon : des litiges, pas un gain | 49 k€ |
 | Contrats échus faute de signature | 223 contrats ; 80 autres (106 k€/an) arrivent à échéance sous 90 jours | 306 k€/an |
 
-Les trois premières lignes s'additionnent : **environ 473 k€ sur 22,5 mois, soit 250 k€ par an**. Le reste ne s'additionne pas tel quel.
+Les trois premières lignes s'additionnent : environ 473 k€ sur 22,5 mois. Mais une partie date d'avant l'appli de Paris.
+**Le chiffre à citer est celui des 12 derniers mois clos : 185 k€ par an** (Lyon 74, Paris 48, pièces oubliées 63). Ne pas utiliser 250 k€.
 
 **L'exemple à montrer : bon `LY26-3228`, Self Les Glycines Nord 46, 27/07/2026.** Le technicien écrit
 « compresseur hermétique HS, remplacé (COMP-KAL-114) ». Pièce au catalogue : **718,11 €**. Facture envoyée : **86 €**.
@@ -134,8 +135,42 @@ Les trois premières lignes s'additionnent : **environ 473 k€ sur 22,5 mois, s
 | Commercial : « les devis partent en 48 h » | Médiane de **5 à 7 jours**. Signés à 42 % envoyés sous 2 jours, 24 % au-delà de 20 (corrélation, pas preuve) |
 | SAV : « un appel sur trois perdu le lundi » | Vrai : **32 %** le lundi 8h-10h, 15 % en moyenne |
 
+### L'appli actuelle de Paris : elle marche, mais à moitié
+| | Papier | Appli |
+|---|---|---|
+| Interventions facturables jamais facturées | 9,2 % à Paris, 8,6 % à Lyon | **1,6 %** |
+| Délai avant facture | 12 à 16 jours | **1 jour** |
+| Garanties éligibles réclamées | 31 % | 29 % : aucun progrès |
+| Réparé au premier passage | 70 % à Paris | 69 % : aucun progrès |
+
+Elle fait comptes rendus, photos et signature. Elle ne gère pas le stock du camion et n'est pas reliée à EBP. Licence : 39 € par mois et par technicien.
+Nous n'avons que ces informations écrites, pas d'accès à l'appli elle-même.
+
+### Où est l'argent, par ordre d'intérêt
+| Levier | Ce qui est mesuré | Nature |
+|---|---|---|
+| 1. Facturer tout ce qui est fait | 185 k€/an | **Résultat, prouvé** |
+| 2. Relancer les impayés | 1,94 M€ TTC échus, dont **804 k€ sans aucune relance** ; 80 factures de plus de 5 k€ font 1,03 M€ | Trésorerie, pas du résultat |
+| 3. Relancer les devis | 12,5 M€ sans réponse sur 12 mois ; 1 % signé en plus = 125 k€ de ventes | Potentiel |
+| 4. Éviter les retours | 5 705 retours, 9 900 h, 285 k€ de temps par an ; au plus 103 k€ évitables avec les 26 références | Temps libéré, pas du cash direct |
+| 5. Contrôles d'étanchéité | 501 k€/an en théorie | Nouveau revenu, à prospecter |
+| 6. Renouveler les contrats | 306 k€/an échus ; 179 clients encore dépannés. Écart réel limité : 189 k€ perdus, 146 k€ facturés à la place | Revenu récurrent |
+| 7. Garanties | environ 17 k€/an | Petit, mais facile |
+
+- Trace d'une proposition de renouvellement dans la boîte `contrats@` : 38 % des contrats échus contre 91 % des renouvelés.
+- **Les contrats sont rentables**, aucun n'est déficitaire en coût direct : il faut en vendre plus, pas les augmenter.
+- **Le vrai négatif** : de 2024 à 2026 les ventes gagnent 1,94 M€, mais achats, personnel et autres charges gagnent 2,09 M€.
+- Ne pas mettre les 26 pièces dans les 62 camions : 225 k€ d'achat pour 103 k€ de temps gagné. Il faut choisir pièce par camion.
+  103 k€ des 131 k€ de stock embarqué concernent des références presque jamais demandées.
+- **Scénario prudent, hypothèses à nous** : 185 (facturation) + 103 (retours) + 158 (2 % des devis muets, moins 37 % d'achats)
+  + 100 (20 % des contrôles) + 43 (contrats) = **environ 590 k€/an**, soit un peu plus de la moitié du million visé. Seuls les 185 sont prouvés.
+
+### Identités
+- Employés : Paris a des matricules. Lyon signe avec 3 initiales : Lucas et Laurent Maillard (LMA), David et Dylan Deschamps (DDE).
+  **22 % des bons lyonnais ne disent pas avec certitude qui est venu.** Mais les 150 salariés ont déjà tous un matricule dans `rh/salaries.csv`.
+- Clients : 106 comptes parisiens partagent un SIRET avec un autre, et 37 SIRET existent dans les deux agences.
+
 ### Autres faits utiles
-- Appli à Paris : la facture part en **1 jour** au lieu de 12 à 14. Lyon, au papier : **15 à 16 jours**. La capture terrain marche, la preuve est interne.
 - 1 dépannage sur 4 s'arrête faute de pièce : environ 10 600 retours en 24 mois. 60 % des références manquantes ne sont pas dans le kit de 2019.
   **26 références sur 378 couvrent la moitié des manques.**
 - 1,94 M€ TTC de factures échues au 01/12/2026, dont 873 k€ depuis plus de 90 jours.
@@ -154,27 +189,33 @@ Les trois premières lignes s'additionnent : **environ 473 k€ sur 22,5 mois, s
 
 ## 7. Le produit
 
-**Statut : proposition, à valider par Lenny et Greg.**
+**Demande de Lenny** : unifier les deux agences (salariés, clients, factures), remplacer le papier, automatiser au maximum, empêcher les pertes,
+et tout montrer dans une visualisation 3D.
+**Traduction proposée, à valider : une seule mémoire, trois faces.**
 
-**« Talkie » : un seul bouton pour toute l'entreprise.** Le technicien appuie, parle en français, relâche. Rien d'autre à apprendre.
+1. **Le talkie (technicien, téléphone).** Un bouton : il parle, relâche, confirme. Remplace le papier de Lyon et l'appli de Paris.
+2. **Le moteur (bureau).** Chaque phrase devient facture juste, garantie, stock, retour ou devis. Relances d'impayés, de devis et de contrats préparées d'avance.
+   Le bureau ne traite que les exceptions : approuver, corriger.
+3. **La maquette (Marion, grand écran).** Les deux agences, les camions et les chantiers du planning réel en 3D. On voit le travail devenir facture,
+   et l'argent qui reste coincé. Cliquer dessus permet d'agir : ce n'est pas un décor.
 
-1. **Avant** : il appuie en arrivant, l'entreprise lui parle : client, appareil, pannes passées, contrat, pièce probable.
-2. **Après** : « Compresseur mort, je l'ai changé, trois quarts d'heure. » L'IA retrouve le client, l'appareil, la pièce et le contrat.
-3. **L'effet** : sous les yeux du juge, sa phrase devient une facture juste, une demande de garantie, un stock à jour, un retour planifié ou un devis.
-   Chaque ligne montre sa source et son calcul.
-4. **La mémoire** : un doute ? Le talkie pose **une** question à voix haute. La réponse est retenue pour tout le monde.
-5. **Marion** : elle appuie sur le même bouton et demande où part l'argent.
+### Choix assumés
+- **On remplace l'appli et le papier, pas Sage ni EBP.** Une couche commune lit les deux agences. Migrer la comptabilité coûterait plus de 10 k€ et bloquerait les factures.
+- **Pas de mail pour créer un compte.** Le matricule existe déjà : on crée les 150 identités, le technicien ouvre son lien sur son téléphone et confirme
+  « C'est bien vous, Lucas ? ». Les initiales ambiguës passées sont signalées, jamais devinées.
+- **Un bouton Paris / Lyon / Tout** partout, sur les mêmes écrans.
+- **Le modèle comprend, le code calcule.** Montants, délais et droits viennent de règles testées. Un humain valide tout envoi. Aucun message réel n'est envoyé
+  aux contacts fictifs : l'interface le dit.
+- **Prix** : l'appli coûte 39 € par technicien. Au même tarif supposé, 62 techniciens = 2 418 € par mois. C'est notre repère face à Marion.
 
-Pourquoi ça peut gagner :
-- une image que tout le monde comprend en 3 secondes, et une interface qui ne ressemble à aucun SaaS ;
-- la démo part d'un vrai bon : 86 € facturés, 804 € dus ;
-- la capture vocale seule est l'un des exemples des organisateurs, donc d'autres équipes la feront. Notre différence : **la boucle entière
-  (l'entreprise répond, agit, apprend) et des euros recalculés depuis les données.**
+### Ordre de construction, gel à 14:00
+1. Phrase vers facture juste, sur un vrai bon, Paris et Lyon. **Sans ça, pas de projet.**
+2. File du bureau : à facturer, à relancer, à renouveler.
+3. Maquette 3D branchée sur les mêmes données, avec une version 2D si l'appareil ne suit pas.
+4. Le talkie pose une question et retient la réponse.
+5. Briefing vocal avant l'arrivée.
 
-Principe technique : **le modèle comprend, le code calcule.** L'IA transcrit et extrait ; les montants, délais et droits à garantie
-viennent de règles déterministes testées. Un humain valide avant tout envoi.
-
-Périmètre du 14:00 : les étapes 2 et 3 parfaites à Lyon et à Paris. Ensuite 1, puis 4, puis 5. On coupe par la fin.
+On coupe par la fin. Répartition proposée : un poste sur 1 et 2, l'autre sur 3 et la direction visuelle, avec un format de données commun fixé avant de commencer.
 
 ## 8. Exigences de qualité
 
@@ -211,7 +252,7 @@ Périmètre du 14:00 : les étapes 2 et 3 parfaites à Lyon et à Paris. Ensuite
 |---|---|
 | `ORCHESTRATION.md` | Notre façon de travailler avec l'IA, schéma et journal |
 | `docs/pitch-et-video.md` | Trame du pitch de 3 min, de la vidéo et questions probables du jury |
-| `scripts/audit_donnees.py` | Tous les chiffres de la section 6 |
+| `scripts/audit_donnees.py`, `scripts/audit_leviers.py` | Tous les chiffres de la section 6 |
 | `scripts/check_submission.py` | Contrôle avant dépôt |
 | `examples/load_data.py` | Lecture des fichiers sans dépendance |
 | `data/SCHEMA.json` | Colonnes, formats et traductions |

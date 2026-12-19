@@ -1,15 +1,15 @@
 # Pitch, vidéo et questions du jury
 
-Trame de départ, bâtie sur la proposition « Talkie ». À ajuster une fois l'idée validée.
+Trame de départ, bâtie sur la proposition « une mémoire, trois faces ». À ajuster une fois l'idée validée.
 
 ## Pitch final : 3 minutes, en direct
 
 | Temps | À l'écran | Ce qu'on fait passer |
 |---|---|---|
 | 0:00 - 0:25 | Le bon papier LY26-3228 | Un technicien change un compresseur à 718 €. Brévane envoie une facture de 86 €. |
-| 0:25 - 0:45 | Un seul chiffre | Environ 250 k€ par an de travail fait et jamais facturé, dans une entreprise en sauvegarde qui ne peut ni recruter ni licencier. |
+| 0:25 - 0:45 | Un seul chiffre | 185 k€ par an de travail fait et jamais facturé, dans une entreprise en sauvegarde qui ne peut ni recruter ni licencier. |
 | 0:45 - 1:50 | L'application en ligne | On parle, la phrase devient facture, garantie, stock et suite à donner. Chaque montant montre son calcul. |
-| 1:50 - 2:15 | Le talkie hésite | Il pose une question, on répond, il retient. |
+| 1:50 - 2:15 | La maquette 3D | Les deux agences vivent sur un seul écran. La facture qu'on vient de créer y arrive. |
 | 2:15 - 2:35 | Diapo commerciale | Ce que Marion a lundi, notre coût face au prix, pourquoi elle signe. |
 | 2:35 - 3:00 | Retour au bouton | La vision : toutes les PME dont le savoir est dans la tête et la voix de leurs équipes. |
 
@@ -31,10 +31,11 @@ les juges notent la preuve, pas le montage.
 
 ## Questions probables
 
-- **Vos 250 k€ sont-ils réels ?** Règles de la grille et des contrats rejouées sur les factures existantes, doublons retirés, factures sans référence rapprochées.
+- **Vos 185 k€ sont-ils réels ?** Ce sont les 12 derniers mois clos. Règles de la grille et des contrats rejouées sur les factures existantes, doublons retirés, factures sans référence rapprochées.
 - **Peut-on récupérer le passé ?** Pour l'essentiel non : la règle interne ferme la facturation après six semaines. On arrête la fuite.
 - **Et si l'IA comprend mal ?** Elle ne calcule aucun montant. En cas de doute elle demande, et un humain valide avant l'envoi.
 - **Sans réseau, en cave ?** Répondre selon ce qui est réellement construit.
-- **Pourquoi les techniciens l'utiliseraient ?** À Paris, l'appli a fait passer la facturation de 12 à 14 jours à 1 jour. Un bouton demande encore moins d'effort.
-- **Et les 1 M€ visés ?** La facturation en couvre environ un quart. Dire honnêtement d'où viendrait le reste : retours évités, contrats renouvelés.
+- **Pourquoi les techniciens l'utiliseraient ?** À Paris, l'appli a fait tomber les oublis de facture de 9,2 % à 1,6 %. Un bouton demande encore moins d'effort.
+- **Et les 1 M€ visés ?** La facturation en couvre moins d'un cinquième, prouvé. Avec des hypothèses prudentes sur les retours, devis, contrôles et contrats, on arrive vers 590 k€. On ne promet pas le million.
+- **Pourquoi ne pas juste acheter 18 licences pour Lyon ?** Cela réglerait une partie des oublis. Mais l'appli n'a amélioré ni les garanties ni les réparations du premier coup, et ne parle pas à EBP.
 - **En quoi est-ce différent d'une dictée ?** La dictée produit du texte. Ici la phrase déclenche le travail du bureau, et l'entreprise apprend.

@@ -38,6 +38,7 @@ flowchart LR
   Après rapprochement par client, date et montant, il reste 139 k€.
 - **Des doublons à Paris.** 326 lignes identiques étaient comptées deux fois.
 - **Une fuite invisible dans les tableaux.** Le texte libre des bons lyonnais cite des pièces absentes des factures : 600 cas, 121 k€.
+- **Un chiffre trop flatteur.** La moyenne sur deux ans donnait 250 k€ perdus par an. En isolant l'effet de l'appli de Paris, la perte actuelle est de 185 k€.
 
 ## Journal
 
@@ -46,3 +47,4 @@ flowchart LR
 | 10:15 | Lenny | Claude Code, Opus 5.5 | Lecture des règles, du site, des mémos et des entretiens | Recoupement du site, du repo officiel et de BuilderBase |
 | 10:25 | Lenny | Claude Code, Opus 5.5 | Profil des exports et audit des pertes | Règles rejouées sur les factures existantes |
 | 10:30 | Lenny | Claude Code, Opus 5.5 | Contexte commun | Relecture par Lenny et Greg à faire |
+| 10:40 | Lenny | Claude Code, Opus 5.5 | Comparaison papier et appli, classement des leviers, doublons d'identité | Second script, résultat qui corrige le premier |
