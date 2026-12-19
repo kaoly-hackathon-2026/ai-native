@@ -87,7 +87,7 @@ export function Office({ className = "" }: { className?: string }) {
   );
 }
 
-/** Marion: her desk, and Monday's letter standing open on it. */
+/** The accounts desk: invoices and reminders, a letter standing open on it. */
 export function Desk({ className = "" }: { className?: string }) {
   return (
     <svg aria-hidden viewBox="-90 -96 180 146" className={`${FRAME} ${className}`} strokeLinejoin="round" strokeLinecap="round">

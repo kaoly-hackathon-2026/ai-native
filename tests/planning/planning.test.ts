@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { allStops, getStop } from "@/lib/data";
+import { allCustomers, allStops, getStop } from "@/lib/data";
+import { bookingOptions } from "@/lib/planning/booking";
 import { findGroups } from "@/lib/planning/grouping";
 import { suggestGroups, planningContext } from "@/lib/planning/group";
-import { applyEvents, MAX_PER_DAY, requiredSkill } from "@/lib/planning/plan";
+import { applyEvents, bookedStopId, MAX_PER_DAY, requiredSkill } from "@/lib/planning/plan";
 import { releasableReturns } from "@/lib/planning/stock";
 import type { EventContent, LiveEvent, Stop } from "@/lib/types";
 
@@ -107,5 +108,38 @@ describe("groups of visits", () => {
   it("never moves a visit waiting for a part or in progress", () => {
     const moved = groups.flatMap((g) => g.moves.map((m) => ofStop(m.stopId)));
     expect(moved.every((s: Stop) => s.status === "scheduled")).toBe(true);
+  });
+});
+
+describe("booking a breakdown logged by the phone assistant", () => {
+  const days = [...new Set(stops.map((s) => s.date))].sort();
+  const customer = allCustomers().find((c) => c.branch === "Lyon")!;
+  const base = { stops, context, branch: customer.branch, at: customer, days } as const;
+
+  it("offers free slots of the customer's branch and trade, never one already taken or started", () => {
+    const options = bookingOptions({ ...base, machineType: "Combi oven", priority: "P1" });
+    expect(options.length).toBeGreaterThan(0);
+    for (const o of options) {
+      const technician = context.technicians[o.technicianId]!;
+      expect(technician.branch).toBe("Lyon");
+      expect(technician.skill).toBe("kitchen");
+      expect(stops.some((s) => s.technicianId === o.technicianId && s.date === o.date && s.slot === o.slot)).toBe(false);
+      expect(o.date > "2026-12-01" || o.slot >= "10:00").toBe(true);
+    }
+  });
+
+  it("keeps today for urgent breakdowns", () => {
+    for (const o of bookingOptions({ ...base, machineType: null, priority: "P2" })) expect(o.date > "2026-12-01").toBe(true);
+  });
+
+  it("adds the booked visit to the schedule once, and the phone assistant then sees it", () => {
+    const option = bookingOptions({ ...base, machineType: null, priority: "P1" })[0]!;
+    const logged = event({ kind: "breakdown_logged", customerId: customer.id, machineId: null, symptom: "La vitrine ne refroidit plus", priority: "P1", parts: [] });
+    const booked = event({ kind: "breakdown_scheduled", loggedId: logged.id, customerId: customer.id, machineId: null, priority: "P1", branch: "Lyon", ...option });
+    const after = applyEvents(stops, [logged, booked, booked]);
+    const added = after.filter((s) => s.id === bookedStopId(logged.id));
+    expect(added).toHaveLength(1);
+    expect(added[0]).toMatchObject({ customerId: customer.id, technicianId: option.technicianId, date: option.date, slot: option.slot, type: "breakdown", frenchNote: "La vitrine ne refroidit plus" });
+    expect(after).toHaveLength(stops.length + 1);
   });
 });

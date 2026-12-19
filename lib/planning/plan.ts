@@ -40,7 +40,10 @@ export function placeSlot(taken: ReadonlySet<string>, stop: Pick<Stop, "slot" | 
   return free.includes(stop.slot as (typeof SLOTS)[number]) ? stop.slot : (free[0] ?? null);
 }
 
-/** The schedule as it stands once the live events are applied: groups accepted, returns scheduled. */
+/** The id of the visit booked for a breakdown the phone assistant logged. */
+export const bookedStopId = (loggedId: string) => `call-${loggedId}`;
+
+/** The schedule as it stands once the live events are applied: groups accepted, returns scheduled, breakdowns booked. */
 export function applyEvents(stops: readonly Stop[], events: readonly LiveEvent[]): Stop[] {
   const result = new Map(stops.map((stop) => [stop.id, { ...stop }]));
   const takenBy = (date: string, technicianId: string, except: string) =>
@@ -50,6 +53,26 @@ export function applyEvents(stops: readonly Stop[], events: readonly LiveEvent[]
     if (event.kind === "return_scheduled") {
       const stop = result.get(event.stopId);
       if (stop?.status === "waiting_for_part") stop.status = "scheduled";
+    } else if (event.kind === "breakdown_scheduled") {
+      const id = bookedStopId(event.loggedId);
+      // Booked once only, and never on a slot that is no longer free.
+      if (result.has(id) || takenBy(event.date, event.technicianId, id).has(event.slot)) continue;
+      const logged = events.find((e) => e.kind === "breakdown_logged" && e.id === event.loggedId);
+      result.set(id, {
+        id,
+        date: event.date,
+        slot: event.slot,
+        branch: event.branch,
+        customerId: event.customerId,
+        machineId: event.machineId ?? "",
+        type: "breakdown",
+        priority: event.priority,
+        technicianId: event.technicianId,
+        status: "scheduled",
+        expectedPart: null,
+        originId: null,
+        frenchNote: logged?.kind === "breakdown_logged" ? logged.symptom : "",
+      });
     } else if (event.kind === "stops_grouped") {
       for (const id of event.stopIds) {
         const stop = result.get(id);
