@@ -1,253 +1,229 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { PageHeader } from "@/components/ui/PageHeader";
-import { LanguageChoice } from "@/components/ui/LanguageChoice";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { Block } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
+import { LanguageChoice } from "@/components/ui/LanguageChoice";
 import { Light } from "@/components/ui/Light";
 import { Notice } from "@/components/ui/Notice";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Snowflake } from "@/components/ui/Snowflake";
-import { longDate, slotText } from "@/lib/format";
+import { Tag } from "@/components/ui/Tag";
+import { longDate } from "@/lib/format";
 import { useLanguage } from "@/lib/use-language";
 import { useLiveEvents } from "@/lib/use-live-events";
+import { ROW_GAP, Rail, type NodeKind, type Stretch } from "./DayLine";
+import { FocusStop } from "./FocusStop";
 import { REPORT_ANCHOR, ReportFlow } from "./ReportFlow";
 import { Scanner } from "./Scanner";
 import { TECHNICIAN_KEY } from "./technician-key";
-import { stopsLeft, type PartPlace, type StopView } from "./views";
+import { stopsLeft, type StopView } from "./views";
 
-function PartToBring({ part }: { part: PartPlace }) {
-  const { language, t } = useLanguage();
-  const ready = part.inVan > 0 || part.arrivedForThisJob;
-  const where =
-    part.inVan > 0
-      ? t("In your van", "Dans votre camion")
-      : part.arrivedForThisJob
-        ? t("Arrived for this job: pick it up at the warehouse", "Arrivée pour ce dépannage : à prendre au dépôt")
-        : part.warehouse > 0
-        ? t(`Not in your van. ${part.warehouse} at the warehouse`, `Pas dans votre camion. ${part.warehouse} au dépôt`)
-        : part.otherBranch > 0
-          ? t(`Not in your van or the warehouse. ${part.otherBranch} in ${part.otherBranchName}`, `Ni dans le camion ni au dépôt. ${part.otherBranch} à ${part.otherBranchName}`)
-          : t("Out of stock everywhere", "En rupture partout");
+/** How far the stop after the one in focus tucks under it, like the next card of a pile. */
+const TUCK = "2.5rem";
+
+/** A stop already reported: folded to one line on the route. */
+function DoneRow({ stop }: { stop: StopView }) {
+  const { t } = useLanguage();
   return (
-    <Block className="flex items-start gap-4">
-      <span className={`grid size-11 shrink-0 place-items-center rounded-full bg-page ${ready ? "text-ink" : "text-alert"}`}>
-        <Icon name="box" />
+    <div className="flex min-h-14 items-start gap-x-3 py-3.5 text-lg leading-snug">
+      <span className="tabular-nums text-muted">{stop.slot.slice(0, 5)}</span>
+      <span className="min-w-0 flex-1 text-pretty">{stop.customer}</span>
+      <Tag tone="kept" icon="check" className="-my-1 shrink-0">
+        {t("Reported", "Envoyé")}
+      </Tag>
+    </div>
+  );
+}
+
+/** A stop still to come: time, customer, one tag. Pressing it brings it into focus. */
+function LaterCard({ stop, tucked, onChoose }: { stop: StopView; tucked: boolean; onChoose: () => void }) {
+  const { language, t } = useLanguage();
+  return (
+    <button
+      type="button"
+      onClick={onChoose}
+      className={`press card flex w-full flex-col items-start gap-1 px-5 pb-4 text-left hover:border-live/40 ${tucked ? "" : "pt-4"}`}
+      style={tucked ? { paddingTop: `calc(${TUCK} + 1rem)` } : undefined}
+    >
+      <span className="sr-only">{t("Show this stop:", "Voir cet arrêt :")} </span>
+      <span className="flex w-full flex-wrap items-center gap-x-3 gap-y-2">
+        <span className="text-lg tabular-nums">{stop.slot.slice(0, 5)}</span>
+        {stop.urgent ? (
+          <Tag tone="lost" icon="alert">
+            {t("Urgent", "Urgent")}
+          </Tag>
+        ) : (
+          <Tag>{stop.reason[language]}</Tag>
+        )}
       </span>
-      <div className="min-w-0">
-        <p className="text-base text-muted">{t("Bring", "À prendre")}</p>
-        <p className="text-lg font-medium text-pretty">{part.name[language]}</p>
-        <p className={ready ? "text-muted" : "text-alert"}>{where}</p>
-      </div>
-    </Block>
+      <span className="text-lg font-medium text-pretty">{stop.customer}</span>
+    </button>
   );
 }
 
-/** "the 11th" → "dans le 11e", a town → "à Colombes". */
-const frenchArea = (area: string) => {
-  const district = /^the (\d+)/.exec(area);
-  return district ? `dans le ${district[1]}${district[1] === "1" ? "er" : "e"}` : `à ${area}`;
-};
-
-const dayMonth = (date: string, language: "en" | "fr") =>
-  new Intl.DateTimeFormat(language === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(date));
-
-/** A notice, never a cancellation: the stop stays on the route and the office decides. */
-function MayBeDone({ stop, answer }: { stop: StopView; answer: "keep" | "already_done" | null }) {
-  const { language, t } = useLanguage();
-  const done = stop.mayBeDone!;
-  const day = dayMonth(done.date, language);
-  if (answer === "keep") return <p className="text-lg text-muted">{t("The office checked: the trip is needed.", "Le bureau a vérifié : le passage est nécessaire.")}</p>;
-  if (answer === "already_done")
-    return <Notice>{t("The office confirmed this repair is already done. Call them before you go.", "Le bureau confirme que la réparation est déjà faite. Appelez-le avant de partir.")}</Notice>;
-  return (
-    <Notice>
-      {done.invoiced
-        ? t(`This repair may already be done: return visit on ${day}, invoiced.`, `Cette réparation est peut-être déjà faite : retour le ${day}, facturé.`)
-        : t(`This repair may already be done: return visit on ${day}.`, `Cette réparation est peut-être déjà faite : retour le ${day}.`)}{" "}
-      {t("Check with the office before you go.", "Vérifiez avec le bureau avant de partir.")}
-      {stop.suggestion?.kind === "leak_check" && stop.machine && (
-        <span className="mt-2 block">
-          {t(
-            `If the office confirms, use this slot for the leak check on the ${stop.machine.name.en.toLowerCase()}.`,
-            `Si le bureau confirme, gardez ce créneau pour le contrôle d'étanchéité : ${stop.machine.name.fr.toLowerCase()}.`,
-          )}
-        </span>
-      )}
-    </Notice>
-  );
-}
-
-function CurrentStop({ stop, answer }: { stop: StopView; answer: "keep" | "already_done" | null }) {
-  const { language, t } = useLanguage();
-  return (
-    <section className="flex flex-col gap-5">
-      {stop.mayBeDone && <MayBeDone stop={stop} answer={answer} />}
-      <p className="flex flex-wrap items-center gap-2 text-base">
-        <span className="inline-flex min-h-9 items-center gap-2 rounded-full bg-surface px-3.5 tabular-nums">
-          <Icon name="clock" size={18} className="text-muted" />
-          {slotText(stop.slot, language)}
-        </span>
-        <span className="inline-flex min-h-9 items-center rounded-full bg-surface px-3.5">{stop.reason[language]}</span>
-        {stop.urgent && <span className="inline-flex min-h-9 items-center rounded-full border border-alert/30 px-3.5 font-medium text-alert">{t("Urgent", "Urgent")}</span>}
-      </p>
-      <div>
-        <h1 className="text-4xl leading-[1.05] font-medium tracking-tight text-balance">{stop.customer}</h1>
-        <a
-          href={stop.directionsUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="press mt-3 -ml-2 flex min-h-14 items-center gap-3 rounded-block px-2 text-lg text-accent underline-offset-4 hover:bg-surface hover:underline"
-        >
-          <Icon name="pin" />
-          <span className="min-w-0 text-pretty">{stop.address}</span>
-        </a>
-      </div>
-      {stop.machine && (
-        <p className="text-lg">
-          {stop.machine.name[language]} {stop.machine.brand}
-          <span className="text-muted">
-            {" "}
-            · {stop.machine.place[language]}
-            {stop.machine.installedYear && ` · ${stop.machine.installedYear}`}
-          </span>
-        </p>
-      )}
-      {stop.customerWords && (
-        <Block>
-          <figure>
-            <figcaption className="text-base text-muted">{t("The customer said", "Le client a dit")}</figcaption>
-            {language === "en" && stop.customerWordsInEnglish ? (
-              <>
-                <blockquote className="mt-1 text-xl text-pretty">“{stop.customerWordsInEnglish}”</blockquote>
-                <p className="mt-2 text-base text-muted">
-                  In French: <span lang="fr">“{stop.customerWords}”</span>
-                </p>
-              </>
-            ) : (
-              <>
-                <blockquote lang="fr" className="mt-1 text-xl text-pretty">
-                  “{stop.customerWords}”
-                </blockquote>
-                {language === "en" && <p className="mt-2 text-base text-muted">In French: the translation is not available right now.</p>}
-              </>
-            )}
-          </figure>
-        </Block>
-      )}
-      {stop.partToBring && <PartToBring part={stop.partToBring} />}
-      {stop.colleagueWithPart && (
-        <p className="-mt-3 text-lg">
-          {t(
-            `${stop.colleagueWithPart.firstName} (${stop.colleagueWithPart.technicianId}) has it in their van and works in ${stop.colleagueWithPart.area} today.`,
-            `${stop.colleagueWithPart.firstName} (${stop.colleagueWithPart.technicianId}) l'a dans son camion et travaille ${frenchArea(stop.colleagueWithPart.area)} aujourd'hui.`,
-          )}
-        </p>
-      )}
-    </section>
-  );
-}
-
-/** "My next stop": the stop, one big button to report, the scan, and what is left today. Nothing else. */
+/** "My next stop": the day as a route, the stop in focus hanging from it, one button to report. */
 export function RouteScreen({ technicianId, firstName, date, stops }: { technicianId: string; firstName: string; date: string; stops: StopView[] }) {
   const { language, t } = useLanguage();
   const { events, error, send, refresh } = useLiveEvents(firstName);
   const [scanning, setScanning] = useState(false);
+  /** The stop whose report was started: kept mounted while the technician looks back at the stop, so nothing said is lost. */
+  const [opened, setOpened] = useState<string | null>(null);
+  const [showReport, setShowReport] = useState(false);
+  /** The stop the technician picked from the route; by default, the first one not reported. */
+  const [chosen, setChosen] = useState<string | null>(null);
   /** Changes on "Next stop", so that the report form starts afresh. */
   const [round, setRound] = useState(0);
-  /** The stop whose report is confirmed, kept on screen until the technician moves on. */
-  const [reporting, setReporting] = useState<string | null>(null);
+  /** The stop whose report is confirmed, kept on screen until the technician moves on: the suggestion is still to make. */
+  const [held, setHeld] = useState<string | null>(null);
+  const focusCard = useRef<HTMLDivElement>(null);
 
   useEffect(() => localStorage.setItem(TECHNICIAN_KEY, technicianId), [technicianId]);
 
   const reported = new Set(events.flatMap((event) => (event.kind === "reported" ? [event.stopId] : [])));
   const officeAnswer = new Map(events.flatMap((event) => (event.kind === "trip_checked" ? [[event.stopId, event.answer] as const] : [])));
-  const [current, ...later] = stopsLeft(stops, reported, reporting);
-  const [next, ...rest] = later;
+  const left = stopsLeft(stops, reported, held);
+  const current = (held ? left[0] : left.find((stop) => stop.id === chosen) ?? left[0]) ?? null;
+  const finished = !current;
+  const reporting = showReport && opened !== null && opened === current?.id;
+  const nowIndex = current ? stops.indexOf(current) : stops.length;
+  /** The route is solid as far as the first stop not reported: what is behind the van. */
+  const firstLeft = stops.findIndex((stop) => left.includes(stop));
+  const reach = firstLeft === -1 ? stops.length : firstLeft;
+  const kindOf = (i: number): NodeKind => (i === nowIndex ? "now" : reported.has(stops[i]!.id) ? "done" : "later");
+  const stretch = (to: number): Stretch => (finished ? "finished" : to <= reach ? "done" : "ahead");
+
+  const choose = (id: string) => {
+    setChosen(id);
+    setShowReport(false);
+    requestAnimationFrame(() => focusCard.current?.scrollIntoView({ block: "start", behavior: "smooth" }));
+  };
+
+  const openReport = () => {
+    if (current && opened !== current.id) setOpened(current.id);
+    setShowReport(true);
+    requestAnimationFrame(() => document.getElementById(REPORT_ANCHOR)?.scrollIntoView({ block: "start", behavior: "smooth" }));
+  };
+
+  const rows = stops.length + (finished ? 1 : 0);
 
   return (
-    <div className="relative min-h-dvh overflow-x-clip">
-      {/* The one lit area of the screen: the light the current stop rests on. */}
-      {current && (
-        <div aria-hidden className="pointer-events-none absolute inset-0 sm:opacity-70">
-          <Light level={0.35} className="top-0 left-1/2 h-[34rem] w-[min(150vw,68rem)] -translate-x-1/2" />
-        </div>
-      )}
-      <div className="relative mx-auto flex min-h-dvh max-w-xl flex-col">
-      <PageHeader>
-        <LanguageChoice />
-      </PageHeader>
-      <main className="relative flex flex-1 flex-col gap-6 px-4 pb-10 sm:px-5">
-        <p className="relative px-2 text-lg">
-          <span className="font-medium">{firstName}</span> · {longDate(date, language)}
-        </p>
-        {error && <Notice>{t("Connection lost. Your report is kept on this phone.", "Connexion perdue. Votre rapport reste sur ce téléphone.")}</Notice>}
-        {current ? (
-          <div className="relative">
-            <div key={current.id} className="card relative z-10 flex animate-rise flex-col gap-7 p-5 shadow-float sm:p-7">
-              <CurrentStop stop={current} answer={officeAnswer.get(current.id) ?? null} />
-              <div id={REPORT_ANCHOR} className="scroll-mt-4 border-t border-line pt-6">
-                <ReportFlow
-                  key={`${current.id}-${round}`}
-                  stopId={current.id}
-                  technicianId={technicianId}
-                  author={firstName}
-                  suggestion={current.suggestion}
-                  send={send}
-                  onConfirm={() => setReporting(current.id)}
-                  onDone={async () => {
-                    await refresh();
-                    setReporting(null);
-                    setRound((n) => n + 1);
-                    window.scrollTo({ top: 0 });
-                  }}
-                />
-              </div>
-            </div>
-            {/* The next stop, peeking out from under the current one. */}
-            {next && (
-              <div className="glass-thin relative mx-4 -mt-7 flex items-baseline gap-3 rounded-b-card px-5 pt-11 pb-4">
-                <span className="shrink-0 text-base text-muted">{t("Next", "Suivant")}</span>
-                <span className="shrink-0 tabular-nums">{next.slot.slice(0, 5)}</span>
-                <span className="min-w-0 truncate font-medium">{next.customer}</span>
-              </div>
+    <div className="relative min-h-dvh overflow-x-clip bg-linear-to-b from-surface to-line">
+      <div className="relative mx-auto flex min-h-dvh w-full max-w-[30rem] flex-col">
+        <PageHeader>
+          <LanguageChoice />
+        </PageHeader>
+        <main className={`flex flex-1 flex-col gap-5 px-3 sm:px-4 ${reporting ? "pb-10" : "pb-40"}`}>
+          <p className="px-2 text-lg">
+            <span className="font-medium">{firstName}</span> · {longDate(date, language)}
+          </p>
+          {error && <Notice>{t("Connection lost. Your report is kept on this phone.", "Connexion perdue. Votre rapport reste sur ce téléphone.")}</Notice>}
+
+          <ol aria-label={t("Today's route", "La tournée du jour")} className="flex flex-col" style={{ gap: ROW_GAP }}>
+            {stops.map((stop, i) => {
+              const kind = kindOf(i);
+              const tucked = kind === "later" && i > 0 && kindOf(i - 1) === "now" && !reporting;
+              return (
+                <li
+                  key={stop.id}
+                  className={`relative grid grid-cols-[2.75rem_1fr] gap-x-2 ${kind === "now" ? "z-10" : ""}`}
+                  style={tucked ? { marginTop: `calc(-1 * (${TUCK} + ${ROW_GAP}))` } : undefined}
+                  aria-current={kind === "now" ? "step" : undefined}
+                >
+                  <Rail kind={kind} above={i > 0 ? stretch(i) : null} below={i < rows - 1 ? stretch(i + 1) : null} shift={tucked ? TUCK : "0rem"} />
+                  <div className="min-w-0">
+                    {kind === "done" && <DoneRow stop={stop} />}
+                    {kind === "later" && <LaterCard stop={stop} tucked={tucked} onChoose={() => choose(stop.id)} />}
+                    {kind === "now" && (
+                      <div ref={focusCard} className="relative scroll-mt-4">
+                        {/* The one lit area of the screen, behind the top of the stop in focus. */}
+                        <Light level={0.35} className="-inset-x-10 -top-14 h-72 opacity-60" />
+                        <article key={stop.id} className="card relative animate-rise p-5 shadow-float sm:p-6">
+                          <FocusStop stop={stop} answer={officeAnswer.get(stop.id) ?? null} compact={reporting} />
+                          {opened === stop.id && (
+                            <div id={REPORT_ANCHOR} hidden={!reporting} className="mt-6 scroll-mt-4 border-t border-line pt-6">
+                              <ReportFlow
+                                key={`${stop.id}-${round}`}
+                                stopId={stop.id}
+                                technicianId={technicianId}
+                                author={firstName}
+                                suggestion={stop.suggestion}
+                                send={send}
+                                onConfirm={() => setHeld(stop.id)}
+                                onDone={async () => {
+                                  await refresh();
+                                  setHeld(null);
+                                  setOpened(null);
+                                  setShowReport(false);
+                                  setChosen(null);
+                                  setRound((n) => n + 1);
+                                  window.scrollTo({ top: 0 });
+                                }}
+                              />
+                              {held !== stop.id && (
+                                <Button look="quiet" className="mt-4" onClick={() => setShowReport(false)}>
+                                  <Icon name="back" size={20} />
+                                  {t("Back to the stop", "Retour à l'arrêt")}
+                                </Button>
+                              )}
+                            </div>
+                          )}
+                        </article>
+                      </div>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+            {finished && (
+              <li className="relative grid grid-cols-[2.75rem_1fr] gap-x-2">
+                <Rail kind="finished" above={stops.length > 0 ? "finished" : null} below={null} />
+                <section className="card flex animate-rise flex-col items-center gap-6 px-6 py-10 text-center">
+                  <Snowflake size={88} lit />
+                  <p className="text-3xl font-medium tracking-tight text-balance">{t("No stop left today.", "Plus d'arrêt aujourd'hui.")}</p>
+                  <Tag tone="kept" icon="check">
+                    {t("Day finished", "Journée terminée")}
+                  </Tag>
+                </section>
+              </li>
+            )}
+          </ol>
+        </main>
+      </div>
+
+      {/* The action, always within reach of a thumb. Hidden while the report has its own buttons. */}
+      {!reporting && (
+        <div className="glass-thin fixed inset-x-0 bottom-0 z-30 rounded-none border-x-0 border-b-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="mx-auto flex w-full max-w-[30rem] items-start gap-3 px-4 pt-3">
+            {current ? (
+              <Button onClick={openReport} className="min-h-16 flex-1 text-xl">
+                <Icon name="mic" size={26} />
+                {t("Report this visit", "Raconter la visite")}
+              </Button>
+            ) : (
+              <Button look="secondary" onClick={() => setScanning(true)} className="min-h-16 flex-1 text-xl">
+                <Icon name="scan" size={26} />
+                {t("Scan a machine", "Scanner une machine")}
+              </Button>
+            )}
+            {current && (
+              <button
+                type="button"
+                onClick={() => setScanning(true)}
+                className="press group flex shrink-0 flex-col items-center gap-1 rounded-block"
+                aria-label={t("Scan the machine", "Scanner la machine")}
+              >
+                <span className="glass grid size-16 place-items-center rounded-full group-hover:bg-page">
+                  <Icon name="scan" size={28} />
+                </span>
+                <span aria-hidden className="text-sm font-medium">
+                  {t("Scan", "Scanner")}
+                </span>
+              </button>
             )}
           </div>
-        ) : (
-          <div className="relative flex flex-col items-center gap-8 py-14 text-center">
-            <Snowflake size={112} lit />
-            <p className="relative text-4xl font-medium tracking-tight text-balance">{t("No stop left today.", "Plus d'arrêt aujourd'hui.")}</p>
-          </div>
-        )}
-        <Button look="secondary" onClick={() => setScanning(true)} className="relative w-full">
-          <Icon name="scan" />
-          {t("Scan a machine", "Scanner une machine")}
-        </Button>
-        {rest.length > 0 && (
-          <section className="relative flex flex-col px-2 pt-2">
-            <h2 className="text-base text-muted">{rest.length === 1 ? t("Then", "Ensuite") : t(`Then, ${rest.length} stops`, `Ensuite, ${rest.length} arrêts`)}</h2>
-            <ol className="mt-2">
-              {rest.map((stop, i) => (
-                <li key={stop.id} className="relative flex items-baseline gap-4 py-3.5 pl-7">
-                  {/* The line of the day, with one mark per stop. */}
-                  {i < rest.length - 1 && <span aria-hidden className="absolute top-7 bottom-[-0.75rem] left-[5px] w-px bg-line" />}
-                  <span aria-hidden className="absolute top-[1.35rem] left-0 size-[11px] rounded-full border-2 border-muted/60 bg-page" />
-                  <span className="w-14 shrink-0 tabular-nums text-muted">{stop.slot.slice(0, 5)}</span>
-                  <span className="min-w-0 flex-1">
-                    {stop.customer}
-                    <span className="block text-base text-muted">
-                      {stop.reason[language]}
-                      {stop.urgent && <span className="text-alert"> · {t("Urgent", "Urgent")}</span>}
-                    </span>
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </section>
-        )}
-      </main>
-      </div>
+        </div>
+      )}
       {scanning && <Scanner onClose={() => setScanning(false)} />}
     </div>
   );
