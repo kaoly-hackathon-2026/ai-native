@@ -10,9 +10,11 @@
 5. **Commercial slide**, 20 s: what Marion gets on Monday, measured cost per visit, price, why she signs.
 6. **QR labels** printed, or shown on a second phone, with `?demo=stage`.
 7. **Before making the repo public**: move our strategy out, decide what to do with the history, recheck keys.
-8. **15:30 - 17:00**: five timed rehearsals, then jury questions asked by the other. Each must be able to explain every part.
+8. **17:00**: fork `abhinxx/kaoly-hackathon-2026` (public, already starred), replay our work into the fork by pull requests with the same structure, then check the fork is public and the README renders the diagram.
+9. **15:30 - 17:00**: five timed rehearsals, then jury questions asked by the other. Each must be able to explain every part.
 
 ## Done when
 - [ ] The video plays in a private window, no access request
 - [ ] All BuilderBase fields filled **at 17:00**, not 17:29
+- [ ] The public fork opens in a private window, and its commits all date from after 10:00
 - [ ] Backup video saved on both computers
