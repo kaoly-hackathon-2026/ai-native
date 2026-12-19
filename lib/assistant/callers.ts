@@ -1,51 +1,30 @@
 import "server-only";
-import { TODAY } from "@/lib/clock";
-import { getCustomer, getMachine, machineByToken, stopsOn } from "@/lib/data";
-import type { Branch, Customer, Machine } from "@/lib/types";
-import type { CallState } from "./call";
+import { NOW, TODAY } from "@/lib/clock";
+import { getCustomer, stopsOn } from "@/lib/data";
+import type { Branch } from "@/lib/types";
 
-/** Visits and stops point to the original account of a Sellsy duplicate: so does a call. */
-export function accountOf(customerId: string): Customer | null {
-  const customer = getCustomer(customerId);
-  return customer?.duplicateOf ? (getCustomer(customer.duplicateOf) ?? customer) : customer;
-}
-
-export const newCall = (from: { customer: Customer; trusted: boolean; machine?: Machine } | null): CallState => ({
-  customerId: from?.customer.id ?? null,
-  machineId: from?.machine?.id ?? null,
-  trusted: from?.trusted ?? false,
-  misunderstandings: 0,
-  loggedMachines: [],
-  handedOver: false,
-});
-
-/** A call opened from a machine's QR label: the machine is known, the person holding the phone is not. */
-export function callFromLabel(token: string): { customer: Customer; machine: Machine } | null {
-  const machine = machineByToken(token);
-  const customer = machine ? accountOf(machine.customerId) : null;
-  return machine && customer ? { customer, machine } : null;
-}
-
-export interface ExampleCaller {
-  customerId: string;
+export interface Caller {
+  id: string;
   name: string;
   city: string;
   branch: Branch;
 }
 
+const clock = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" }).format(NOW);
+
 /**
- * Numbers the demo can call from: per branch, the first two customers waiting for a return visit this afternoon.
- * They are the ones who call to ask when the technician is coming.
+ * Who may be calling in the demo: customers expecting a technician later today, the calls the office gets most.
+ * The phone system recognises them by their number; online, choosing one stands in for that.
  */
-export function exampleCallers(): ExampleCaller[] {
-  const waiting = stopsOn(TODAY).filter((s) => s.type === "return" && s.status === "scheduled" && s.slot >= "12:00");
-  return (["Lyon", "Paris"] as const).flatMap((branch) =>
-    waiting
-      .filter((s) => s.branch === branch)
-      .slice(0, 2)
-      .flatMap((s) => {
-        const customer = accountOf(s.customerId);
-        return customer && getMachine(s.machineId) ? [{ customerId: customer.id, name: customer.name, city: customer.city, branch }] : [];
-      }),
-  );
+export function likelyCallers(): Caller[] {
+  const seen = new Set<string>();
+  return stopsOn(TODAY)
+    .filter((s) => s.status === "scheduled" && s.slot.slice(0, 5) > clock)
+    .flatMap((s) => {
+      const customer = getCustomer(s.customerId);
+      if (!customer || seen.has(customer.id)) return [];
+      seen.add(customer.id);
+      return [{ id: customer.id, name: customer.name, city: customer.city, branch: customer.branch }];
+    })
+    .sort((a, b) => a.branch.localeCompare(b.branch) || a.name.localeCompare(b.name));
 }

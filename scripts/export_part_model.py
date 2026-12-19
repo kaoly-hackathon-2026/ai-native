@@ -1,54 +1,56 @@
-"""Exports the part model of predict_part.py so the app can score it without Python.
+"""Exports the part prediction model of predict_part.py, so the app scores it in TypeScript without Python.
 
-Run: uv run --with pandas --with scikit-learn python -W ignore scripts/export_part_model.py
 Writes app-data/part-model.json (read by lib/parts/predict.ts) and tests/parts/python-top3.json:
-200 breakdowns of July-November 2026 with the three references Python ranks first, which the TypeScript scorer must find too.
-The exported model is the one measured in predict_part.py, trained up to 30 June 2026: what runs is what was tested.
+200 breakdowns from July-November 2026, never seen in training, with the three parts Python ranks first.
+The TypeScript test must find the same three, in the same order.
+Run: uv run --with pandas --with scikit-learn python -W ignore scripts/export_part_model.py
 """
+import ast
 import contextlib
 import io
 import json
 import re
 from pathlib import Path
 
+import numpy as np
+
 with contextlib.redirect_stdout(io.StringIO()):
-    from predict_part import *  # noqa: F403
+    from predict_part import m, te  # noqa: E402  trains the model exactly as measured there
 
 ROOT = Path(__file__).resolve().parent.parent
-# The app's English name of each machine type, as build_app_data.py wrote it.
-ENGLISH = {machine["id"]: machine["type"] for machine in json.loads((ROOT / "app-data" / "machines.json").read_text(encoding="utf-8"))}
-DECIMALS = 4
-CASES = 200
+DIGITS = 6  # rounding changes no ranking: the test below checks it
+
+# The app knows machine types by their English name: read the table build_app_data.py uses, rather than copy it.
+source = (ROOT / "scripts" / "build_app_data.py").read_text(encoding="utf-8")
+table = next(n.value for n in ast.parse(source).body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "MACHINE")
+english = ast.literal_eval(table)
 
 vectorizer, regression = m.named_steps["tfidfvectorizer"], m.named_steps["logisticregression"]
+assert vectorizer.ngram_range == (1, 2) and vectorizer.strip_accents == "unicode" and vectorizer.lowercase and not vectorizer.sublinear_tf
+assert vectorizer.norm == "l2" and vectorizer.token_pattern == r"(?u)\b\w\w+\b" and regression.coef_.shape[0] == len(regression.classes_)
 
-
-def rounded(values):
-    return [round(float(v), DECIMALS) for v in values]
-
-
+terms = sorted(vectorizer.vocabulary_, key=vectorizer.vocabulary_.get)
 model = {
+    "about": "Logistic regression on TF-IDF words of the customer's description, machine type and brand. Built by scripts/export_part_model.py.",
     "trainedUntil": "2026-06-30",
-    "trainedOn": len(tr),
-    # English machine type of the app -> the token the model was trained with.
-    "typeTokens": {ENGLISH[i]: "TYPE_" + re.sub(r"\W+", "_", french) for i, french in machines.type.items() if i in ENGLISH},
-    "vocabulary": {term: int(index) for term, index in sorted(vectorizer.vocabulary_.items())},
-    "idf": rounded(vectorizer.idf_),
-    "classes": regression.classes_.tolist(),
-    "intercept": rounded(regression.intercept_),
-    "coefficients": [rounded(row) for row in regression.coef_],
+    # How predict_part.py writes the type: French name, non-word characters as "_".
+    "types": {en: "TYPE_" + re.sub(r"\W+", "_", fr) for fr, en in english.items()},
+    "terms": terms,
+    "idf": [round(float(x), DIGITS) for x in vectorizer.idf_],
+    "parts": [str(c) for c in regression.classes_],
+    "intercepts": [round(float(x), DIGITS) for x in regression.intercept_],
+    # One row per term, one value per part: a term's weights are read together.
+    "weights": [[round(float(x), DIGITS) for x in row] for row in regression.coef_.T],
 }
 (ROOT / "app-data" / "part-model.json").write_text(json.dumps(model, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
-sample = te.sample(CASES, random_state=0)
-top3 = m.classes_[np.argsort(-m.predict_proba(sample.x), axis=1)[:, :3]]
-cases = [
-    {"symptom": sym.get(row.id, ""), "type": ENGLISH[row.appareil], "brand": machines.marque[row.appareil], "top3": refs.tolist()}
-    for row, refs in zip(sample.itertuples(), top3)
-]
-tests = ROOT / "tests" / "parts"
-tests.mkdir(exist_ok=True)
-(tests / "python-top3.json").write_text(json.dumps(cases, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+sample = te.sample(200, random_state=1)
+probabilities = m.predict_proba(sample.x)
+cases = [{"input": x, "top3": [str(regression.classes_[i]) for i in np.argsort(-p, kind="stable")[:3]], "truth": ref}
+         for x, p, ref in zip(sample.x, probabilities, sample.ref)]
+out = ROOT / "tests" / "parts"
+out.mkdir(exist_ok=True)
+(out / "python-top3.json").write_text(json.dumps(cases, ensure_ascii=False, indent=1), encoding="utf-8")
 
-print(f"{len(model['classes'])} references, {len(model['vocabulary'])} terms, trained on {len(tr)} breakdowns")
-print(f"{CASES} test cases written")
+hits = sum(c["truth"] in c["top3"] for c in cases)
+print(f"{len(terms)} terms, {len(model['parts'])} parts; sample of 200 unseen breakdowns: right part in the top 3 for {hits}")
