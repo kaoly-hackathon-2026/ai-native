@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/components/Logo";
 
 /** Each package switches its door to ready once the page works, so no door ever opens on an empty page. */
 const DOORS = [
@@ -12,7 +13,8 @@ export default function Home() {
   const open = DOORS.filter((door) => door.ready);
   return (
     <main className="mx-auto flex min-h-dvh max-w-3xl flex-col justify-center gap-10 px-6 py-16">
-      <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-6xl">Every repair, all the way to the invoice.</h1>
+      <Logo height={40} />
+      <h1 className="text-4xl font-medium tracking-tight text-balance sm:text-6xl">Every repair, all the way to the invoice.</h1>
       {open.length > 0 ? (
         <nav className="grid gap-3 sm:grid-cols-2">
           {open.map((door) => (

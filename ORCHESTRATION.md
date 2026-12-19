@@ -76,3 +76,4 @@ In the product, understanding and the assistant are planned on the Claude API (O
 | 11:12 | Lenny | Claude Code, Opus 5.5 | Ten work packages and the shared contract | Reference cases recalculated from the exports |
 | 11:30 | Lenny | Claude Code, Opus 5.5 | Everything moved to English, pull request workflow | Script outputs compared before and after |
 | 11:30 | Lenny | Claude Code, Opus 5.5 | Package A: data files, shared state, CI, home page | 12 tests, then events exchanged between two demo spaces on the built app |
+| 11:32 | Lenny | Claude Code, Opus 5.5 | Name and visual direction chosen by Lenny from a board comparing five names; logo, icons and tokens | Contrast calculated, screens checked on desktop and phone |

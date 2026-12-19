@@ -1,16 +1,17 @@
 @import "tailwindcss";
 
-/* The whole visual direction lives here. Replace these values from docs/moodboard/. */
+/* The whole visual direction lives here. Meaning and rules: docs/moodboard/README.md. */
 @theme {
-  --color-page: #f7f6f3;
-  --color-surface: #ffffff;
-  --color-ink: #1b1c1e;
-  --color-muted: #5d6066;
-  --color-line: #dedcd6;
-  --color-accent: #0b5d52;
+  --color-page: #ffffff;
+  --color-surface: #f3f7f9;
+  --color-line: #dce8ee;
+  --color-muted: #53636c;
+  --color-ink: #0b1418;
+  --color-on-ink: #ffffff;
+  --color-accent: #0a66c2;
   --color-on-accent: #ffffff;
-  --color-alert: #b3261e;
-  --font-sans: ui-sans-serif, system-ui, sans-serif;
+  --color-alert: #c0341d;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --radius-card: 0.75rem;
 }
 
