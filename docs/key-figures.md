@@ -76,11 +76,17 @@ Everything comes from Brévane's exports unless stated otherwise. **Never round 
 ### Follow-ups and contracts
 | Figure | What to say | | Source |
 |---|---|---|---|
-| **€804k incl. VAT** | Overdue invoices with no recorded reminder, out of €1.94M overdue | ✅ cash, not profit | `audit_levers.py`, D |
+| **€804k incl. VAT** | Overdue invoices with no recorded reminder, out of €1.94M overdue. Paris alone: €645k | ✅ cash, not profit | `audit_levers.py`, D; `hidden_findings.py`, 8 |
+| €1.24M of €1.89M | Paris unpaid invoices with no reminder that are not due yet: never say "€1.9M never chased" | ✅ | `hidden_findings.py`, 8 |
+| **1,472 invoices, €355k** | Paris invoices under €500 incl. VAT that are overdue, out of 2,361 unpaid (€575k). 605 of them, €145k, never got a reminder | ✅ | `hidden_findings.py`, 8 |
+| **102 vs 35 days** | Median time to pay, Paris invoices of customers with a chain name vs independents. Paris only: Lyon has no chain field | ✅ | `hidden_findings.py`, 8 |
 | **0 follow-ups** | Found in 1,946 emails sent from the quotes mailbox | 🟡 emails only | `hidden_findings.py`, 5 |
 | €12.5M | Unanswered quotes in 12 months | 🟡 quoted, not lost | `audit_levers.py`, F |
 | 42% vs 24% | Quotes signed when sent within 2 days vs after 20 days | 🟡 correlation | `audit_losses.py`, 7 |
 | 80 contracts, €106k a year | Expire within 90 days | ✅ | `audit_losses.py`, 6 |
+| **223 of 508, €306k a year** | Contracts on the 2023 model, renewed only if the customer signs, that lapsed: 44%. Tacit contracts lose fewer, by cancellation: 129 of 1,167, 11%. The renewal drafts in the office answer it | ✅ | `hidden_findings.py`, 7 |
+| 97 contracts, €127k a year | Lapsed in 2026, after 109 in 2025 | ✅ | `hidden_findings.py`, 7 |
+| 0.92 vs 1.21 | Preventive visits per year of contract, Paris lapsed vs active contracts. No preventive visit at all from December to February | 🟡 correlation, Paris only | `hidden_findings.py`, 7 |
 | 131 contracts, €131k a year | Paris contracts without a single preventive visit in a year | ✅ | `hidden_findings.py`, 3 |
 | 38% vs 91% | Lapsed vs renewed contracts with a proposal found by email | 🟡 emails only | `audit_levers.py`, E |
 | **66 of 2,012 reminders, €879k** | Installation and deposit invoices: 51% of the money the reminders cover (€878,730 of €1,714,568 incl. VAT). 29 of them, €368k, never got a reminder | ✅ | `build_followups.py` |
@@ -136,3 +142,15 @@ From `scripts/audit_beliefs.py`, which checks each quote against its interview i
 | €565k of late-payment fees | Theoretical and harsh on customers |
 | Hours or kilometres saved by routing | Not measurable in this data |
 | "AI replaces two people" | Our estimate is 1.5 jobs at most, and nobody leaves |
+| "€1.9M never chased" | €1.24M of the €1.89M Paris unpaid with no reminder is not due yet. Overdue and never chased: €645k Paris, €804k both sites |
+| 0.98 vs 2.23 preventive visits, lapsed vs active contracts | Active contracts lived longer in the export: per year of contract it is 0.92 vs 1.21, and still a correlation |
+| "Tacit contracts lost none" | They lose fewer: 11%, by cancellation, against 44% lapsed on the 2023 model |
+
+## 6. Data traps we handle
+
+| Trap | What we do | | Source |
+|---|---|---|---|
+| 37 SIRET numbers | In both the Paris and the Lyon customer files: the same customer created once per branch. Never add the two files up as distinct customers | ✅ | `hidden_findings.py`, 9; `audit_levers.py`, G |
+| 3,083 decimal commas | `charge_kg` in `parc_equipements.csv`, all in Lyon: every Lyon charge with decimals uses a comma, the other Lyon rows are blank or 0. `to_number()` reads both | ✅ | `hidden_findings.py`, 9 |
+| 50 of 160 employees | Share their initials with someone. Among active Lyon technicians, the only ones who sign with initials, it is two pairs: LMA and DDE | ✅ | `hidden_findings.py`, 9 |
+| 10 leavers, 32 of 35 | Leavers in the two years before the export, all technicians. The Inoxa portal credentials left with an employee in 2024, who is not even in the HR file; 32 of the 35 Inoxa parts under warranty were never claimed, against 161 of 230 for all brands | ✅ | `hidden_findings.py`, 10; `garanties_fabricants.md` |

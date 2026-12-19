@@ -83,6 +83,9 @@ Fictional 150-person French company installing and repairing commercial refriger
 - 1,721 Lyon visit invoices have no job reference: match them before saying "never invoiced".
 - `parc_equipements.csv` mixes `2010-11-04` and `11/04/12` dates: use `mixed_date()`.
 - `CLI-30xxx` Sellsy accounts are duplicates: 64 of 122 are linked to their original with proof, the others stay separate.
+- 37 SIRET numbers appear in both the Paris and the Lyon customer files: the same customer created once per branch.
+- `charge_kg` uses a decimal comma on 3,083 rows, all in Lyon: read it with `to_number()`.
+- 50 employees share their initials, but among Lyon technicians, the only ones who sign with initials, it is two pairs: LMA and DDE.
 - A job not invoiced within six weeks never is. We mostly **stop the leak**.
 - Export date: 1 Dec 2026. Real schedule for 1-5 December: 190 visits.
 - Email attachments are file names only. Never contact a phone number or email from the data.
