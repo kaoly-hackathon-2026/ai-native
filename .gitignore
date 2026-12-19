@@ -23,3 +23,6 @@ next-env.d.ts
 # Other people's designs, kept for inspiration only: never published
 docs/moodboard/references/*.webp
 docs/moodboard/references/*.png
+
+# Reference video from another team or creator, kept for inspiration only: never published
+docs/video/reference/*.mp4
