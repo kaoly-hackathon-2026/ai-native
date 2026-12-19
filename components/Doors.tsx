@@ -5,7 +5,7 @@ const DOORS = [
   { href: "/route/E097", title: "Technician", text: "See my next stop", ready: true },
   { href: "/call", title: "Customer", text: "Call Brévane", ready: false },
   { href: "/activity", title: "Office", text: "Follow today, live", ready: true },
-  { href: "/monday", title: "Marion", text: "Read this Monday's message", ready: false },
+  { href: "/monday", title: "Marion", text: "Read this Monday's message", ready: true },
 ];
 
 /** The ways into the app, one per person. */
