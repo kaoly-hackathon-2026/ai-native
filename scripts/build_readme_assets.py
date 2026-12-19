@@ -117,20 +117,20 @@ def capture(browser, shots):
     desk = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
     replay, page = desk.new_page(), phone.new_page()
     replay.goto(f"{SITE}/")
-    replay.wait_for_timeout(2500)
-    replay.get_by_role("button", name="Play").first.click()
 
     page.goto(f"{SITE}/route/E097")
     page.wait_for_timeout(1500)
     page.screenshot(path=shots / "stop.png")
+    page.get_by_role("button", name="Report this visit").click()
     page.get_by_role("button", name="Type instead").click()
-    page.locator("#report-text").fill(SAID)
+    page.locator("textarea").first.fill(SAID)
     page.wait_for_timeout(1200)
     page.mouse.wheel(0, 22)
     page.wait_for_timeout(300)
     page.screenshot(path=shots / "said.png")
-    replay.get_by_text("€718 fitted. €86 billed.").first.wait_for(timeout=30_000)
-    replay.wait_for_timeout(2500)
+    # The film starts by itself: its fifth beat shows the invoice, the van and the office's approval.
+    replay.get_by_text("The invoice coldflow.ai prepares").first.wait_for(timeout=70_000)
+    replay.wait_for_timeout(5000)
     replay.screenshot(path=shots / "replay.png")
     replay.close()
     page.get_by_role("button", name="Send").click()
@@ -138,7 +138,8 @@ def capture(browser, shots):
     page.wait_for_timeout(2500)
     page.screenshot(path=shots / "invoice.png")
     page.get_by_role("button", name="Looks right").click()
-    page.wait_for_timeout(2500)
+    page.get_by_role("button", name="Send without a signature").click()
+    page.wait_for_timeout(3500)
 
     # Same visitor, so the office and Marion see the visit just reported.
     visitor = phone.cookies()
@@ -154,7 +155,7 @@ def capture(browser, shots):
     call.wait_for_timeout(1000)
     call.get_by_role("button", name="Call", exact=True).click()
     call.get_by_text("How can I help?").first.wait_for(timeout=20_000)
-    call.get_by_placeholder("Or type here").fill("Hi, when is your technician coming today?")
+    call.locator("input, textarea").first.fill("Hi, when is your technician coming today?")
     call.keyboard.press("Enter")
     call.get_by_text("Laurent").first.wait_for(timeout=20_000)
     label.goto(f"{SITE}/m/6DzCuag-4Ofy")
@@ -163,9 +164,6 @@ def capture(browser, shots):
     label.screenshot(path=shots / "machine.png")
     for name, tab in wide.items():
         tab.bring_to_front()
-        if name == "office":
-            tab.mouse.move(720, 600)
-            tab.mouse.wheel(0, 560)
         tab.wait_for_timeout(1500)
         tab.screenshot(path=shots / f"{name}.png")
 
