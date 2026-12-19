@@ -31,7 +31,7 @@ flowchart LR
 - **One shared, versioned context.** Both computers read the same `AGENTS.md`: goal, rules, verified figures, decisions.
 - **The model understands, the code calculates.** No figure comes from a model's memory: they all come from `scripts/`.
 - **Words are checked against data.** Interview claims are tested before we repeat them.
-- **Parallel work without collisions.** Ten work packages, each with its own folders, branch and acceptance criteria, around one shared contract.
+- **Parallel work without collisions.** Work packages, each with its own folders, branch and acceptance criteria, around one shared contract.
 
 ## Plan: one model per kind of work
 
@@ -46,8 +46,8 @@ Starting plan, corrected later with what was really used. Packages: [`docs/work-
 | E Phone assistant | Opus 5.5 | high | Open conversation, many traps |
 | F Live activity | Sonnet 5.5 | high | Well-specified map and algorithm, testable |
 | G Follow-ups | Sonnet 5.5 | medium | Simple rules, a lot of ordinary code |
-| H Polish | Opus 5.5 | high | Visual judgement and consistency |
-| I Verification | Fable 5.2 | high | A fresh eye, different from the builder |
+| O, P, Q, H New look, demo, app's entrance, every screen | Fable 5.2 | high | Visual judgement from reference images, one hand for one style |
+| I Verification | Opus 5.5 | high | A fresh eye, different from the model that drew the screens |
 | J Video and pitch | Sonnet 5.5 | medium | Guided writing, decided by humans |
 
 Work is shared between four parallel agents, each on its own branch and folder: see the [assignment](docs/work-packages/README.md).
@@ -87,3 +87,4 @@ In the product, one provider covers everything: **Mistral Medium** understands r
 | 12:20 | Greg | Claude Code, Opus 5.5 | Package C: route page, report flow, machine page behind the QR label, printable labels. Coded against the `/api/report` and `/api/transcribe` contract, B and D not merged yet | Types, lint, 17 tests (no internal code in the customer view); built app checked at 390 px in EN and FR, report answer mocked in the browser only for the visual check |
 | 12:30 | Greg | Claude Code, Opus 5.5 | Package C plugged into B and D: D's report and answer format, warranty and suggestion from the engine, customer's words translated, warranty end on the machine page | Reference cases as tests (PLAN-2026-0064 €55.78 and warranty expired at 41 months, PLAN-2026-0012 replacement); full loop on the built app at 390 px, only the model's answer mocked in the browser, saving and warranty real |
 | 12:46 | Lenny | Claude Code, Opus 5.5 | Package K: 27 July 2026 replayed on two live maps, with 3D vans and six real visits | All 106 visits run through the engine: every euro between its total and Brévane's is explained in `tests/replay`. It also corrected our own "29 technicians": 28 are named. 60 images a second on a laptop, checked at four sizes, without WebGL and with reduced motion |
+| 13:10 | Lenny | Claude Code, Opus 5.5 | First interface judged too plain by Lenny: seven visual references, three new packages (O, P, Q), demo rebuilt around today against coldflow.ai | Before and after trips (187 and 135) measured by running the planning code of #12, not estimated |

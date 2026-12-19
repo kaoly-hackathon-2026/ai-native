@@ -44,7 +44,8 @@ A discreet button resets the space. Spaces expire after 24 h.
 
 | Address | For | Package |
 |---|---|---|
-| `/` | The replayed day, then one door per person | K |
+| `/` | The demo: today against coldflow.ai | K, then P |
+| `/app` | The app's entrance: one door per person | Q |
 | `/route/[technicianId]` | Technician: next stop | C |
 | `/m/[token]` | QR code of a machine: customer view, or technician view during a route | C |
 | `/labels` | Printable QR codes | C |

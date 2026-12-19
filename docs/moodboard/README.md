@@ -1,7 +1,11 @@
 # Visual direction
 
-**Settled by Lenny on 19 December.** Follow it for every screen, slide, video frame and document.
-Cold, white, calm, premium. A lot of empty space, nothing decorative. See it: open [`board.html`](board.html) in a browser.
+**Settled by Lenny on 19 December, made bolder at 13:00.** Follow it for every screen, slide, video frame and document.
+A cold, white, calm world, lit from inside by a soft coral, yellow and green light. Generous, deep, alive: the jury should want to touch it.
+The first version was judged too plain. **Start from the images in [`references/`](references/README.md)**, number 1 above all.
+
+The name and the logo do not change: see them in [`board.html`](board.html). Its colours and screens show the first version until [package O](../work-packages/o-new-look.md) updates them.
+The new classes below exist once package O is merged.
 
 ## Name
 
@@ -41,8 +45,14 @@ Tokens live in `app/globals.css`. Use the Tailwind class, never a hex value in a
 | Ink | `#0B1418` | `ink` | Text, and the one primary button, with `on-ink` text |
 | Glacier | `#0A66C2` | `accent` | What is live or selected, links, focus. With `on-accent` text |
 | Alert | `#C0341D` | `alert` | Money lost and errors, nothing else |
+| Glow coral | `#FCA49E` | `glow-low` | Start of the light: money lost, trip wasted |
+| Glow yellow | `#FBCF73` | `glow-mid` | Middle of the light: in progress |
+| Glow green | `#AFFDB5` | `glow-high` | End of the light: billed, grouped, done |
 
-Every text colour reaches at least 4.5:1 on White and Snow. No green for success: say it in words, in Ink.
+**The light has a meaning**: coral is what Brévane loses, green is what coldflow.ai keeps. Always blurred, always from one to the other, never three flat blocks side by side.
+Use it large and rarely: one lit area per screen, the rest stays white. The glow colours never carry text; text on top of them is Ink.
+
+Every text colour reaches at least 4.5:1 on White and Snow. Success is also said in words, in Ink.
 Never rely on colour alone.
 
 ## Type
@@ -53,11 +63,12 @@ Body text is at least 16 px. Sentence case, no all-caps labels.
 ## Layout and components
 
 - One primary button per screen: Ink, full width on a phone, at least 56 px high on technician screens.
-- Separate with space first, then a Frost line. Shadows only on what floats above the page.
-- Corners: `rounded-card` (12 px) on cards and buttons.
+- Separate with space first, then a Frost line. Shadows are wide and soft, only on what floats above the page.
+- Panels that float over a map or a light may be translucent with a blur and a thin white edge, as long as their text keeps 4.5:1.
+- Corners: very round. `rounded-card` (28 px) on cards, full pills for buttons, 16 px on blocks inside a card.
 - Icons: thin rounded strokes, like the snowflake. Always with a word next to them.
-- Motion: 150 to 300 ms, short distances, off when the device asks for reduced motion.
+- Motion: 150 to 300 ms for controls. The demo, the loader and the three crafted moments of package H may be longer. All of it stops when the device asks for reduced motion.
 
 ## We refuse
 
-Gradients other than white to Frost, neon, glass effects, falling snow, emojis, dark mode, widget grids.
+Purple or pink gradients, neon, hard-edged gradients, falling snow, emojis, dark mode, widget grids, pale grey text, decoration that says nothing.
