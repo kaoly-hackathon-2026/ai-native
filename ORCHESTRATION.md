@@ -47,7 +47,7 @@ flowchart LR
     L --> S
     G --> I
     G --> S
-    V -->|"a gap corrects the code,<br/>what we learn goes back"| X
+    P -.->|"a gap corrects the code,<br/>what we learn goes back"| X
 ```
 
 ## Our choices

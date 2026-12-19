@@ -17,7 +17,6 @@
 <a href="package.json"><img src="assets/readme/badge-next.svg" height="26" alt="Next.js 16"></a>
 <a href="tsconfig.json"><img src="assets/readme/badge-typescript.svg" height="26" alt="TypeScript strict"></a>
 <a href="lib/ai.ts"><img src="assets/readme/badge-mistral.svg" height="26" alt="Mistral Medium and Voxtral"></a>
-<a href="lib/redis.ts"><img src="assets/readme/badge-redis.svg" height="26" alt="Redis live log"></a>
 <a href="https://coldflow.murte.dev"><img src="assets/readme/badge-vercel.svg" height="26" alt="Hosted on Vercel, Paris"></a>
 <a href=".github/workflows/ci.yml"><img src="assets/readme/badge-ci.svg" height="26" alt="CI: types, lint, tests, build"></a>
 
@@ -92,12 +91,12 @@ Everything around the visit draws on the same shared memory:
 
 <table>
   <tr>
-    <td width="50%"><a href="https://coldflow.murte.dev/call"><img src="assets/readme/screen-call.webp" width="100%" alt="A customer asks when the technician is coming and gets the real time slot"></a><br><b><a href="https://coldflow.murte.dev/call">The phone is answered</a></b><br>Customers get their real time slot, or report a breakdown, by voice or text.</td>
-    <td width="50%"><a href="https://coldflow.murte.dev/labels"><img src="assets/readme/screen-machine.webp" width="100%" alt="An ice machine drawn in 3D with its last repair, contract, parts and warranty around it"></a><br><b><a href="https://coldflow.murte.dev/labels">Every machine has a memory</a></b><br>Scan its label: the technician sees its history, the customer calls for help.</td>
+    <td width="50%"><a href="https://coldflow.murte.dev/call"><img src="assets/readme/screen-call.webp" width="100%" alt="A customer asks when the technician is coming and gets the real time slot"></a><br><br><b><a href="https://coldflow.murte.dev/call">The phone is answered</a></b><br>Customers get their real time slot, or report a breakdown, by voice or text.</td>
+    <td width="50%"><a href="https://coldflow.murte.dev/labels"><img src="assets/readme/screen-machine.webp" width="100%" alt="An ice machine drawn in 3D with its last repair, contract, parts and warranty around it"></a><br><br><b><a href="https://coldflow.murte.dev/labels">Every machine has a memory</a></b><br>Scan its label: the technician sees its history, the customer calls for help.</td>
   </tr>
   <tr>
-    <td width="50%"><a href="https://coldflow.murte.dev/activity"><img src="assets/readme/screen-activity.webp" width="100%" alt="Live map of Paris with the visits of the day and the decisions to take"></a><br><b><a href="https://coldflow.murte.dev/activity">Fewer wasted trips</a></b><br>The office sees repairs that may already be done, and visits worth grouping.</td>
-    <td width="50%"><a href="https://coldflow.murte.dev/proof"><img src="assets/readme/screen-proof.webp" width="100%" alt="Proof page: 119 of 120 real Paris invoices reproduced to the euro"></a><br><b><a href="https://coldflow.murte.dev/proof">Numbers you can check</a></b><br>Press a button: real invoices are priced again in front of you.</td>
+    <td width="50%"><a href="https://coldflow.murte.dev/activity"><img src="assets/readme/screen-activity.webp" width="100%" alt="Live map of Paris with the visits of the day and the decisions to take"></a><br><br><b><a href="https://coldflow.murte.dev/activity">Fewer wasted trips</a></b><br>The office sees repairs that may already be done, and visits worth grouping.</td>
+    <td width="50%"><a href="https://coldflow.murte.dev/proof"><img src="assets/readme/screen-proof.webp" width="100%" alt="Proof page: 119 of 120 real Paris invoices reproduced to the euro"></a><br><br><b><a href="https://coldflow.murte.dev/proof">Numbers you can check</a></b><br>Press a button: real invoices are priced again in front of you.</td>
   </tr>
 </table>
 
@@ -204,7 +203,7 @@ flowchart LR
     L --> S
     G --> I
     G --> S
-    V -->|"a gap corrects the code,<br/>what we learn goes back"| X
+    P -.->|"a gap corrects the code,<br/>what we learn goes back"| X
 ```
 
 </details>
@@ -240,13 +239,13 @@ flowchart LR
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/title-honesty-dark.svg">
-  <img src="assets/readme/title-honesty-light.svg" width="100%" alt="What is real, what is not">
+  <img src="assets/readme/title-honesty-light.svg" width="100%" alt="What is real">
 </picture>
 
 | Runs for real, each time | Prepared from Brévane's files | Not there |
 |---|---|---|
 | Speech, understanding and phone answers | Customers, machines, contracts and the schedule of 1 to 5 December 2026 | Nothing is sent: Brévane's customers are fictional |
-| Every invoice, warranty check and stock lookup | Reminders, credit notes and renewals, drafted from the rules | Sage and EBP get a file to import, not a live link |
+| Every invoice and every warranty check | Reminders, credit notes and renewals, drafted from the rules | Sage and EBP get a file to import, not a live link |
 | The checks on the proof page | The replayed day of 27 July 2026. Roads and positions are approximate | The data is synthetic: part predictions must be measured again in the field |
 
 A person approves anything that commits the company. No timer, no score, no ranking of technicians.

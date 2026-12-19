@@ -32,7 +32,7 @@ TITLES = {
     "value": "What it is worth",
     "ai-workflow": "How we built it with AI",
     "architecture": "How it works",
-    "honesty": "What is real, what is not",
+    "honesty": "What is real",
     "team": "Team and credits",
 }
 BUTTONS = {"live": ("Open the live app", True), "video": ("Watch the demo", False), "proof": ("Check our numbers", False)}
@@ -41,7 +41,6 @@ BADGES = {  # file: icon on simpleicons.org or None, label, value
     "next": ("nextdotjs", "Next.js", "16"),
     "typescript": ("typescript", "TypeScript", "strict"),
     "mistral": ("mistralai", "Mistral", "Medium + Voxtral"),
-    "redis": ("redis", "Redis", "live log"),
     "vercel": ("vercel", "Vercel", "Paris"),
     "ci": ("githubactions", "CI", "types, lint, tests, build"),
 }
