@@ -199,11 +199,11 @@ export function Film({ visits, roads, facts }: { visits: ReplayVisit[]; roads: R
   );
 
   return (
-    <main className="relative isolate h-svh min-h-[40rem] overflow-hidden bg-surface">
+    <main className="relative isolate h-svh min-h-[32rem] overflow-hidden short:min-h-0 bg-surface">
       <h1 className="sr-only">One breakdown, from the call to the cash: a real job at Brévane, replayed with coldflow.ai</h1>
 
       <IsoScene
-        className={`absolute inset-x-0 top-0 transition-[filter,opacity] duration-1000 ${wide ? "h-full" : "h-[44svh]"} ${ended ? "opacity-60 saturate-50" : ""}`}
+        className={`absolute inset-x-0 top-0 transition-[filter,opacity] duration-1000 ${wide ? "h-full" : "h-[44svh] short:h-full short:w-1/2"} ${ended ? "opacity-60 saturate-50" : ""}`}
         streets={day.streets}
         depots={day.depots}
         stops={stops}
@@ -226,7 +226,7 @@ export function Film({ visits, roads, facts }: { visits: ReplayVisit[]; roads: R
       )}
       {wide && card && !pinTo && <div className="pointer-events-none absolute top-24 right-8 z-10">{card}</div>}
       {lostHere.length > 0 && (
-        <div aria-hidden className={`pointer-events-none absolute inset-x-0 top-0 z-10 overflow-hidden ${wide ? "h-full" : "h-[44svh]"}`}>
+        <div aria-hidden className={`pointer-events-none absolute inset-x-0 top-0 z-10 overflow-hidden ${wide ? "h-full" : "h-[44svh] short:h-full short:w-1/2"}`}>
           {lostHere.map((v) => (
             <span key={v.id} ref={(node) => { if (node) amounts.current.set(v.id, node); else amounts.current.delete(v.id); }} className="absolute top-0 left-0 rounded-full bg-page px-2.5 py-1 text-sm font-semibold text-lost tabular-nums shadow-card motion-safe:animate-pop">
               {whole(v.lost)}
@@ -283,7 +283,7 @@ export function Film({ visits, roads, facts }: { visits: ReplayVisit[]; roads: R
           )}
         </>
       ) : (
-        <section aria-label="The repair, step by step" className="glass absolute inset-x-0 top-[40svh] bottom-0 z-20 flex flex-col gap-3 overflow-y-auto rounded-t-card px-4 pt-4 pb-3 sm:px-8">
+        <section aria-label="The repair, step by step" className="glass absolute inset-x-0 top-[40svh] bottom-0 z-20 flex flex-col gap-3 overflow-y-auto overscroll-contain rounded-t-card small:top-[35svh] small:gap-2 small:pt-3 short:top-14 short:left-1/2 short:gap-1 short:pt-2 short:pb-1 px-4 pt-4 pb-3 sm:px-8">
           {ended ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-4">
               <End facts={facts} onReplay={replay} />
@@ -308,12 +308,12 @@ export function Film({ visits, roads, facts }: { visits: ReplayVisit[]; roads: R
                   </li>
                 ))}
               </ol>
-              <div aria-live="polite" className="flex min-h-0 flex-1 flex-col gap-3">
+              <div aria-live="polite" className="flex shrink-0 grow flex-col gap-3">
                 {said.slice(-1).map((line) => <LogLine key={`${beat.id}${step}`} line={line} current quote />)}
                 {card && <div className="hidden justify-center [@media(min-height:960px)]:flex">{card}</div>}
               </div>
               {player}
-              <p className="text-sm text-muted">{HONESTY}</p>
+              <p className="text-sm text-muted small:text-xs short:text-xs">{HONESTY}</p>
             </>
           )}
         </section>

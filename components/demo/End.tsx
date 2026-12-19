@@ -15,7 +15,7 @@ export function End({ facts, onReplay }: { facts: FilmFacts; onReplay?: () => vo
   return (
     <section aria-label="What it adds up to" className="flex w-full max-w-xl flex-col items-center gap-4 text-center motion-safe:animate-rise">
       <p className="text-base font-medium text-lost">Finished work never billed at Brévane</p>
-      <p className="figure text-6xl text-lost sm:text-8xl">{whole(year.lost)}<span className="ml-2 text-3xl tracking-normal sm:text-4xl">a year</span></p>
+      <p className="figure text-6xl text-lost sm:text-8xl small:text-5xl short:text-5xl">{whole(year.lost)}<span className="ml-2 text-3xl tracking-normal sm:text-4xl small:text-xl short:text-xl">a year</span></p>
       <p className="max-w-md text-lg text-pretty">coldflow.ai carries every repair from the call to the invoice. A person approves. Nobody hired, nobody fired.</p>
       <div className="flex flex-col items-center gap-1">
         <ButtonLink href={TOUR} className="min-h-16 px-10 text-xl">
