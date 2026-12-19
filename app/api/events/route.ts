@@ -17,6 +17,8 @@ function exists(event: ClientEvent): boolean {
         (!event.machineId || getMachine(event.machineId)?.customerId === event.customerId) &&
         event.parts.every((ref) => getPart(ref))
       );
+    case "return_scheduled":
+      return getStop(event.stopId)?.status === "waiting_for_part";
     case "stops_grouped":
       return !!getTechnician(event.technicianId) && event.stopIds.every((id) => getStop(id));
     case "draft_reviewed":
