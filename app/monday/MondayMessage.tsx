@@ -62,6 +62,11 @@ export function MondayMessage({ points, stakes, stops }: { points: MondayPoint[]
                 {point.decision}
               </p>
               {live[point.id] && <p className="text-lg text-accent">{live[point.id]}</p>}
+              {point.belief && (
+                <p className="text-muted">
+                  {point.belief.who} told us: <q>{point.belief.said}</q> The exports say: {point.belief.exports}
+                </p>
+              )}
               <details className="mt-1">
                 <summary className="cursor-pointer text-muted hover:text-ink">See the calculation</summary>
                 <ul className="mt-3 flex list-disc flex-col gap-2 pl-5">

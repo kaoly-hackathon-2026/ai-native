@@ -74,6 +74,29 @@ invoices = [dict(number=r.number, branch=r.site, customerId=r.client if isinstan
                  exclVat=money(r.ht), inclVat=money(r.ttc), reminders=int(r.reminders), chain=chain.get(r.client), dispute=disputes.get(r.number))
             for r in overdue.sort_values("ttc", ascending=False).itertuples()]
 
+# ---------- Credit notes ----------
+# Contract customers billed for travel, labour or parts their contract includes: audit_losses.py, section 2.
+# Only the visit goes out: lib/followups computes what was owed with calculateInvoice, and the credit is the difference.
+VISIT = {"depannage": "breakdown", "revisite": "return", "preventive": "preventive", "controle_etancheite": "leak_check",
+         "installation": "installation", "visite_devis": "quote_visit"}
+OUTCOME = {"resolu": "resolved", "piece_a_commander": "part_needed", "non_resolu": "unresolved", "devis_a_faire": "quote_needed"}
+overcharged = I[I.facture.notna() & I.formule.isin(["Essentiel", "Confort", "Premium"]) & (I.facture > I.du + 1)]
+billed_visits = F[F.inter.ne("")].assign(number=numbers).drop_duplicates("inter").set_index("inter")
+used = parts.groupby("intervention_id").apply(lambda g: [dict(ref=r, quantity=float(q)) for r, q in zip(g.ref_piece, g.q)], include_groups=False)
+dispute_mail = {}
+for mail in pd.read_json(D / "messagerie/courriels.jsonl", lines=True).itertuples():
+    found = re.match(r"Facture (\S+) — erreur", mail.objet)
+    if found and not mail.de.endswith("@brevane-fc.fr"):
+        dispute_mail[found.group(1)] = dict(on=mail.date.strftime("%Y-%m-%d"), subject=mail.objet)
+credit_notes = []
+for v in overcharged.sort_values("date").itertuples():
+    bill = billed_visits.loc[v.id]
+    credit_notes.append(dict(
+        invoice=bill.number, branch=v.site, customerId=v.client, visitId=v.id, date=iso(v.date), type=VISIT[v.type],
+        outcome="customer_absent" if v.statut == "client_absent" else OUTCOME.get(v.resultat, "resolved"),
+        durationMin=int(v.duree) if pd.notna(v.duree) else None, machineId=v.appareil, parts=used.get(v.id, []),
+        invoicedExclVat=money(v.facture), paid=pd.notna(bill.regle), dispute=dispute_mail.get(bill.number)))
+
 # ---------- Unanswered quotes ----------
 sent = pd.to_datetime(q.date_envoi.replace("", None))
 waiting = q[q.statut.eq("en_attente") & (sent <= EXPORT - pd.Timedelta(days=QUOTE_WAIT_DAYS))]
@@ -112,6 +135,7 @@ facts = dict(
     invoices=invoices,
     quotes=quotes,
     contracts=contract_rows,
+    creditNotes=credit_notes,
     neverBilled=never_billed,
     lastInvoiceNumber=dict(Paris=last_number(fi.numero, "FA2026-"), Lyon=last_number(fl["N° pièce"], "LY-F2026-")),
 )
@@ -122,4 +146,20 @@ print(f"Open disputes on overdue invoices: {sum(1 for i in invoices if i['disput
 print(f"Quotes waiting for an answer for {QUOTE_WAIT_DAYS}+ days: {len(quotes)}, {waiting.m.sum():,.0f} € excl. VAT")
 print(f"Contracts ending within 90 days: {len(ending)}, {ending.prix.sum():,.0f} €/year; lapsed and still serviced: {len(still_active)}, {still_active.prix.sum():,.0f} €/year")
 print(f"Never billed, {never_billed['from']} to {never_billed['to']}: {never_billed['total']:,.0f} €")
+excess = overcharged.facture - overcharged.du
+print(f"Credit notes owed to contract customers: {len(credit_notes)} invoices, {excess.sum():,.2f} € excl. VAT "
+      f"(Lyon {int(overcharged.site.eq('Lyon').sum())}, Paris {int(overcharged.site.eq('Paris').sum())}); "
+      f"with a dispute email {sum(1 for c in credit_notes if c['dispute'])}; unpaid {sum(1 for c in credit_notes if not c['paid'])}")
+print(f"Credit notes Brévane issued in its exports: {int((F.ht < 0).sum())}")
+big = overdue[overdue.nature.isin(["installation", "acompte"])]
+# The invoices the office chases: no disputing customer, no chain, no credit note (same split as lib/followups/drafts.ts).
+disputing = {i["customerId"] for i in invoices if i["dispute"] and i["customerId"]}
+credited = {c["invoice"] for c in credit_notes}
+chased = [i for i in invoices if not i["dispute"] and i["customerId"] not in disputing and not i["chain"] and i["number"] not in credited]
+large = [i for i in chased if i["nature"] in ("installation", "acompte")]
+print(f"Reminders to approve: {len(chased)}, {sum(i['inclVat'] for i in chased):,.2f} €; installation and deposit among them: {len(large)}, "
+      f"{sum(i['inclVat'] for i in large):,.2f} € ({sum(i['inclVat'] for i in large)/sum(i['inclVat'] for i in chased):.0%}), never chased {sum(1 for i in large if i['reminders'] == 0)}, "
+      f"{sum(i['inclVat'] for i in large if i['reminders'] == 0):,.2f} €")
+print(f"Installation and deposit invoices overdue: {len(big)}, {big.ttc.sum():,.2f} € incl. VAT = {big.ttc.sum()/overdue.ttc.sum():.1%} of overdue; "
+      f"never chased {int(big.reminders.eq(0).sum())}, {big.ttc[big.reminders.eq(0)].sum():,.2f} €")
 print(f"{OUT.name}: {OUT.stat().st_size/1e6:.2f} MB")

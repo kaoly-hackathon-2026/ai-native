@@ -27,6 +27,20 @@ Made from 14:00 to 15:30. Motion design is welcome, but with **real footage of t
 | 1:15 - 1:40 | Impact for Brévane, sourced figures |
 | 1:40 - 1:55 | AI diagram and vision |
 
+## What the company believes vs its exports
+
+For the first 20 seconds and for jury questions. Every line is checked by `scripts/audit_beliefs.py` against the interview it quotes; figures in [`key-figures.md`](key-figures.md), section 4.
+
+- Marion: "I'm sure we bill everything we do." The exports: 609 billable visits a year never invoiced, €185k.
+- The CFO: "Our DSO is around 50 days." The exports: 67 days (our calculation: unpaid over 12 months of invoicing).
+- The Paris dispatcher: "We fix 9 breakdowns out of 10 on the first visit." The exports: 69%.
+- The Lyon director: "Half as many return visits as Paris." The exports: 36 per 100 breakdowns in Lyon, 34 in Paris.
+- The warranty buyer: "We miss half of them." The exports: 70%.
+- Collections: "I follow up on the large amounts first." The exports: 42% of invoices above €5,000 never chased, same as below €300.
+- The Lyon dispatcher: "We sometimes bill the call-out fee to contract customers." The exports: 339 times in Lyon, 0 credit notes. coldflow.ai drafts the 353 credit notes, €50,244, and stops chasing those invoices.
+
+Opening line, if needed: "Everyone at Brévane told us how the company works. Their own exports disagree, seven times out of seven."
+
 ## Likely questions
 
 - **Is €185k real?** Last 12 closed months. We replayed the rate card and contracts on existing invoices, removed duplicates and matched invoices without a reference.

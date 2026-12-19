@@ -11,26 +11,45 @@ export interface MondayPoint {
   /** The calculation, one tap away: each line can be checked against the exports. */
   calculation: string[];
   source: string;
+  /** What the company believes, against its own exports: at most one line. */
+  belief: { who: string; said: string; exports: string } | null;
+}
+
+/** One line of app-data/beliefs.json, built by scripts/audit_beliefs.py: facts only. */
+export interface Belief {
+  id: string;
+  who: string;
+  source: string;
+  quote: string;
+  holds: boolean;
+  [figure: string]: string | number | boolean;
 }
 
 const euro = (amount: number) => money(amount, "en");
 const n = (count: number) => count.toLocaleString("en-GB");
 
 /** Three amounts, three decisions. Every number comes from the exports through the code. */
-export function mondayPoints(totals: FollowUpTotals, neverBilled: FollowUpFacts["neverBilled"]): MondayPoint[] {
+export function mondayPoints(totals: FollowUpTotals, neverBilled: FollowUpFacts["neverBilled"], beliefs: Belief[] = []): MondayPoint[] {
+  const said = (id: string, who: string, exports: (b: Belief) => string) => {
+    const belief = beliefs.find((b) => b.id === id && !b.holds);
+    return belief ? { who, said: belief.quote, exports: exports(belief) } : null;
+  };
+  const otherReminders = totals.reminders.count - totals.large.count;
   return [
     {
       id: "collect",
       amount: euro(Math.round(totals.neverChased.inclVat)),
       headline: "is overdue and nobody has chased it.",
-      decision: `Approve the reminders: ${n(totals.reminders.count)} are written, firmer as invoices get older. Disputes and chains stay with a person.`,
+      decision: `Chase these ${n(totals.large.count)} installation and deposit invoices first: ${euro(Math.round(totals.large.inclVat))}, ${Math.round((totals.large.inclVat / totals.reminders.inclVat) * 100)}% of what the reminders cover. Then approve the other ${n(otherReminders)} reminders.`,
       calculation: [
         `${n(totals.overdue.count)} invoices were unpaid after their due date on 1 December 2026: ${euro(totals.overdue.inclVat)} incl. VAT.`,
         `${n(totals.neverChased.count)} of them have no reminder recorded in Sage or EBP: ${euro(totals.neverChased.inclVat)}.`,
         `Never chased automatically: ${n(totals.disputes.count)} invoices of customers disputing a bill (${euro(totals.disputes.inclVat)}) and ${n(totals.chains.count)} invoices of chains (${euro(totals.chains.inclVat)}).`,
+        `${n(totals.large.count)} of the invoices to chase are installations and deposits: ${euro(totals.large.inclVat)}. ${n(totals.large.neverChased)} of them never got a reminder.`,
         "This is cash, not profit: it brings the money in sooner.",
       ],
       source: "Sage and EBP invoice exports, accounts mailbox",
+      belief: said("large_first", "Your collections officer", (b) => `${b.largeNeverChasedPercent}% of the ${n(Number(b.largeCount))} overdue invoices above €5,000 have no reminder, as many as below €300.`),
     },
     {
       id: "renew",
@@ -43,6 +62,7 @@ export function mondayPoints(totals: FollowUpTotals, neverBilled: FollowUpFacts[
         `${n(totals.lapsed.count)} contracts lapsed unsigned, and we serviced those customers in the last six months anyway: ${euro(totals.lapsed.yearly)} a year.`,
       ],
       source: "Maintenance contracts file, 2026 contract terms",
+      belief: said("contract_fees", "Your Lyon dispatcher", (b) => `${n(Number(b.lyonInvoices))} Lyon invoices charged contract customers for what the contract includes, and not one credit note was issued. ${n(totals.creditNotes.count)} are drafted in the office.`),
     },
     {
       id: "bill",
@@ -55,6 +75,7 @@ export function mondayPoints(totals: FollowUpTotals, neverBilled: FollowUpFacts[
         "Each visit priced with the 2026 rate card and contract terms. Brévane's rule: a report not invoiced after six weeks never is.",
       ],
       source: "Visit reports, invoice exports, scripts/audit_levers.py",
+      belief: said("bill_everything", "You", (b) => `${n(Number(b.visits))} billable visits had no invoice six weeks later, in one year.`),
     },
   ];
 }

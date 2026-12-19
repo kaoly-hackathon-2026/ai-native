@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { buildDrafts, price2026, reminderDraft, sortOverdue, toneOf } from "@/lib/followups/drafts";
-import { followUpFacts, followUps, officeDrafts } from "@/lib/followups/facts";
+import { beliefs, creditNotes, followUpFacts, followUps, officeDrafts } from "@/lib/followups/facts";
 import { approvalOrder, invoiceDraftId } from "@/lib/followups/live";
-import { demoSummary } from "@/lib/followups/monday";
+import { demoSummary, mondayPoints } from "@/lib/followups/monday";
+import { money } from "@/lib/followups/messages";
 import type { OverdueInvoice } from "@/lib/followups/types";
 import type { Invoice, LiveEvent, Report } from "@/lib/types";
 
@@ -25,7 +26,9 @@ describe("follow-up totals (scripts/audit_levers.py, section D)", () => {
   });
 
   it("splits every overdue invoice between reminders, disputes and chains", () => {
-    expect(totals.reminders.count + totals.disputes.count + totals.chains.count).toBe(totals.overdue.count);
+    const credited = new Set(creditNotes().map((c) => c.visit.invoice));
+    const creditedAutomatic = sortOverdue(followUpFacts().invoices).automatic.filter((i) => credited.has(i.number)).length;
+    expect(totals.reminders.count + creditedAutomatic + totals.disputes.count + totals.chains.count).toBe(totals.overdue.count);
   });
 
   it("finds 80 contracts worth €106k a year ending within 90 days", () => {
@@ -91,7 +94,7 @@ describe("drafts", () => {
     const first = drafts.filter((d) => !d.later);
     expect(drafts.slice(0, first.length)).toEqual(first);
     expect(first.map((d) => d.stake)).toEqual([...first.map((d) => d.stake)].sort((a, b) => b - a));
-    expect(officeDrafts().length).toBeLessThanOrEqual(120);
+    expect(officeDrafts().length).toBeLessThanOrEqual(150);
   });
 });
 
@@ -119,5 +122,66 @@ describe("the demo reaches the office, then the Monday message", () => {
       event({ kind: "draft_reviewed", draftId: "invoice-P2", action: "approved", text: null }),
     ];
     expect([...approvalOrder(events, branch)]).toEqual([["L1", 1], ["L2", 2], ["P2", 1]]);
+  });
+});
+
+describe("credit notes (scripts/build_followups.py, audit_losses.py section 2)", () => {
+  const notes = creditNotes();
+  const { drafts, totals } = followUps();
+
+  it("prices every overcharged contract invoice with the engine, to the cent of the script's total", () => {
+    expect(followUpFacts().creditNotes.length).toBe(353);
+    expect(notes.length).toBe(353);
+    // The engine rounds each line to the cent, the script sums floats: same total within one euro.
+    expect(Math.abs(totals.creditNotes.exclVat - 50243.7)).toBeLessThan(1);
+    expect(totals.creditNotes.disputed).toBe(182);
+  });
+
+  it("gives back what was invoiced minus what the rules say was owed, never more than the invoice", () => {
+    for (const note of notes) {
+      expect(note.creditExclVat).toBeCloseTo(note.visit.invoicedExclVat - note.owedExclVat, 2);
+      expect(note.creditExclVat).toBeGreaterThan(0);
+      expect(note.creditExclVat).toBeLessThanOrEqual(note.visit.invoicedExclVat);
+      expect(note.included.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("never also sends a reminder for a credit-noted invoice", () => {
+    const reminded = new Set(drafts.filter((d) => d.kind === "reminder").map((d) => d.id.replace("reminder-", "")));
+    const unpaid = notes.filter((n) => !n.visit.paid);
+    expect(unpaid.length).toBeGreaterThan(0);
+    for (const note of notes) expect(reminded.has(note.visit.invoice), note.visit.invoice).toBe(false);
+  });
+
+  it("writes the letter in French and English with the engine's amount", () => {
+    const draft = drafts.find((d) => d.kind === "credit_note" && d.french.includes("Confort"));
+    expect(draft).toBeDefined();
+    expect(draft?.french).toMatch(/Votre contrat Confort inclut .+\. Par erreur/);
+    expect(draft?.french).toContain(`avoir de ${money(draft?.stake ?? 0, "fr")} HT`);
+    expect(draft?.english).toContain(`credit note for ${money(draft?.stake ?? 0, "en")} excl. VAT`);
+  });
+});
+
+describe("large invoices first", () => {
+  it("finds the few installation and deposit invoices that hold most of the overdue money", () => {
+    const { totals } = followUps();
+    // Same figures as scripts/build_followups.py: 66 of 2,012 reminders hold 51% of their money, 29 never chased.
+    expect(totals.reminders.count).toBe(2012);
+    expect(totals.large).toEqual({ count: 66, inclVat: 878730.49, neverChased: 29 });
+  });
+});
+
+describe("Monday message", () => {
+  const { totals } = followUps();
+  const points = mondayPoints(totals, followUpFacts().neverBilled, beliefs());
+
+  it("names how many invoices to chase first, and keeps three points with at most one belief each", () => {
+    expect(points).toHaveLength(3);
+    expect(points[0]?.decision).toMatch(/^Chase these \d+ installation and deposit invoices first/);
+    for (const point of points) expect(point.belief?.exports ?? "").not.toMatch(/undefined|NaN/);
+  });
+
+  it("quotes only what an interview really says", () => {
+    for (const point of points) if (point.belief) expect(beliefs().some((b) => b.quote === point.belief?.said)).toBe(true);
   });
 });

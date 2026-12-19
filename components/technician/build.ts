@@ -3,6 +3,7 @@ import { TODAY } from "@/lib/clock";
 import { allStops, contractsOfCustomer, getContract, getCustomer, getMachine, getPart, vanStock, visitsOfCustomer, visitsOfMachine } from "@/lib/data";
 import { chooseSuggestion } from "@/lib/engine/suggestion";
 import { checkWarranty } from "@/lib/engine/warranty";
+import { colleagueWithPart, tripCheckOf } from "@/lib/trips/checks";
 import type { Branch, Machine, Outcome, Part, Report, Stop, VisitType, Warranty } from "@/lib/types";
 import type { CustomerMachineView, MachineView, MachineWarranty, PartPlace, StopView, TechnicianMachineView, Words } from "./views";
 
@@ -103,6 +104,9 @@ export function stopView(stop: Stop): StopView {
   const customer = getCustomer(stop.customerId);
   const machine = getMachine(stop.machineId);
   const address = customer ? `${customer.address}, ${customer.postcode} ${customer.city}` : "";
+  const part = partToBring(stop);
+  const check = tripCheckOf(stop.id);
+  const colleague = stop.expectedPart && part && !part.arrivedForThisJob ? colleagueWithPart(stop, stop.expectedPart) : null;
   return {
     id: stop.id,
     slot: stop.slot,
@@ -114,8 +118,10 @@ export function stopView(stop: Stop): StopView {
     machine: machine ? machineView(machine) : null,
     customerWords: customerWords(stop),
     customerWordsInEnglish: null,
-    partToBring: partToBring(stop),
+    partToBring: part,
     suggestion: suggestionFor(stop, machine),
+    mayBeDone: check ? { date: check.earlierDate, invoiced: check.invoiceNumber !== null } : null,
+    colleagueWithPart: colleague && { firstName: colleague.firstName, technicianId: colleague.technicianId, area: colleague.area },
   };
 }
 
