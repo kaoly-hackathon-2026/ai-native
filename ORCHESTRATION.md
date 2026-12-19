@@ -63,6 +63,7 @@ In the product, one provider covers everything: **Mistral Large** understands re
 - **Warranties our own calculation forgot.** The equipment file mixes two date formats; reading both moved unclaimed warranties from 140 to 161.
 - **A plan that contradicted the customer.** We were preparing three screens to open for a CEO who refuses "yet another tool". Reviewing each demand moved the phone assistant into the core and cut the rest.
 - **Nothing lost in translation.** When the analysis scripts moved to English, every printed figure was compared before and after: identical.
+- **Invoices with no customer.** 961 Sage invoices carry only a name and a contract number. Read as they are, 51 overdue ones had no customer to remind or to protect from a reminder during a dispute. The contract, or else a name held by a single account, now gives the customer.
 
 ## Journal
 
@@ -82,3 +83,4 @@ In the product, one provider covers everything: **Mistral Large** understands re
 | 11:45 | Lenny | Claude Code, Opus 5.5 | Site online, interface kit from the brand, single AI client, work shared between four agents | Public URL checked; types, lint, tests and build |
 | 11:58 | Lenny | Claude Code, Opus 5.5 | Lenny's idea of a replayed day: found a real one to replay instead of inventing it | Losses recalculated for each of 231 working days |
 | 12:12 | Greg | Claude Code | Package B: invoice, warranty and suggestion engine, pure functions in cents | The three reference cases; 300 real invoices, 119 of 120 in Paris and 30 of 30 in Lyon without a contract, every other gap explained |
+| 12:35 | Greg | Claude Code | Package G: office drafts (reminders by tone, quotes, renewals at 2026 prices), Monday message, files for Sage and EBP | Totals equal `audit_levers.py` (€1,935,922 overdue, €804,455 never chased); no reminder for 18 disputing customers; both files read back by the export readers in TypeScript and in Python; flow clicked from report to file |
