@@ -133,6 +133,8 @@ Les trois premières lignes s'additionnent : environ 473 k€ sur 22,5 mois. Mai
 | Planificateur : « 9 pannes sur 10 réparées du premier coup » ; opérations : « 80 % » | **69 %** à Paris, 68 % à Lyon |
 | Directeur de Lyon : « moitié moins de retours que Paris » | Même taux de réparation au premier passage |
 | Commercial : « les devis partent en 48 h » | Médiane de **5 à 7 jours**. Signés à 42 % envoyés sous 2 jours, 24 % au-delà de 20 (corrélation, pas preuve) |
+| SAV : « 30 à 40 appels par jour » et par personne | Environ 15 décrochés par jour ouvré et par personne (11 postes) |
+| Planning : « les bons ne reviennent jamais » | Vrai, mais rien ne le signale. D'où la relance du soir |
 | SAV : « un appel sur trois perdu le lundi » | Vrai : **32 %** le lundi 8h-10h, 15 % en moyenne |
 
 ### L'appli actuelle de Paris : elle marche, mais à moitié
@@ -194,15 +196,20 @@ Nous n'avons que ces informations écrites, pas d'accès à l'appli elle-même.
 et tout montrer dans une visualisation 3D.
 **Une seule mémoire, trois faces.** Modules, priorités et décisions : **[`docs/cahier-des-charges.md`](docs/cahier-des-charges.md)**, qui fait foi.
 
-1. **Le talkie (technicien, téléphone).** Un bouton : il parle, relâche, confirme. Remplace le papier de Lyon et l'appli de Paris.
-2. **Le moteur (bureau).** Chaque phrase devient facture juste, garantie, stock, retour ou devis. Relances d'impayés, de devis et de contrats préparées d'avance.
-   Le bureau ne traite que les exceptions : approuver, corriger.
-3. **La maquette (Marion, grand écran).** Les deux agences, les camions et les chantiers du planning réel en 3D. On voit le travail devenir facture,
-   et l'argent qui reste coincé. Cliquer dessus permet d'agir : ce n'est pas un décor.
+> **Règle numéro un, celle de Marion : « Je ne veux pas d'un énième outil que personne n'ouvre. »**
+> Personne n'a d'application à adopter. Le travail arrive dans WhatsApp, au téléphone, dans Teams et dans Outlook.
+
+1. **Le terrain** : le technicien raconte à un contact de son téléphone. Il oublie ? On lui écrit le soir même.
+2. **Le standard** : il répond aux clients, donne le créneau, prend les pannes et prévoit les pièces.
+   C'est la condition de Marion : « si l'IA fait le travail des deux personnes, je signe demain ».
+3. **Le bureau** : factures, relances et devis arrivent en brouillon, un humain valide.
+4. **Marion** : un message le lundi. Où l'argent se perd, combien, quoi faire.
+
+La maquette 3D reste une idée d'écran mural pour la vidéo, après tout le reste.
 
 ### Choix assumés
 - **On remplace l'appli et le papier, pas Sage ni EBP.** Une couche commune lit les deux agences. Migrer la comptabilité coûterait plus de 10 k€ et bloquerait les factures.
-- **Pas de mail pour créer un compte.** Le matricule existe déjà : on crée les 150 identités, le technicien ouvre son lien sur son téléphone et confirme
+- **Pas de mail pour créer un compte.** Le matricule existe déjà : on crée les 150 identités, son numéro de téléphone l'identifie et il confirme une fois
   « C'est bien vous, Lucas ? ». Les initiales ambiguës passées sont signalées, jamais devinées.
 - **Un bouton Paris / Lyon / Tout** partout, sur les mêmes écrans.
 - **Le modèle comprend, le code calcule.** Montants, délais et droits viennent de règles testées. Un humain valide tout envoi. Aucun message réel n'est envoyé
@@ -249,7 +256,7 @@ l'autre sur la carte, les tournées, la maquette et la direction visuelle, avec 
 | `ORCHESTRATION.md` | Notre façon de travailler avec l'IA, schéma et journal |
 | `docs/cahier-des-charges.md` | Modules, priorités, décisions et détails cachés |
 | `docs/pitch-et-video.md` | Trame du pitch de 3 min, de la vidéo et questions probables du jury |
-| `scripts/audit_donnees.py`, `scripts/audit_leviers.py` | Tous les chiffres de la section 6 |
+| `scripts/audit_donnees.py`, `audit_leviers.py`, `charge_standard.py` | Tous les chiffres de la section 6 |
 | `scripts/check_submission.py` | Contrôle avant dépôt |
 | `examples/load_data.py` | Lecture des fichiers sans dépendance |
 | `data/SCHEMA.json` | Colonnes, formats et traductions |

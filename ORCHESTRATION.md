@@ -50,3 +50,4 @@ flowchart LR
 | 10:30 | Lenny | Claude Code, Opus 5.5 | Contexte commun | Relecture par Lenny et Greg à faire |
 | 10:40 | Lenny | Claude Code, Opus 5.5 | Comparaison papier et appli, classement des leviers, doublons d'identité | Second script, résultat qui corrige le premier |
 | 10:50 | Lenny | Claude Code, Opus 5.5 | Cahier des charges, détails cachés, prédiction de la pièce (régression logistique, scikit-learn) | Test sur cinq mois jamais vus, comparé à une règle naïve |
+| 10:57 | Lenny | Claude Code, Opus 5.5 | Revue du plan contre les demandes de Marion : standard remonté dans le socle, application supprimée, 3D repoussée | Chaque demande citée reliée à un module ; charge du standard mesurée |
