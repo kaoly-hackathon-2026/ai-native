@@ -52,7 +52,7 @@ Starting plan, corrected later with what was really used. Packages: [`docs/work-
 
 Work is shared between four parallel agents, each on its own branch and folder: see the [assignment](docs/work-packages/README.md).
 
-In the product, one provider covers everything: **Mistral Large** understands reports and runs the phone assistant, **Voxtral** listens and speaks. Neither calculates an amount. Claude Code builds; Mistral runs.
+In the product, one provider covers everything: **Mistral Medium** understands reports and runs the phone assistant, **Voxtral** listens and speaks. Neither calculates an amount. Claude Code builds; Mistral runs.
 
 ## What verification corrected
 
