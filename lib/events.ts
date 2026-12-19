@@ -28,6 +28,10 @@ export const clientEvent = z.discriminatedUnion("kind", [
     parts: z.array(id).max(5),
   }),
   z.object({
+    kind: z.literal("return_scheduled"),
+    stopId: id,
+  }),
+  z.object({
     kind: z.literal("stops_grouped"),
     stopIds: z.array(id).min(2).max(8),
     date: z.iso.date(),
