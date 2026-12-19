@@ -21,7 +21,7 @@ L'envoi aux contacts du jeu de données est désactivé (contacts fictifs) et l'
 | Suivi de mission | Une frise par intervention : appel, pièce commandée, reçue, planifiée, réparée, facturée. Le client a un lien de suivi. |
 | Garanties | Repère la pièce sous garantie, remplit la demande du bon fabricant, compte à rebours de 60 jours. Sinon, achat manuel. |
 | Dossier de recouvrement | Dernière étape : factures, bons, relances et décompte réunis. **Validation manuelle obligatoire.** |
-| Comptabilité | Fichiers d'écritures aux colonnes des exports Sage (Paris) et EBP (Lyon). On dit « prêt à importer », jamais « connecté » : nous n'avons pas accès aux logiciels. |
+| Comptabilité | Un connecteur à part : il envoie la facture validée à Sage (Paris) ou EBP (Lyon). Aujourd'hui il produit un fichier prêt à importer ; le branchement réel est décrit plus bas. On ne dit jamais « connecté » tant qu'il ne l'est pas. |
 | Maquette 3D | Les mêmes données en volume : agences, camions, chantiers, argent coincé. Carte 2D en secours. |
 
 **Si le temps le permet** : agent vocal qui répond au client, contrôles d'étanchéité, remplacement des machines usées.
@@ -42,6 +42,11 @@ question utile ou une photo. Le technicien part avec les bonnes pièces.
 Un client en litige sur sa facture n'est jamais relancé automatiquement : on vérifie d'abord son contrat.
 
 **Paiement en retard** : entre professionnels, la loi prévoit 40 € d'indemnité par facture en retard. On l'ajoute seulement au dossier de recouvrement, au choix d'un humain.
+
+**Comptabilité : le branchement réel est possible.** Sage et EBP sont installés sur un serveur : on y accède par un petit agent local, pas par une simple clé web.
+[Chift](https://docs.chift.eu/connectors/accounting/sage100.md) propose une API commune aux deux. Conditions : Sage 100 version 7 ou plus, installé sur place ;
+[EBP Gestion Commerciale ELITE 24.2 ou plus](https://docs.chift.eu/connectors/invoicing/ebp.md), version licence. Versions de Brévane et tarif de Chift inconnus : à vérifier avant de promettre.
+Pas faisable aujourd'hui en vrai : Brévane est fictive, n'a pas de serveur, et l'essai de Sage passe par un intégrateur payant.
 
 ## Les détails que les autres ne verront pas
 
