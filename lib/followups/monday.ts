@@ -39,7 +39,7 @@ export function mondayPoints(totals: FollowUpTotals, neverBilled: FollowUpFacts[
     {
       id: "collect",
       amount: euro(Math.round(totals.neverChased.inclVat)),
-      headline: "is overdue and nobody has chased it.",
+      headline: "incl. VAT is overdue and nobody has chased it.",
       decision: `Chase these ${n(totals.large.count)} installation and deposit invoices first: ${euro(Math.round(totals.large.inclVat))}, ${Math.round((totals.large.inclVat / totals.reminders.inclVat) * 100)}% of what the reminders cover. Then approve the other ${n(otherReminders)} reminders.`,
       calculation: [
         `${n(totals.overdue.count)} invoices were unpaid after their due date on 1 December 2026: ${euro(totals.overdue.inclVat)} incl. VAT.`,
@@ -68,7 +68,7 @@ export function mondayPoints(totals: FollowUpTotals, neverBilled: FollowUpFacts[
       id: "bill",
       amount: euro(Math.round(neverBilled.total)),
       headline: "of finished work was never billed in a year.",
-      decision: "Move Lyon's 18 technicians off paper in January: each report becomes an invoice the same day.",
+      decision: "Move Lyon's 18 vans off paper in January: each report becomes an invoice the same day.",
       calculation: [
         `Billable visits with no invoice six weeks later, ${dayText(neverBilled.from)} to ${dayText(neverBilled.to)}: Lyon ${euro(neverBilled.lyon)}, Paris ${euro(neverBilled.paris)}.`,
         `Parts written in the report but missing from the invoice: ${euro(neverBilled.forgottenParts)}.`,

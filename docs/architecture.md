@@ -32,3 +32,21 @@ flowchart LR
     E --> S["Technician · Activity · Office · Monday"]
     E --> F["File for Sage or EBP"]
 ```
+
+## Who does what
+
+Each step of a visit, as `/proof` shows it (source: `lib/proof/steps.ts`). The model understands words, code calculates every amount, a person approves anything that commits Brévane. Nothing is sent.
+
+| Step | By | Reads | Writes | A person |
+|---|---|---|---|---|
+| Translate the customer's words | AI | The French symptom typed by the customer | The same words in English, for the screen | Nobody: it only helps reading |
+| Listen | AI | The technician's voice | The words, as text | The technician reads them next |
+| Understand | AI | Those words, the visit, the customer's machines | A draft report: machine, result, time spent, parts named | The technician confirms or corrects it |
+| Ask what is missing | Code | The draft report | At most one question | The technician answers |
+| Price the visit | Code | The report, rates, contract, parts prices | An invoice draft and what a person must check | The office approves it. Nothing is sent |
+| Check the warranty | Code | Machine age, brand, part family | Covered or not, with the reason | The office files the claim |
+| Suggest one thing | Code | The machine's breakdowns and age, the customer's contracts | One suggestion, or none | The customer answers the technician |
+| Save the report | Code | The confirmed report | One line in the live log | The technician confirmed it |
+| Check our numbers | Code | 300 real invoices and the files the server holds | Nothing: this page | You, by pressing the button |
+
+The checks behind `/proof` live in `lib/proof/run.ts`: no model, no stored result. The gap classifier in `lib/proof/gaps.ts` is shared with `tests/engine/real-invoices.test.ts`.
