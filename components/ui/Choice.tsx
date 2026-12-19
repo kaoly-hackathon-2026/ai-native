@@ -3,14 +3,15 @@
 /** A small set of options, one selected: branch, day, language. */
 export function Choice<T extends string>({ label, options, value, onChange }: { label: string; options: readonly { value: T; text: string }[]; value: T; onChange: (value: T) => void }) {
   return (
-    <div role="group" aria-label={label} className="inline-flex rounded-card bg-surface p-1">
+    <div role="group" aria-label={label} className="glass-thin inline-flex rounded-full p-1">
       {options.map((option) => (
         <button
           key={option.value}
           type="button"
+          data-sound="toggle"
           aria-pressed={option.value === value}
           onClick={() => onChange(option.value)}
-          className="min-h-11 rounded-lg px-4 text-muted transition-colors duration-150 hover:text-ink aria-pressed:bg-page aria-pressed:font-medium aria-pressed:text-accent"
+          className="press min-h-11 rounded-full px-4 text-muted hover:text-ink aria-pressed:bg-ink aria-pressed:font-medium aria-pressed:text-on-ink"
         >
           {option.text}
         </button>
