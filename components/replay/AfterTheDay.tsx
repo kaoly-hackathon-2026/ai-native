@@ -1,5 +1,7 @@
 import Image from "next/image";
-import { Doors } from "@/components/Doors";
+import { OpenTheApp } from "@/components/Entrance";
+import { Figure } from "@/components/ui/Figure";
+import { Light } from "@/components/ui/Light";
 import { euros } from "@/lib/format";
 
 export interface DayTotals {
@@ -15,28 +17,24 @@ export interface DayTotals {
 
 const whole = (amount: number) => euros(Math.round(amount));
 
-/** What the day adds up to, then the way into the app. */
+/** What the day adds up to, then the one way into the app. */
 export function AfterTheDay({ totals }: { totals: DayTotals }) {
   return (
-    <section id="app" className="relative isolate flex min-h-svh flex-col justify-center gap-12 overflow-hidden px-6 py-16 sm:px-12">
+    <section id="after" className="relative isolate flex min-h-svh flex-col justify-center gap-10 overflow-hidden px-6 pt-16 pb-56 sm:gap-12 sm:px-12 sm:py-16 lg:px-20">
+      <Light level={1} className="-right-[60%] -bottom-[24rem] -z-20 size-[40rem] max-w-none sm:-right-[8%] sm:-bottom-[30%] sm:size-[64rem]" />
       <Image
         src="/brand/mark-white.svg" alt="" width={900} height={900} unoptimized
-        className="absolute -right-72 -bottom-72 -z-10 size-[44rem] max-w-none drop-shadow-[0_0_28px_rgb(11_20_24/0.13)] sm:-right-40 sm:-bottom-52 sm:size-[58rem]"
+        className="absolute -right-64 -bottom-96 -z-10 size-[40rem] max-w-none drop-shadow-[0_0_28px_rgb(11_20_24/0.13)] sm:-right-40 sm:-bottom-52 sm:size-[58rem]"
       />
-      <h2 className="max-w-4xl text-4xl font-medium tracking-tight text-balance sm:text-6xl">Every repair, all the way to the invoice.</h2>
-      <dl className="flex flex-col gap-x-16 gap-y-6 sm:flex-row">
-        <div className="flex max-w-72 flex-col-reverse justify-end gap-1">
-          <dt className="text-muted">never billed on 27 July 2026. An average weekday is about €770.</dt>
-          <dd className="text-4xl font-medium tracking-tight text-alert sm:text-5xl">{whole(totals.lost)}</dd>
-        </div>
-        <div className="flex max-w-72 flex-col-reverse justify-end gap-1">
-          {/* Yearly figure and average: docs/key-figures.md, from scripts/audit_levers.py, section H. */}
-          <dt className="text-muted">of finished work never billed, every year.</dt>
-          <dd className="text-4xl font-medium tracking-tight text-alert sm:text-5xl">€185k</dd>
-        </div>
-      </dl>
-      <div className="max-w-2xl">
-        <Doors />
+      <h2 className="max-w-4xl text-4xl font-medium tracking-tight text-balance sm:text-7xl">Every repair, all the way to the invoice.</h2>
+      <div className="flex flex-col gap-x-20 gap-y-8 sm:flex-row">
+        <Figure tone="alert" value={whole(totals.lost)} label="never billed on 27 July 2026. An average weekday is about €770." />
+        {/* Yearly figure and average: docs/key-figures.md, from scripts/audit_levers.py, section H. */}
+        <Figure tone="alert" value="€185k" label="of finished work never billed, every year." />
+      </div>
+      <div className="flex flex-col items-start gap-3">
+        <OpenTheApp className="min-h-18 w-full px-10 text-xl sm:w-auto" />
+        <p className="text-base text-ink">The real product, on Brévane’s data. No login.</p>
       </div>
       <details className="max-w-2xl text-sm text-muted">
         <summary className="inline-flex min-h-11 cursor-pointer items-center underline-offset-4 hover:text-ink hover:underline">How the day is calculated</summary>

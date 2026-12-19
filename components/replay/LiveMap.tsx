@@ -17,7 +17,7 @@ const PITCH = 48;
 const CLOSE_UP = 2.2;
 
 /** Share of the map kept free around the visits. The tilt squeezes the top and stretches the bottom. */
-const MARGIN = { top: 0.05, bottom: 0.18, side: 0.05 };
+const MARGIN = { top: 0.2, bottom: 0.16, side: 0.06 };
 
 function boundsOf(visits: ReplayVisit[]) {
   const bounds = new maplibregl.LngLatBounds();
@@ -86,7 +86,7 @@ export default function LiveMap({ visits, vans, clock, version, focus, onPick, m
         instance.on("load", () => {
           const before = instance.getStyle().layers.find((l) => l.type === "symbol")?.id;
           instance.addSource("roads", { type: "geojson", data: { type: "MultiLineString", coordinates: vans.flatMap((v) => v.legs.map((l) => l.path)) } });
-          instance.addLayer({ id: "roads", type: "line", source: "roads", layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": token("accent"), "line-opacity": 0.22, "line-width": 2 } }, before);
+          instance.addLayer({ id: "roads", type: "line", source: "roads", layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": token("accent"), "line-opacity": 0.28, "line-width": 3 } }, before);
           const centre = bounds.getCenter().toArray() as Point;
           layer.current = makeLiveLayer({ map: instance, centre, farZoom: () => farZoom, visits, vans, clock });
           layer.current.paintStops((v) => stopLook(v, look.current.minute, look.current.version));
@@ -142,7 +142,7 @@ export default function LiveMap({ visits, vans, clock, version, focus, onPick, m
   return (
     <div className="absolute inset-0 cursor-pointer" onClick={pick} aria-hidden>
       <div ref={box} className="size-full" />
-      <p ref={tag} className={`absolute top-0 left-0 max-w-56 truncate rounded-lg bg-ink px-3 py-1.5 text-sm text-on-ink transition-opacity duration-300 ${focus ? "opacity-100" : "opacity-0"}`}>{focus?.customer}</p>
+      <p ref={tag} className={`absolute top-0 left-0 max-w-56 truncate rounded-full bg-ink px-4 py-2 text-sm font-medium text-on-ink shadow-float transition-opacity duration-300 ${focus ? "opacity-100" : "opacity-0"}`}>{focus?.customer}</p>
     </div>
   );
 }
