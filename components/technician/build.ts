@@ -1,8 +1,10 @@
 import "server-only";
 import { TODAY } from "@/lib/clock";
 import { allStops, contractsOfCustomer, getContract, getCustomer, getMachine, getPart, vanStock, visitsOfCustomer, visitsOfMachine } from "@/lib/data";
-import type { Branch, Machine, Outcome, Stop, VisitType } from "@/lib/types";
-import type { CustomerMachineView, MachineView, PartPlace, StopView, TechnicianMachineView, Words } from "./views";
+import { chooseSuggestion } from "@/lib/engine/suggestion";
+import { checkWarranty } from "@/lib/engine/warranty";
+import type { Branch, Machine, Outcome, Part, Report, Stop, VisitType, Warranty } from "@/lib/types";
+import type { CustomerMachineView, MachineView, MachineWarranty, PartPlace, StopView, TechnicianMachineView, Words } from "./views";
 
 const REASON: Record<VisitType, Words> = {
   breakdown: { en: "Breakdown", fr: "Panne" },
@@ -90,6 +92,13 @@ function partToBring(stop: Stop): PartPlace | null {
   return { ...place, arrivedForThisJob: stop.status !== "waiting_for_part" && /reçue/i.test(stop.frenchNote) };
 }
 
+function suggestionFor(stop: Stop, machine: Machine | null) {
+  const customer = getCustomer(stop.customerId);
+  if (!customer) return null;
+  return chooseSuggestion({ machine, customer, contracts: contractsOfCustomer(customer.id), visits: visitsOfCustomer(customer.id) });
+}
+
+/** The stop as the technician sees it. The customer's words are translated by the page, which may wait for a model. */
 export function stopView(stop: Stop): StopView {
   const customer = getCustomer(stop.customerId);
   const machine = getMachine(stop.machineId);
@@ -104,7 +113,9 @@ export function stopView(stop: Stop): StopView {
     directionsUrl: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`,
     machine: machine ? machineView(machine) : null,
     customerWords: customerWords(stop),
+    customerWordsInEnglish: null,
     partToBring: partToBring(stop),
+    suggestion: suggestionFor(stop, machine),
   };
 }
 
@@ -128,6 +139,29 @@ function contractWords(machine: Machine): Words {
   return { en: "No contract", fr: "Sans contrat" };
 }
 
+/** Any part the manufacturer covers: only its family matters to the warranty's end date. */
+const COVERED_PART: Part = { ref: "", name: "", frenchName: "", family: "COMP", brand: null, purchasePrice: 0, salePrice: 0, stockParis: 0, stockLyon: 0 };
+
+/** How long the manufacturer still covers this machine's parts, from the engine's warranty rules. */
+export function machineWarranty(machine: Machine): MachineWarranty | null {
+  const { endsOn } = checkWarranty({ machine, part: COVERED_PART, date: TODAY });
+  return endsOn ? { manufacturer: machine.brand, endsOn, running: TODAY <= endsOn } : null;
+}
+
+/**
+ * The warranty on the parts a report says were fitted, from the engine: one the manufacturer pays back first,
+ * else the first reason it does not. Null when no catalogue part was fitted.
+ */
+export function warrantyOfReport(stop: Stop, report: Pick<Report, "machineId" | "parts">): Warranty | null {
+  const machine = report.machineId ? getMachine(report.machineId) : null;
+  if (!machine || machine.customerId !== stop.customerId) return null;
+  const answers = report.parts.flatMap(({ ref }) => {
+    const part = ref ? getPart(ref) : null;
+    return part ? [checkWarranty({ machine, part, date: stop.date })] : [];
+  });
+  return answers.find((warranty) => warranty.eligible) ?? answers[0] ?? null;
+}
+
 /** What the technician sees after scanning: history, contract, parts. Asked for only once the technician view is chosen. */
 export function technicianMachineView(machine: Machine, technicianId: string | null): TechnicianMachineView {
   const branch = getCustomer(machine.customerId)?.branch ?? "Paris";
@@ -135,6 +169,7 @@ export function technicianMachineView(machine: Machine, technicianId: string | n
   const refs = [...new Set(history.flatMap((visit) => visit.parts))];
   return {
     contract: contractWords(machine),
+    warranty: machineWarranty(machine),
     history: history.slice(0, 6).map((visit) => ({
       date: visit.date,
       reason: REASON[visit.type],

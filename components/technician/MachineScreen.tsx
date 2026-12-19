@@ -8,6 +8,7 @@ import { Notice } from "@/components/ui/Notice";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { longDate, slotText } from "@/lib/format";
 import { useLanguage } from "@/lib/use-language";
+import { dateWithYear } from "./dates";
 import { TECHNICIAN_KEY } from "./technician-key";
 import type { CustomerMachineView, PartPlace, TechnicianMachineView } from "./views";
 
@@ -58,7 +59,22 @@ function TechnicianDetails({ token, technicianId }: { token: string; technicianI
 
   return (
     <div className="flex flex-col gap-8">
-      <p className="text-xl">{details.contract[language]}</p>
+      <div>
+        <p className="text-xl">{details.contract[language]}</p>
+        {details.warranty && (
+          <p className="text-lg text-muted">
+            {details.warranty.running
+              ? t(
+                  `${details.warranty.manufacturer} warranty on parts until ${dateWithYear(details.warranty.endsOn, language)}`,
+                  `Garantie ${details.warranty.manufacturer} sur les pièces jusqu'au ${dateWithYear(details.warranty.endsOn, language)}`,
+                )
+              : t(
+                  `${details.warranty.manufacturer} warranty ended on ${dateWithYear(details.warranty.endsOn, language)}`,
+                  `Garantie ${details.warranty.manufacturer} terminée le ${dateWithYear(details.warranty.endsOn, language)}`,
+                )}
+          </p>
+        )}
+      </div>
       {details.usualParts.length > 0 && (
         <section>
           <h2 className="text-base text-muted">{t("Parts already fitted on it", "Pièces déjà posées dessus")}</h2>
@@ -81,7 +97,7 @@ function TechnicianDetails({ token, technicianId }: { token: string; technicianI
             {details.history.map((visit, i) => (
               <li key={i} className="flex flex-col gap-1 border-b border-line py-4 last:border-b-0">
                 <p className="flex flex-wrap gap-x-2">
-                  <span className="font-medium">{visit.date ? longDate(visit.date, language) : t("Date unknown", "Date inconnue")}</span>
+                  <span className="font-medium">{visit.date ? dateWithYear(visit.date, language) : t("Date unknown", "Date inconnue")}</span>
                   <span className="text-muted">
                     · {visit.reason[language]} · {visit.outcome[language]}
                   </span>

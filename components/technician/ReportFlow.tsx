@@ -5,17 +5,22 @@ import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { euros, longDate } from "@/lib/format";
 import type { ClientEvent } from "@/lib/events";
-import type { InvoiceLine, Report, Suggestion } from "@/lib/types";
+import type { InvoiceLine, Report, Suggestion, Warranty } from "@/lib/types";
 import { useLanguage } from "@/lib/use-language";
-import { CallFailed, confirmReport, transcribe, understandReport, type ReportResult } from "./report-api";
+import { CallFailed, confirmReport, transcribe, understandReport, warrantyOf, type Pending, type Understood } from "./report-api";
 import { useRecorder } from "./use-recorder";
+
+/** A report understood, with the warranty on its parts: null when no part is concerned, "unknown" when the check failed. */
+interface Result extends Understood {
+  warranty: Warranty | null | "unknown";
+}
 
 type Step =
   | { name: "ready" }
   | { name: "typing"; draft: string }
   | { name: "working" }
   | { name: "failed"; problem: string; retry: () => void }
-  | { name: "result"; result: ReportResult }
+  | { name: "result"; result: Result }
   | { name: "suggestion"; suggestion: Suggestion }
   | { name: "done" };
 
@@ -55,14 +60,30 @@ function Line({ line, language }: { line: InvoiceLine; language: "en" | "fr" }) 
 }
 
 /** Tap, speak, tap: the technician's words become a checked invoice, then one suggestion for the customer. */
-export function ReportFlow({ stopId, send, onDone }: { stopId: string; send: (event: ClientEvent) => Promise<unknown>; onDone: () => void }) {
+export function ReportFlow({
+  stopId,
+  technicianId,
+  author,
+  suggestion,
+  send,
+  onDone,
+}: {
+  stopId: string;
+  technicianId: string;
+  /** Who signs the report in the live activity. */
+  author: string;
+  /** Chosen by the engine for this stop, shown once the report is confirmed. */
+  suggestion: Suggestion | null;
+  send: (event: ClientEvent) => Promise<unknown>;
+  onDone: () => void;
+}) {
   const { language, t } = useLanguage();
   const recorder = useRecorder();
   const [step, setStep] = useState<Step>({ name: "ready" });
-  /** Everything said so far about this stop: the first account, then answers to questions. */
+  /** Everything said so far about this stop, as the server understood it: the first account, then answers to questions. */
   const [words, setWords] = useState("");
-  /** True while a question is waiting: the next words complete the same report. */
-  const [answering, setAnswering] = useState(false);
+  /** The question waiting for an answer: the next words complete the same report. */
+  const [pending, setPending] = useState<Pending | null>(null);
   /** The last words sent, kept so a failed attempt can be edited instead of typed again. */
   const [lastSent, setLastSent] = useState("");
   const [saving, setSaving] = useState(false);
@@ -72,49 +93,62 @@ export function ReportFlow({ stopId, send, onDone }: { stopId: string; send: (ev
     if (step.name !== "ready" && step.name !== "typing") document.getElementById(REPORT_ANCHOR)?.scrollIntoView({ block: "start", behavior: "smooth" });
   }, [step.name]);
 
-  const problemText = (error: unknown) =>
-    error instanceof CallFailed && error.message === "offline"
-      ? t("No network. Nothing is lost: try again when you have signal.", "Pas de réseau. Rien n'est perdu : réessayez quand vous avez du signal.")
-      : t("That did not work. Nothing is lost: try again.", "Ça n'a pas marché. Rien n'est perdu : réessayez.");
+  const problemText = (error: unknown) => {
+    if (!(error instanceof CallFailed)) return t("That did not work. Nothing is lost: try again.", "Ça n'a pas marché. Rien n'est perdu : réessayez.");
+    if (error.status === 0) return t("No network. Nothing is lost: try again when you have signal.", "Pas de réseau. Rien n'est perdu : réessayez quand vous avez du signal.");
+    // The server explains what to change in the words or the recording ("Nothing was heard", "Say what you did").
+    if (error.explanation && error.status >= 401 && error.status < 500) return error.explanation;
+    return t("That did not work. Nothing is lost: try again.", "Ça n'a pas marché. Rien n'est perdu : réessayez.");
+  };
 
-  async function understand(text: string) {
-    setLastSent(text);
-    setStep({ name: "working" });
+  /** The warranty is checked by the engine as soon as the report names a catalogue part. Its failure is said, never hidden. */
+  async function withWarranty(understood: Understood): Promise<Result> {
+    if (understood.report.question || !understood.report.parts.some((part) => part.ref)) return { ...understood, warranty: null };
     try {
-      const result = await understandReport(stopId, text);
-      setWords(text);
-      setAnswering(result.report.question !== null);
-      setStep({ name: "result", result });
-    } catch (error) {
-      setStep({ name: "failed", problem: problemText(error), retry: () => void understand(text) });
+      return { ...understood, warranty: await warrantyOf(technicianId, stopId, understood.report) };
+    } catch {
+      return { ...understood, warranty: "unknown" };
     }
   }
 
-  const withWordsSoFar = (text: string) => (answering && words ? `${words}\n${text}` : text);
+  async function understand(text: string, reply: Pending | null) {
+    setLastSent(text);
+    setStep({ name: "working" });
+    try {
+      const result = await withWarranty(await understandReport(stopId, text, language, reply));
+      const { transcript, question } = result.report;
+      setWords(transcript);
+      setPending(question ? { transcript, question } : null);
+      setStep({ name: "result", result });
+    } catch (error) {
+      setStep({ name: "failed", problem: problemText(error), retry: () => void understand(text, reply) });
+    }
+  }
 
-  async function fromAudio(audio: Blob, before: string) {
+  async function fromAudio(audio: Blob, reply: Pending | null) {
     setStep({ name: "working" });
     try {
       const text = await transcribe(audio, language);
-      await understand(before ? `${before}\n${text}` : text);
+      await understand(text, reply);
     } catch (error) {
-      setStep({ name: "failed", problem: problemText(error), retry: () => void fromAudio(audio, before) });
+      // The recording stays in memory: "Try again" sends the same audio.
+      setStep({ name: "failed", problem: problemText(error), retry: () => void fromAudio(audio, reply) });
     }
   }
 
   async function toggleRecording() {
     if (recorder.state === "recording") {
-      void fromAudio(await recorder.stop(), answering ? words : "");
+      void fromAudio(await recorder.stop(), pending);
     } else {
       await recorder.start();
     }
   }
 
-  async function confirm(result: ReportResult) {
+  async function confirm(result: Result) {
     setSaving(true);
     try {
-      await confirmReport(stopId, result.report);
-      setStep(result.suggestion ? { name: "suggestion", suggestion: result.suggestion } : { name: "done" });
+      await confirmReport(stopId, author, result.report);
+      setStep(suggestion ? { name: "suggestion", suggestion } : { name: "done" });
     } catch (error) {
       setStep({ name: "failed", problem: problemText(error), retry: () => setStep({ name: "result", result }) });
     } finally {
@@ -167,7 +201,7 @@ export function ReportFlow({ stopId, send, onDone }: { stopId: string; send: (ev
         onSubmit={(event) => {
           event.preventDefault();
           const text = step.draft.trim();
-          if (text) void understand(withWordsSoFar(text));
+          if (text) void understand(text, pending);
         }}
       >
         <label htmlFor="report-text" className="text-lg font-medium">
@@ -207,7 +241,7 @@ export function ReportFlow({ stopId, send, onDone }: { stopId: string; send: (ev
         <Button onClick={step.retry} className="w-full">
           {t("Try again", "Réessayer")}
         </Button>
-        {typeInstead(lastSent || words)}
+        {typeInstead(lastSent)}
       </div>
     );
   }
@@ -254,7 +288,10 @@ export function ReportFlow({ stopId, send, onDone }: { stopId: string; send: (ev
             </ul>
           </section>
         )}
-        {warranty && (
+        {warranty === "unknown" && (
+          <Notice>{t("The warranty could not be checked. The office will check it.", "La garantie n'a pas pu être vérifiée. Le bureau la vérifiera.")}</Notice>
+        )}
+        {warranty && warranty !== "unknown" && (
           <section className="rounded-card bg-surface p-5">
             <h3 className="font-medium">
               {warranty.eligible
@@ -277,7 +314,7 @@ export function ReportFlow({ stopId, send, onDone }: { stopId: string; send: (ev
         <Button
           look="quiet"
           onClick={() => {
-            setAnswering(false);
+            setPending(null);
             setStep({ name: "typing", draft: words });
           }}
           className="self-center"

@@ -1,5 +1,7 @@
 // What the technician and customer screens are allowed to see, in plain words. Shared by server and client.
 
+import type { Suggestion } from "@/lib/types";
+
 export interface Words {
   en: string;
   fr: string;
@@ -38,7 +40,11 @@ export interface StopView {
   machine: MachineView | null;
   /** The customer's own words, in French, when the data has them. */
   customerWords: string | null;
+  /** Their English translation, or null when there are no words or the translation failed. */
+  customerWordsInEnglish: string | null;
   partToBring: PartPlace | null;
+  /** The one thing to offer the customer once the job is reported, chosen by the engine from the machine's facts. */
+  suggestion: Suggestion | null;
 }
 
 export interface CustomerMachineView {
@@ -55,8 +61,17 @@ export interface PastVisitView {
   parts: Words[];
 }
 
+/** The manufacturer's parts warranty on this machine, counted from its installation. */
+export interface MachineWarranty {
+  manufacturer: string;
+  endsOn: string;
+  running: boolean;
+}
+
 export interface TechnicianMachineView {
   contract: Words;
+  /** Null when the brand is not in the warranty memo or the installation date is unknown. */
+  warranty: MachineWarranty | null;
   history: PastVisitView[];
   /** Earlier parts fitted on this machine and where they are today, to know what to bring. */
   usualParts: PartPlace[];

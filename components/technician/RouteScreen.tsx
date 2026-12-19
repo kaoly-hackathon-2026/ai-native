@@ -62,10 +62,22 @@ function CurrentStop({ stop }: { stop: StopView }) {
       )}
       {stop.customerWords && (
         <figure>
-          <figcaption className="text-base text-muted">{t("The customer said, in French", "Le client a dit")}</figcaption>
-          <blockquote lang="fr" className="text-xl">
-            “{stop.customerWords}”
-          </blockquote>
+          <figcaption className="text-base text-muted">{t("The customer said", "Le client a dit")}</figcaption>
+          {language === "en" && stop.customerWordsInEnglish ? (
+            <>
+              <blockquote className="text-xl">“{stop.customerWordsInEnglish}”</blockquote>
+              <p className="mt-1 text-base text-muted">
+                In French: <span lang="fr">“{stop.customerWords}”</span>
+              </p>
+            </>
+          ) : (
+            <>
+              <blockquote lang="fr" className="text-xl">
+                “{stop.customerWords}”
+              </blockquote>
+              {language === "en" && <p className="mt-1 text-base text-muted">In French: the translation is not available right now.</p>}
+            </>
+          )}
         </figure>
       )}
       {stop.partToBring && <PartToBring part={stop.partToBring} />}
@@ -104,6 +116,9 @@ export function RouteScreen({ technicianId, firstName, date, stops }: { technici
               <ReportFlow
                 key={`${current.id}-${round}`}
                 stopId={current.id}
+                technicianId={technicianId}
+                author={firstName}
+                suggestion={current.suggestion}
                 send={send}
                 onDone={() => {
                   setRound((n) => n + 1);
