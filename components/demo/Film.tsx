@@ -167,14 +167,14 @@ export function Film({ visits, roads, facts }: { visits: ReplayVisit[]; roads: R
   const lyonLost = day.visits.filter((v) => v.branch === "Lyon" && endOf(v) <= minute).reduce((sum, v) => sum + v.lost, 0);
   const waveLeft = id === "wave" ? day.visits.filter((v) => day.wave.indexOf(v.id) >= Math.floor(moment.share * (day.wave.length + 1))).reduce((sum, v) => sum + v.lost, 0) : 0;
   const words: Words = {
-    leave: { title: `${clockText(minute)}. ${facts.lyon.vans} vans leave Vénissieux.`, text: `${facts.lyon.visits} visits today in Lyon, written on paper slips.` },
+    leave: { title: `${facts.lyon.vans} vans leave Vénissieux.`, text: `${facts.lyon.visits} visits today in Lyon, written on paper slips.` },
     repair: local < DRIVE
       ? { title: `${focus.city}. A compressor has died.`, text: `Van ${focus.van} is on its way to ${focus.customer}.` }
-      : { title: "The technician fits a new one. Machine running.", text: `${clockText(minute)}. The repair takes ${day.focus.durationMin} minutes.` },
+      : { title: "The technician fits a new one. Machine running.", text: `The repair takes ${day.focus.durationMin} minutes.` },
     happened: { title: "The part is on the slip. Nobody typed it on the invoice.", text: "In Lyon, reports are written on paper and typed again at the office." },
     coldflow: { title: "The technician says what they fitted. The code prices it. The office approves.", text: "Nothing is retyped. Nothing leaves before a person says yes." },
     day: local < DAY_RUNS
-      ? { title: "Finished work never billed, in one day.", text: `${clockText(minute)}. Every repair of the day in Lyon, as it went.` }
+      ? { title: "Finished work never billed, in one day.", text: "Every repair of the day in Lyon, as it went." }
       : { title: `Paris reports on a phone: ${whole(facts.paris.lost)} lost.`, text: "Lyon reports on paper." },
     wave: { title: "The same reports. Every repair billed.", text: "Nobody hired, nobody retyping slips." },
     end: { title: "", text: "" },
@@ -273,11 +273,11 @@ export function Film({ visits, roads, facts }: { visits: ReplayVisit[]; roads: R
               <span className={`text-lg font-medium ${amount.tone === "lost" ? "text-lost" : "text-kept"}`}>{amount.label}</span>
             </p>
           )}
-          <div aria-live="polite" key={`${id}${typeof words.title === "string" ? words.title.slice(0, 12) : ""}`} className="flex max-w-4xl flex-col items-center gap-1 text-center motion-safe:animate-caption">
+          <div aria-live="polite" key={`${id}${typeof words.title === "string" ? words.title : ""}`} className="flex max-w-4xl flex-col items-center gap-1 text-center motion-safe:animate-caption">
             <p className="text-2xl font-medium tracking-tight text-balance sm:text-4xl lg:text-5xl">{words.title}</p>
             <p className="text-lg text-pretty text-muted sm:text-xl">{words.text}</p>
           </div>
-          <Controls second={second} playing={playing} action={action} onToggle={toggle} onSeek={(s) => { setStarted(true); setPicked(null); seek(s); }} onChapter={goTo} clock={clockText(minute)} />
+          <Controls second={second} playing={playing} action={action} onToggle={toggle} onSeek={(s) => { setStarted(true); setPicked(null); seek(s); }} onChapter={goTo} clock={clockText(Math.floor(minute / 15) * 15)} />
           <p className="max-w-4xl text-center text-sm text-muted">{HONESTY}</p>
         </section>
       )}

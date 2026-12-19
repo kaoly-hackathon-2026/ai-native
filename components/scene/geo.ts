@@ -146,7 +146,7 @@ export function pixelOf(camera: Camera, width: number, height: number, east: num
 /** Sizes in CSS pixels at the wide view. Things grow a little as the camera comes closer, never shrink. */
 export const SIZE = {
   street: 3,
-  route: 16,
+  route: 10,
   otherRoute: 7,
   puck: 15,
   van: 38,
