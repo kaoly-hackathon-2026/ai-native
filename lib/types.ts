@@ -151,6 +151,7 @@ export type EventContent =
   | { kind: "reported"; stopId: string; report: Report; invoice: Invoice }
   | { kind: "suggestion_answered"; stopId: string; suggestion: Suggestion; answer: "interested" | "not_now" }
   | { kind: "breakdown_logged"; customerId: string; machineId: string | null; symptom: string; priority: Priority; parts: string[] }
+  | { kind: "return_scheduled"; stopId: string }
   | { kind: "stops_grouped"; stopIds: string[]; date: string; technicianId: string }
   | { kind: "draft_reviewed"; draftId: string; action: "approved" | "edited" | "dismissed"; text: string | null };
 
