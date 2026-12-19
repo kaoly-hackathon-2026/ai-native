@@ -1,6 +1,8 @@
 # K · A real day, replayed
 
 **Folders**: `app/page.tsx`, `components/replay/`, `lib/replay/`, `scripts/build_replay.py`, `app-data/replay.json`, `tests/replay/`
+**Merged. [Package P](p-demo.md) now rebuilds this page: where they differ, P wins.** The honesty rules below still apply.
+
 **The first thing anyone sees.** About 60 seconds that make the problem and the product obvious, then the app itself.
 
 ## The idea
