@@ -32,6 +32,26 @@ flowchart LR
 - **Le modèle comprend, le code calcule.** Aucun chiffre ne vient de la mémoire d'un modèle : tous sortent de `scripts/audit_donnees.py`.
 - **Les paroles sont confrontées aux données.** Les affirmations des entretiens sont testées avant d'être reprises.
 
+## Répartition prévue : un modèle par type de travail
+
+Plan de départ, corrigé ensuite avec ce qui a vraiment servi. Détail de chaque lot dans [`docs/lots/`](docs/lots/README.md).
+
+| Lot | Modèle conseillé | Effort | Pourquoi |
+|---|---|---|---|
+| A Fondations | Opus 5.5 | élevé | Tout le monde bâtit dessus : une erreur ici coûte à tous |
+| B Moteur | Opus 5.5 | élevé | De l'argent et des règles en français, exactitude avant vitesse |
+| C Écran technicien | Opus 5.5 | élevé | L'écran que le jury retient |
+| D Voix | Opus 5.5 | moyen | Périmètre net, jeu d'essai pour juger |
+| E Standard | Opus 5.5 | élevé | Conversation ouverte, beaucoup de cas pièges |
+| F Vue d'activité | Sonnet 5.5 | élevé | Carte et calcul bien spécifiés, vérifiables par des tests |
+| G Relances | Sonnet 5.5 | moyen | Règles simples, gros volume de code courant |
+| H Finition | Opus 5.5 | élevé | Jugement visuel et cohérence |
+| I Vérification | Fable 5.2 | élevé | Un regard neuf, différent de celui qui a construit |
+| J Vidéo et pitch | Sonnet 5.5 | moyen | Rédaction guidée, décidée par les humains |
+
+Dans le produit, la compréhension et le standard utilisent l'API Claude (Opus 5.5, effort bas pour répondre vite, à mesurer dans le lot D).
+La transcription vient d'un fournisseur spécialisé. Aucun des deux ne calcule de montant.
+
 ## Ce que la vérification a corrigé
 
 - **Des fausses pertes à Lyon.** Le premier calcul donnait 437 k€ de travail non facturé. 1 721 factures avaient simplement perdu leur référence de bon.
@@ -52,3 +72,4 @@ flowchart LR
 | 10:50 | Lenny | Claude Code, Opus 5.5 | Cahier des charges, détails cachés, prédiction de la pièce (régression logistique, scikit-learn) | Test sur cinq mois jamais vus, comparé à une règle naïve |
 | 10:57 | Lenny | Claude Code, Opus 5.5 | Revue du plan contre les demandes de Marion : standard remonté dans le socle, application supprimée, 3D repoussée | Chaque demande citée reliée à un module ; charge du standard mesurée |
 | 11:06 | Lenny | Claude Code, Opus 5.5 | Choix page web ou WhatsApp, QR code et ventes par le technicien : idées de Lenny, testées sur les données | Script `qr_et_ventes.py`, documentation de WhatsApp |
+| 11:12 | Lenny | Claude Code, Opus 5.5 | Découpage en dix lots et contrat commun | Cas de référence recalculés à la main sur les exports |

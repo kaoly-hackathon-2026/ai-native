@@ -217,9 +217,8 @@ La maquette 3D reste une idée d'écran mural pour la vidéo, après tout le res
   aux contacts fictifs : l'interface le dit.
 - **Prix** : l'appli coûte 39 € par technicien. Au même tarif supposé, 62 techniciens = 2 418 € par mois. C'est notre repère face à Marion.
 
-### Ordre de construction
-Voir les priorités du cahier des charges. Gel à 14:00, on coupe par la fin. Répartition proposée : un poste sur le moteur, la voix et la file du bureau,
-l'autre sur le standard, les tournées et la direction visuelle, avec un format de données commun fixé avant de commencer.
+### Construction
+Dix lots, dont la plupart avancent en parallèle : **[`docs/lots/README.md`](docs/lots/README.md)**. Rien ne démarre avant le « go » de Lenny.
 
 ## 8. Exigences de qualité
 
@@ -255,6 +254,7 @@ l'autre sur le standard, les tournées et la direction visuelle, avec un format 
 | Chemin | Contenu |
 |---|---|
 | `ORCHESTRATION.md` | Notre façon de travailler avec l'IA, schéma et journal |
+| **`docs/lots/`** | **Le travail à faire, lot par lot, et le contrat commun** |
 | `docs/cahier-des-charges.md` | Modules, priorités, décisions et détails cachés |
 | `docs/pitch-et-video.md` | Trame du pitch de 3 min, de la vidéo et questions probables du jury |
 | `scripts/audit_donnees.py`, `audit_leviers.py`, `charge_standard.py`, `qr_et_ventes.py` | Tous les chiffres de la section 6 |
