@@ -13,13 +13,16 @@ Viewers: a jury of founders, not technical. They must get the problem in 20 seco
 2. `AGENTS.md`, then `docs/key-figures.md`. **No figure may appear in the film unless it is in this prompt or in that file.** Respect its section "Do not use".
 3. `docs/moodboard/README.md` and every image in `docs/moodboard/references/`. Never show those images.
 4. `docs/video/voiceover.md`: the final script, with times. `docs/video/pricing.md`: where the price comes from.
-5. The live product, **https://coldflow.murte.dev**: `/`, `/app`, `/route/E097`, `/call`, `/activity`, `/office`, `/monday`, `/proof`, `/m/jRwXziY1RvK1`. Open each one, at 1440×900 and 390×844, and use it.
-6. Its code: `app/globals.css`, `components/ui/`, `components/machine/`, `components/replay/van-model.ts`, `lib/sound.ts`, `public/brand/`.
+5. The live product, **https://coldflow.murte.dev**: `/app`, `/route/E097`, `/call`, `/activity`, `/office`, `/monday`, `/proof`, `/labels`, `/m/jRwXziY1RvK1`. Open each one, at 1440×900 and 390×844, and use it.
+6. Its code: `app/globals.css`, `components/ui/`, `components/machine/`, `lib/sound.ts`, `public/brand/`.
+
+**Never use the demo.** The home page `/`, the "Watch the demo" button and `components/demo/` (the `Film` component) are broken and out of scope: do not open them to copy from, do not show them, do not rebuild them, do not link to them. Every screen of the film comes from the other pages above.
 
 ## 2. Tools
 
 - **Remotion 4** (React, TypeScript) with `@remotion/three`, in a new `video/` folder with its own `package.json`. Do not touch the app; keep `video/` out of its type check, lint and deployment. Work on a branch, never on `main`. Leave the music, voices and renders out of git.
-- Reuse the real design: Geist from `public/brand/geist.woff2`, colours from `app/globals.css`, logo SVGs, the 3D van and the 3D ice machine from the repo.
+- **Use every image and visual asset of the app, except the demo**: all of `public/brand/` (`logo.svg`, `logo-white.svg`, `mark*.svg`, `icon.svg`, and the PNG versions), `app/icon.svg`, `app/apple-icon.png`, `app/opengraph-image.png`, `public/brand/cover.png`, the machine labels of `/labels`, and the real screens of `/app`, `/route/E097`, `/call`, `/activity`, `/office`, `/monday`, `/proof` and `/m/jRwXziY1RvK1`. Before animating, list every asset and every screen you found, and the scene that uses each one. If one of them has no place in the film, say so in the final report. Do not draw a stand-in for something that already exists in the app. Not the moodboard images, not `components/demo/`.
+- Reuse the real design: Geist from `public/brand/geist.woff2`, colours from `app/globals.css`, logo SVGs, the 3D ice machine from the repo (`components/machine/`); the 3D van does not exist yet: build it.
 - **Rebuild each screen as separate layers** (card, line, button, figure, icon) copied from the real page, so that each can move alone. A flat screenshot that slides or zooms is a failure. Same words, same figures, same look as the live product.
 - FFmpeg for the mix and checks. Python with NumPy for the sound effects.
 - Everything depends on the frame number only: no CSS transitions, no clock, seeded randomness.
@@ -140,7 +143,7 @@ Calm, precise, a little heavy: the viewer must **understand** each figure, so on
 
 - Exact figures only, as written here. No hours, kilometres, fuel or percentages saved. Never "guaranteed", never "€1M", never "connected to Sage".
 - €185k is the leak we measured, not money we promise to recover. The price is our offer: never say that the administrator approved it.
-- Show only screens and features that exist on the live product. If a screen differs from this prompt, the live product wins: tell me in your final report.
+- Show only screens and features that exist on the live product, never the demo (`/`, `components/demo/`). If a screen differs from this prompt, the live product wins: tell me in your final report.
 - No raw code on screen (`null`, `POMPE-FRI-128`, `E097`). No technician is timed, scored or ranked.
 - Credit the map look as our own drawing: no Google, Amazon or other brand.
 
@@ -176,6 +179,7 @@ Review your own work after steps 3, 4 and 6: export a still every half second as
 - [ ] Every headline can be read at normal speed, and a still at any second is good enough for a poster
 - [ ] Every figure on screen is listed with its source in `video/FIGURES.md`
 - [ ] No flat screenshot, no static second except the QR code, no hard cut
+- [ ] Nothing from the demo (`/`, `components/demo/`) appears or is imported; every other image and screen of the app is used or listed as unused in the report
 - [ ] `video/AGENTS.md` exists and its three trial changes worked
 - [ ] Loudness and peak measured, voices clear on laptop speakers
 - [ ] Also delivered: a version without voices, a 1920×1080 cover image, and the `.srt` subtitles
