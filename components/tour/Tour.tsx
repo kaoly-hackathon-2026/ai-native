@@ -61,6 +61,8 @@ export function Tour() {
     // Only known in the browser, so decided after the first image.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setStep(now);
+    // Off the tour's page nothing is followed: measured here, so the waiting card stays clear of the title.
+    setView([window.innerWidth, window.innerHeight]);
   }, [pathname]);
 
   const current = step === null ? null : STEPS[step]!;
