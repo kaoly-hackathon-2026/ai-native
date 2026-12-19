@@ -5,6 +5,11 @@ Status lives in GitHub pull requests, not here.
 
 Package A is done: the app, its data, the shared state, the interface kit and the live site are in place.
 
+## The jury pass, asked at 16:00
+
+Lenny tried the site as a judge: the demo is too slow and only about vans, the office and Marion's page do not speak for themselves, nothing guides a first visit.
+**[Ten lots, with model and effort](jury-pass.md)**: the demo from A to Z, a guided tour, the roles of the org chart, an intervention card on the call, a van-loading screen. Not started.
+
 ## The final look, decided at 14:30
 
 The 13:50 redesign kept the old layouts and Lenny rejected it: the demo's two boxes side by side, the white-on-white screens. **Every screen is rebuilt from a blank page**, in one isometric world, with colour used only as a message.
