@@ -22,7 +22,7 @@ from build_brand_assets import FONT, FROST, GLACIER, INK, ROOT, WHITE, mark
 
 SITE = "https://coldflow.murte.dev"
 OUT = ROOT / "assets/readme"
-SLATE, SNOW = "#53636C", "#F3F7F9"
+SLATE, SNOW, LIVE = "#53636C", "#F3F7F9", "#0A66C2"
 SAID = "Pompe changée, trois quarts d'heure, ça refait des glaçons."
 
 TITLES = {
@@ -68,12 +68,17 @@ def svg(width, height, label, body, box=True):
 
 
 def titles():
-    """A snowflake, the title, then a line to the edge. No viewBox: the text keeps its size and only the line stretches."""
+    """A snowflake, the title, then the app's blue route to the edge. No viewBox: the text keeps its size and only the route stretches."""
     for name, text in TITLES.items():
-        for theme, ink, line in (("light", INK, FROST), ("dark", WHITE, "#2C3A42")):
+        for theme, ink, paper, road in (("light", INK, WHITE, LIVE), ("dark", WHITE, "#0D1117", "#3B8BE0")):
             letters, end = outline(text, 30, 48, 42)
-            body = (f'<g transform="translate(0 14) scale(.36)">{mark(ink, 7)}</g><path fill="{ink}" d="{letters}"/>'
-                    f'<line x1="{end + 22:.0f}" y1="32.5" x2="100%" y2="32.5" stroke="{line}" stroke-width="3" stroke-linecap="round"/>')
+            start = round(end + 34)
+            body = (f'<defs><pattern id="r" width="36" height="12" y="27" patternUnits="userSpaceOnUse"><rect width="36" height="12" fill="{road}"/>'
+                    f'<path d="M16 2.800l3.200 3.200-3.200 3.200" fill="none" stroke="{WHITE}" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></pattern></defs>'
+                    f'<g transform="translate(0 14) scale(.36)">{mark(ink, 7)}</g><path fill="{ink}" d="{letters}"/>'
+                    f'<line x1="{start}" y1="33" x2="100%" y2="33.01" stroke="{road}" stroke-width="12"/>'
+                    f'<svg x="{start + 14}" width="100%" height="64"><rect y="27" width="100%" height="12" fill="url(#r)"/></svg>'
+                    f'<circle cx="{start}" cy="33" r="9" fill="{paper}" stroke="{road}" stroke-width="5"/>')
             (OUT / f"title-{name}-{theme}.svg").write_text(svg("100%", 64, text, body, box=False))
 
 
@@ -81,10 +86,12 @@ def buttons():
     for name, (text, main) in BUTTONS.items():
         for theme, ink, paper, line in (("light", INK, WHITE, "#C5D4DC"), ("dark", WHITE, "#0D1117", "#3D4C55")):
             letters, end = outline(text, 18, 30, 34.5)
-            width = round(end + 30)
+            arrow = end + 12
+            width = round(arrow + 18 + 28)
             fill, stroke, colour = (ink, ink, paper) if main else ("none", line, ink)
             body = (f'<rect x="1" y="1" width="{width - 2}" height="54" rx="27" fill="{fill}" stroke="{stroke}" stroke-width="1.5"/>'
-                    f'<path fill="{colour}" d="{letters}"/>')
+                    f'<path fill="{colour}" d="{letters}"/>'
+                    f'<path d="M{arrow:.1f} 28h15.500m-6.500-6.500l6.500 6.500-6.500 6.500" fill="none" stroke="{colour}" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/>')
             (OUT / f"button-{name}-{theme}.svg").write_text(svg(width, 56, text, body))
 
 
@@ -125,7 +132,7 @@ def capture(browser, shots):
     page.get_by_role("button", name="Type instead").click()
     page.locator("textarea").first.fill(SAID)
     page.wait_for_timeout(1200)
-    page.mouse.wheel(0, 22)
+    page.mouse.wheel(0, -14)  # The whole stop card, with the van's dot beside it.
     page.wait_for_timeout(300)
     page.screenshot(path=shots / "said.png")
     # The film starts by itself: its fifth beat shows the invoice, the van and the office's approval.
@@ -134,8 +141,11 @@ def capture(browser, shots):
     replay.screenshot(path=shots / "replay.png")
     replay.close()
     page.get_by_role("button", name="Send").click()
-    page.get_by_text("Total excl. VAT").wait_for(timeout=30_000)
-    page.wait_for_timeout(2500)
+    total = page.get_by_text("Total excl. VAT")
+    total.wait_for(timeout=30_000)
+    page.wait_for_timeout(1500)
+    page.mouse.wheel(0, total.bounding_box()["y"] - 596)  # The total just above the button.
+    page.wait_for_timeout(1000)
     page.screenshot(path=shots / "invoice.png")
     page.get_by_role("button", name="Looks right").click()
     page.get_by_role("button", name="Send without a signature").click()
@@ -145,7 +155,7 @@ def capture(browser, shots):
     visitor = phone.cookies()
     desk.clear_cookies()
     desk.add_cookies(visitor)
-    wide = {name: desk.new_page() for name in ("office", "monday", "activity", "proof")}
+    wide = {name: desk.new_page() for name in ("app", "office", "monday", "activity", "logistics", "proof")}
     for name, tab in wide.items():
         tab.goto(f"{SITE}/{name}")
     wide["activity"].get_by_role("button", name="Paris", exact=True).click()
@@ -166,6 +176,14 @@ def capture(browser, shots):
         tab.bring_to_front()
         tab.wait_for_timeout(1500)
         tab.screenshot(path=shots / f"{name}.png")
+
+    # The entrance's own drawing, without its bubbles: the street behind the README's banner.
+    street = browser.new_context(viewport={"width": 1440, "height": 1000}, device_scale_factor=2, reduced_motion="reduce").new_page()
+    street.goto(f"{SITE}/app")
+    street.add_style_tag(content="html,body,body *{background-color:transparent!important;background-image:none!important}"
+                                 "header,h1,main>div,nav.entrance a>span{visibility:hidden!important}")
+    street.wait_for_timeout(1000)
+    street.locator("nav.entrance").screenshot(path=shots / "street.png", omit_background=True)
 
 
 def pictures(browser, shots):
