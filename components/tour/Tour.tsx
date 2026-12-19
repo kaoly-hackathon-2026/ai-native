@@ -77,7 +77,8 @@ export function Tour() {
     let shown: Element | null = null;
     const late = setTimeout(() => setWaited(true), WAIT);
     const follow = () => {
-      const target = document.querySelector(`[data-tour="${current.anchor}"]`);
+      // The talk bar only appears once the call has started: until then, the button that starts it.
+      const target = document.querySelector(`[data-tour="${current.anchor}"]`) ?? (current.fallback ? document.querySelector(current.fallback) : null);
       if (target && target !== shown) {
         shown = target;
         target.scrollIntoView({ block: "center", inline: "nearest", behavior: calm ? "auto" : "smooth" });

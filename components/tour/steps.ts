@@ -5,13 +5,15 @@
 export interface TourStep {
   route: string;
   anchor: string;
+  /** Lit instead while the marked thing is not on screen yet: a CSS selector. */
+  fallback?: string;
   /** Ten words at most. */
   en: string;
   fr: string;
 }
 
 export const STEPS: TourStep[] = [
-  { route: "/call", anchor: "call-talk", en: "A customer calls. Talk or type: the assistant answers.", fr: "Un client appelle. Parlez ou écrivez : l’assistant répond." },
+  { route: "/call", anchor: "call-talk", fallback: 'main [data-sound="press"]', en: "A customer calls. Talk or type: the assistant answers.", fr: "Un client appelle. Parlez ou écrivez : l’assistant répond." },
   { route: "/call", anchor: "call-card", en: "The breakdown becomes one card, ready for the van.", fr: "La panne devient une fiche, prête pour la camionnette." },
   { route: "/route/E097", anchor: "route-strip", en: "The technician’s day: one line, one dot per stop.", fr: "La journée du technicien : une ligne, un point par arrêt." },
   { route: "/route/E097", anchor: "route-report", en: "One big button: say the report, nothing to retype.", fr: "Un gros bouton : dictez le rapport, rien à ressaisir." },
