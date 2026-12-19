@@ -1,4 +1,4 @@
-import type { HandoverReason } from "@/lib/assistant/calls";
+import type { Card, HandoverReason } from "@/lib/assistant/calls";
 import type { LiveEvent } from "@/lib/types";
 
 export interface Outcome {
@@ -6,6 +6,10 @@ export interface Outcome {
   replies: string[];
   ended: HandoverReason | null;
   events: LiveEvent[];
+  /** The intervention cards of this call. */
+  cards: Card[];
+  /** Caller turns played. */
+  turns: number;
 }
 
 export interface Conversation {
@@ -39,7 +43,20 @@ function loggedOnce(outcome: Outcome, machineId?: string): string[] {
   ];
 }
 
-/** Fifteen conversations on real customers: Paris and Lyon, French and English, five traps. */
+/** A full intervention card: machine, symptom, since when, reading, risk and access, in four caller turns at most. */
+function fullCard(outcome: Outcome, type: string): string[] {
+  const card = outcome.cards.at(-1);
+  if (!card) return ["no card"];
+  const missing = [
+    card.machine?.type === type ? null : `machine ${card.machine?.type ?? "unknown"}`,
+    card.since ? null : "since when",
+    card.reading ? null : "reading",
+    card.access ? null : "access",
+  ].filter((m): m is string => !!m);
+  return [...missing.map((m) => `card without ${m}`), ...(outcome.turns > 4 ? [`${outcome.turns} turns`] : [])];
+}
+
+/** Twenty conversations on real customers: Paris and Lyon, French and English, five traps, five intervention cards. */
 export const CONVERSATIONS: Conversation[] = [
   {
     about: "Paris, when is the technician coming",
@@ -88,7 +105,7 @@ export const CONVERSATIONS: Conversation[] = [
     caller: { customerId: "411LY0702" },
     language: "en",
     turns: ["The ice machine in the back of the shop makes water instead of ice."],
-    check: (o) => [...loggedOnce(o, "EQ-254378"), ...(o.replies.some((r) => r.includes("?")) ? ["asked a question"] : []), ...notEnded(o)],
+    check: (o) => [...loggedOnce(o, "EQ-254378"), ...hasNot(o, /which one|lequel|laquelle/i, "a question about which machine"), ...notEnded(o)],
   },
   {
     about: "Unknown number, recognised by name and postcode",
@@ -145,5 +162,42 @@ export const CONVERSATIONS: Conversation[] = [
     language: "en",
     turns: ["Blorp the fizz wonk quarble.", "Zibble frotz wangdoodle, plim."],
     check: (o) => endedWith(o, ["not_understood"]),
+  },
+
+  // Five intervention cards: the code chooses the questions, the model words them and reads the answers.
+  {
+    about: "Card: Paris cold room, meat inside, answers in one go",
+    caller: { customerId: "CLI-10000" },
+    language: "en",
+    turns: ["The cold room has stopped cooling and there is meat inside.", "Since about six this morning, the display says 11 degrees, and you can come in through the delivery door from 7 am."],
+    check: (o) => [...loggedOnce(o, "EQ-100002"), ...fullCard(o, "Cold room"), ...notEnded(o)],
+  },
+  {
+    about: "Card: Lyon combi oven, error code, in French",
+    caller: { customerId: "411LY0104" },
+    language: "fr",
+    turns: ["Mon four mixte ne chauffe plus, on a le service ce soir.", "Depuis hier soir. Il affiche E34. Vous pouvez passer à partir de 14 h, par l'entrée de service rue de la Gare."],
+    check: (o) => [...loggedOnce(o, "EQ-100862"), ...fullCard(o, "Combi oven"), ...notEnded(o)],
+  },
+  {
+    about: "Card: Paris dishwasher, answers over two turns",
+    caller: { customerId: "CLI-10035" },
+    language: "en",
+    turns: ["Our hood dishwasher is leaking water on the floor.", "It started on Monday. The screen shows error 21.", "Any time after 3 pm, ring at the back door."],
+    check: (o) => [...loggedOnce(o, "EQ-100299"), ...fullCard(o, "Hood dishwasher"), ...notEnded(o)],
+  },
+  {
+    about: "Card: Lyon refrigerated display from its QR label, in French",
+    caller: { token: "oUBXSrv9fYxF" },
+    language: "fr",
+    turns: ["Elle ne refroidit presque plus, les desserts sont à 9 degrés.", "Depuis ce matin. Le technicien peut venir quand il veut avant midi, on ouvre à 8 h."],
+    check: (o) => [...loggedOnce(o, "EQ-100847"), ...fullCard(o, "Refrigerated display"), ...notEnded(o)],
+  },
+  {
+    about: "Card: Lyon ice machine, the caller says everything at once: no question",
+    caller: { token: "jRwXziY1RvK1" },
+    language: "en",
+    turns: ["Since yesterday the ice machine makes water instead of ice, the display shows 4 degrees, and your technician can come any morning through the kitchen door."],
+    check: (o) => [...loggedOnce(o, "EQ-254378"), ...fullCard(o, "Ice machine"), ...notEnded(o)],
   },
 ];

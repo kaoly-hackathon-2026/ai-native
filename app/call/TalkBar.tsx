@@ -28,7 +28,7 @@ export function TalkBar({
     if (text && !busy) onSend(text);
   };
   return (
-    <div className="sticky bottom-0 z-10 -mx-5 mt-auto flex flex-col items-center gap-3 bg-linear-to-t from-surface from-80% to-transparent px-5 pt-10 pb-[max(1rem,env(safe-area-inset-bottom))]">
+    <div data-tour="call-talk" className="sticky bottom-0 z-10 -mx-5 mt-auto flex flex-col items-center gap-3 bg-linear-to-t from-surface from-80% to-transparent px-5 pt-10 pb-[max(1rem,env(safe-area-inset-bottom))]">
       {recording && (
         <p role="status" className="animate-fade text-center text-sm text-muted">
           {t("Listening. Press the square to send.", "J'écoute. Appuyez sur le carré pour envoyer.")}

@@ -17,13 +17,15 @@ async function play(conversation: Conversation, i: number) {
   if (customerId && !getCustomer(customerId)) throw new Error(`Unknown customer ${customerId}`);
   const call = startCall({ customerId, machineId: machine?.id ?? null, language: conversation.language });
   const times: number[] = [];
+  let turns = 0;
   for (const words of conversation.turns) {
     if (call.ended) break;
+    turns += 1;
     const start = performance.now();
     await converse(space, call, words, conversation.language);
     times.push(performance.now() - start);
   }
-  const outcome = { replies: call.lines.slice(1).filter((l) => l.who === "assistant").map((l) => l.text), ended: call.ended, events: await readEvents(space) };
+  const outcome = { replies: call.lines.slice(1).filter((l) => l.who === "assistant").map((l) => l.text), ended: call.ended, events: await readEvents(space), cards: call.logged.map((l) => l.card), turns };
   return { call, times, gaps: conversation.check(outcome) };
 }
 
@@ -46,7 +48,9 @@ Written by \`npm run test:assistant\`, which plays the conversations of \`conver
 ${CONVERSATIONS.map((c, i) => {
   const { call, gaps } = results[i]!;
   const lines = call.lines.map((l) => `| ${l.who === "caller" ? "Caller" : "Assistant"} | ${quote(l.text)} |`).join("\n");
-  const logged = call.logged.map((l) => `Logged: ${l.priority}, parts ${l.parts.map((p) => `${p.ref} (${p.place})`).join(", ") || "none"}.`).join(" ");
+  const logged = call.logged
+    .map((l) => `Logged: ${l.priority}, parts ${l.parts.map((p) => `${p.ref} (${p.place})`).join(", ") || "none"}. Card: since ${l.card.since ?? "unknown"}; reading ${l.card.reading ?? "unknown"}; access ${l.card.access ?? "unknown"}.`)
+    .join(" ");
   return `## ${i + 1}. ${c.about}: ${gaps.length ? `❌ ${gaps.join("; ")}` : "✅"}\n\n| | |\n|---|---|\n${lines}\n\n${[logged, call.ended ? `Handed over: ${call.ended}.` : ""].filter(Boolean).join(" ")}`;
 }).join("\n\n")}
 `,

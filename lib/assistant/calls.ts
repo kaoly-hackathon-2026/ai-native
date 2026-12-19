@@ -19,6 +19,27 @@ export interface Logged {
   machine: string | null;
   priority: Priority;
   parts: PartStock[];
+  card: Card;
+}
+
+/** What is still unknown about a breakdown, in the order the code asks it. */
+export type Detail = "reading" | "since" | "access";
+
+/**
+ * The intervention card: what a technician needs to load the van and get in.
+ * The model reads the caller's answers into these fields; the code chose which questions to ask.
+ */
+export interface Card {
+  machine: { type: string; brand: string; location: string } | null;
+  /** The caller's own words. */
+  symptom: string;
+  since: string | null;
+  /** What the display, the thermometer or an error code says. */
+  reading: string | null;
+  impact: "goods_at_risk" | "service_stopped" | "impaired" | "minor";
+  access: string | null;
+  /** The questions the code chose, asked once, after logging. */
+  asked: Detail[];
 }
 
 /**
