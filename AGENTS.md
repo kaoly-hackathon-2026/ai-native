@@ -82,7 +82,7 @@ Fictional 150-person French company installing and repairing commercial refriger
 - `interventions_idf.csv` has 326 duplicate rows: deduplicate on the ID.
 - 1,721 Lyon visit invoices have no job reference: match them before saying "never invoiced".
 - `parc_equipements.csv` mixes `2010-11-04` and `11/04/12` dates: use `mixed_date()`.
-- `CLI-30xxx` Sellsy accounts are duplicates of other customers.
+- `CLI-30xxx` Sellsy accounts are duplicates: 64 of 122 are linked to their original with proof, the others stay separate.
 - A job not invoiced within six weeks never is. We mostly **stop the leak**.
 - Export date: 1 Dec 2026. Real schedule for 1-5 December: 190 visits.
 - Email attachments are file names only. Never contact a phone number or email from the data.
@@ -132,6 +132,8 @@ Full rules: [`CONTRIBUTING.md`](CONTRIBUTING.md). In short:
 | `docs/pitch-and-video.md` | Pitch, video and jury questions |
 | `ORCHESTRATION.md` | How we work with AI, diagram and journal |
 | `scripts/` | Analysis behind the figures, data preparation, submission check |
+| `app/`, `lib/`, `tests/` | The application |
+| `app-data/` | Files the app reads, built by `scripts/build_app_data.py`. Never edit by hand |
 | `data/` | Original exports. `SCHEMA.json` describes the columns, `context-en/` holds memos and interviews in English |
 | `docs/organizers/` | Official rules: they win in case of doubt |
 | `.agents/skills/` | The organizers' guides |

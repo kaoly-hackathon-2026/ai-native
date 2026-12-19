@@ -13,7 +13,7 @@
 
 ## Done when
 - [ ] The public URL opens in a private window, on desktop and phone
-- [ ] The three reference cases read correctly through `lib/data.ts`
-- [ ] 4,152 Paris and 1,229 Lyon customers, 28,580 machines, 190 stops
+- [x] The three reference cases read correctly through `lib/data.ts`
+- [x] 4,152 Paris and 1,229 Lyon customers, 28,580 machines, 190 stops
 - [ ] An event posted on a phone with `?demo=stage` shows on the computer within 3 s
-- [ ] `npm run check` passes
+- [x] `npm run check` passes
