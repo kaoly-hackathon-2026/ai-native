@@ -46,13 +46,18 @@ export function Film({ visits, roads, facts }: { visits: ReplayVisit[]; roads: R
       return;
     }
     const query = window.matchMedia("(min-width: 1020px)");
-    const tell = () => setWide(query.matches);
+    const tell = () => setWide(window.innerWidth >= 1020);
     tell();
     query.addEventListener("change", tell);
+    window.addEventListener("resize", tell);
     // Nothing waits for a click: the film starts by itself.
-    const start = setTimeout(() => setPlaying(true), 600);
+    const start = setTimeout(() => {
+      tell();
+      setPlaying(true);
+    }, 600);
     return () => {
       query.removeEventListener("change", tell);
+      window.removeEventListener("resize", tell);
       clearTimeout(start);
     };
   }, [setPlaying]);
