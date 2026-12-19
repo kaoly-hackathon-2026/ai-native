@@ -15,7 +15,7 @@ import { useLiveEvents } from "@/lib/use-live-events";
 import { REPORT_ANCHOR, ReportFlow } from "./ReportFlow";
 import { Scanner } from "./Scanner";
 import { TECHNICIAN_KEY } from "./technician-key";
-import type { PartPlace, StopView } from "./views";
+import { stopsLeft, type PartPlace, type StopView } from "./views";
 
 function PartToBring({ part }: { part: PartPlace }) {
   const { language, t } = useLanguage();
@@ -156,13 +156,14 @@ export function RouteScreen({ technicianId, firstName, date, stops }: { technici
   const [scanning, setScanning] = useState(false);
   /** Changes on "Next stop", so that the report form starts afresh. */
   const [round, setRound] = useState(0);
+  /** The stop whose report is confirmed, kept on screen until the technician moves on. */
+  const [reporting, setReporting] = useState<string | null>(null);
 
   useEffect(() => localStorage.setItem(TECHNICIAN_KEY, technicianId), [technicianId]);
 
   const reported = new Set(events.flatMap((event) => (event.kind === "reported" ? [event.stopId] : [])));
   const officeAnswer = new Map(events.flatMap((event) => (event.kind === "trip_checked" ? [[event.stopId, event.answer] as const] : [])));
-  const left = stops.filter((stop) => !reported.has(stop.id));
-  const [current, ...later] = left;
+  const [current, ...later] = stopsLeft(stops, reported, reporting);
   const [next, ...rest] = later;
 
   return (
@@ -194,9 +195,11 @@ export function RouteScreen({ technicianId, firstName, date, stops }: { technici
                   author={firstName}
                   suggestion={current.suggestion}
                   send={send}
-                  onDone={() => {
+                  onConfirm={() => setReporting(current.id)}
+                  onDone={async () => {
+                    await refresh();
+                    setReporting(null);
                     setRound((n) => n + 1);
-                    void refresh();
                     window.scrollTo({ top: 0 });
                   }}
                 />

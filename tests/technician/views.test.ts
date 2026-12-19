@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { customerMachineView, stopView, technicianMachineView } from "@/components/technician/build";
+import { stopsLeft } from "@/components/technician/views";
 import { TODAY } from "@/lib/clock";
 import { getStop, getMachine, stopsOn } from "@/lib/data";
 
@@ -17,6 +18,15 @@ describe("technician screens", () => {
   it("lists the day's stops of the two demo technicians", () => {
     expect(stopsOn(TODAY, "E097").map((s) => s.id)).toContain("PLAN-2026-0012");
     expect(stopsOn(TODAY, "E085").map((s) => s.id)).toContain("PLAN-2026-0064");
+  });
+
+  it("keeps the stop on screen after its report is saved, until the technician moves on", () => {
+    const stops = [{ id: "a" }, { id: "b" }, { id: "c" }];
+    const ids = (reported: string[], reporting: string | null) => stopsLeft(stops, new Set(reported), reporting).map((s) => s.id);
+    expect(ids(["a"], "a")).toEqual(["a", "b", "c"]);
+    expect(ids(["a"], null)).toEqual(["b", "c"]);
+    expect(ids(["a", "b", "c"], "c")).toEqual(["c"]);
+    expect(ids(["a", "b", "c"], null)).toEqual([]);
   });
 
   it("gives the customer no price, history or internal code", () => {
