@@ -1,28 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
 import { Notice } from "@/components/ui/Notice";
-import type { ProofCheck, ProofResult } from "@/lib/proof/run";
+import { Snowflake } from "@/components/ui/Snowflake";
+import { Tag } from "@/components/ui/Tag";
+import type { ProofResult } from "@/lib/proof/run";
+import { Checks } from "./Checks";
+import { Invoices } from "./Invoices";
 
-const GROUPS: { group: ProofCheck["group"]; title: string }[] = [
-  { group: "invoices", title: "Brévane's real invoices" },
-  { group: "reference", title: "Reference cases" },
-  { group: "data", title: "Traps in the data" },
-];
+const time = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Europe/Paris" });
 
-const GAP_TEXT: Record<string, string> = {
-  "contract ignored": "Billed as if there were no contract",
-  "machine unknown": "Machine not named on the report",
-  "labour forgotten": "Labour left off the invoice",
-  "part missing from the parts log": "Part on the invoice, not in the parts log",
-};
-
-const time = (iso: string) =>
-  new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Europe/Paris" });
-
-/** Runs the checks on the server when asked, and shows exactly what came back. */
-export function ProofRun() {
+/** Runs the checks on the server when asked, and shows exactly what came back: the count first, then every line behind it. */
+export function ProofRun({ children }: { children: ReactNode }) {
   const [result, setResult] = useState<ProofResult | null>(null);
   const [running, setRunning] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -41,124 +32,54 @@ export function ProofRun() {
     }
   }
 
-  const passed = result?.checks.filter((c) => c.pass).length ?? 0;
+  const passed = result?.checks.filter((check) => check.pass).length ?? 0;
+  const all = result?.checks.length ?? 0;
+  const allPass = !!result && passed === all;
 
   return (
-    <section className="flex flex-col gap-10">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
-        <Button onClick={run} disabled={running} className="w-full shrink-0 whitespace-nowrap sm:w-auto">
-          {running ? "Running the checks…" : result ? "Run the checks again" : "Run the checks"}
-        </Button>
-        {result && (
-          <p className="text-muted" aria-live="polite">
-            Ran on the server at {time(result.ranAt)}, in {result.ms} ms. {passed} of {result.checks.length} checks pass.
-          </p>
-        )}
-      </div>
+    <section className="flex flex-col gap-14">
+      <div className="grid items-center gap-x-12 gap-y-8 min-[1000px]:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+        <div className="flex max-w-xl flex-col items-start gap-5">
+          {children}
+          <Button onClick={run} disabled={running} className="mt-2 w-full sm:w-auto">
+            <Icon name={result ? "replay" : "play"} />
+            {running ? "Running the checks…" : result ? "Run the checks again" : "Run the checks"}
+          </Button>
+          {failed && <Notice>The checks could not run right now. Try again.</Notice>}
+        </div>
 
-      {failed && <Notice>The checks could not run right now. Try again.</Notice>}
+        <div aria-live="polite" className="grid min-h-48 place-items-center min-[1000px]:min-h-80">
+          {result && !running ? (
+            <div data-sound-on-show={allPass ? "success" : undefined} className="card @container flex w-full animate-pop flex-col gap-4 p-6 shadow-float sm:p-9">
+              <Tag tone={allPass ? "kept" : "lost"} icon={allPass ? "check" : "alert"} className="self-start">
+                {allPass ? "Every check passes" : `${all - passed} of ${all} checks fail`}
+              </Tag>
+              <p className="flex flex-col gap-2">
+                <span className={`figure text-[24cqw] whitespace-nowrap ${allPass ? "text-kept" : "text-lost"}`}>
+                  {passed} of {all}
+                </span>
+                <span className="text-lg font-medium">checks pass</span>
+              </p>
+              <p className="text-sm text-muted">
+                Ran on the server at {time(result.ranAt)}, in {result.ms} ms.
+              </p>
+            </div>
+          ) : (
+            <span role={running ? "status" : undefined} className="relative grid size-40 place-items-center">
+              <span aria-hidden className="dots absolute -inset-10" />
+              <Snowflake size={104} lit turn={running} />
+              {running && <span className="sr-only">Running the checks…</span>}
+            </span>
+          )}
+        </div>
+      </div>
 
       {result && (
         <>
-          <div className="flex flex-col gap-4">
-            <p className="text-3xl font-medium tracking-tight sm:text-4xl">
-              Paris: {result.invoices.paris.matched} of {result.invoices.paris.total} real invoices reproduced to the euro.
-            </p>
-            {result.invoices.lyonContractIgnored > 0 && (
-              <p className="max-w-3xl text-lg">
-                {result.invoices.lyonContractIgnored} Lyon invoices charged contract customers for what their contract includes. The engine is right: that is money
-                to give back, not an error of ours.
-              </p>
-            )}
-          </div>
-
-          <InvoiceTable result={result} />
-
-          {GROUPS.map(({ group, title }) => (
-            <div key={group} className="flex flex-col gap-3">
-              <h2 className="text-xl font-medium tracking-tight">{title}</h2>
-              <ul className="border-t border-line">
-                {result.checks.filter((c) => c.group === group).map((check) => (
-                  <CheckLine key={check.title} check={check} />
-                ))}
-              </ul>
-            </div>
-          ))}
+          <Invoices invoices={result.invoices} />
+          <Checks checks={result.checks} />
         </>
       )}
     </section>
-  );
-}
-
-function CheckLine({ check }: { check: ProofCheck }) {
-  return (
-    <li className="grid gap-x-6 gap-y-1 border-b border-line py-4 md:grid-cols-[1fr_auto]">
-      <div className="flex flex-col gap-1">
-        <p className="font-medium">{check.title}</p>
-        <p className="text-muted">
-          Expected {check.expected}. Got {check.obtained}.
-        </p>
-        <p className="text-sm text-muted">
-          Read from {check.source} · {check.ms} ms
-        </p>
-      </div>
-      <p className={`font-medium md:text-right ${check.pass ? "text-ink" : "text-alert"}`}>{check.pass ? "Pass" : "Fail"}</p>
-    </li>
-  );
-}
-
-function InvoiceTable({ result }: { result: ProofResult }) {
-  const { rows, gaps, overbilled, underbilled } = result.invoices;
-  return (
-    <div className="grid gap-10 lg:grid-cols-2">
-      <div className="flex flex-col gap-3">
-        <h2 className="text-xl font-medium tracking-tight">Within €1 of Brévane&apos;s invoice</h2>
-        <table className="w-full text-left">
-          <thead className="text-muted">
-            <tr className="border-b border-line">
-              <th className="py-2 font-normal">Branch</th>
-              <th className="py-2 font-normal">Contract</th>
-              <th className="py-2 text-right font-normal">Reproduced</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={`${row.branch} ${row.plan}`} className="border-b border-line">
-                <td className="py-2">{row.branch}</td>
-                <td className="py-2">{row.plan}</td>
-                <td className="py-2 text-right tabular-nums">
-                  {row.matched} of {row.total}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <div className="flex flex-col gap-3">
-        <h2 className="text-xl font-medium tracking-tight">Why the others differ</h2>
-        <table className="w-full text-left">
-          <thead className="text-muted">
-            <tr className="border-b border-line">
-              <th className="py-2 font-normal">Reason</th>
-              <th className="py-2 pl-4 text-right font-normal">Paris</th>
-              <th className="py-2 pl-4 text-right font-normal">Lyon</th>
-            </tr>
-          </thead>
-          <tbody>
-            {gaps.map((g) => (
-              <tr key={g.gap} className="border-b border-line">
-                <td className="py-2">{GAP_TEXT[g.gap] ?? g.gap}</td>
-                <td className="py-2 pl-4 text-right tabular-nums">{g.paris}</td>
-                <td className="py-2 pl-4 text-right tabular-nums">{g.lyon}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <p className="text-muted">
-          Where the machine is known, Brévane billed €{overbilled.toLocaleString("en-GB")} more than its own rules allow, and €{underbilled.toLocaleString("en-GB")} less.
-          When a report does not name the machine, the engine applies the contract in the customer&apos;s favour and asks a person.
-        </p>
-      </div>
-    </div>
   );
 }

@@ -10,6 +10,8 @@ const mimeType = () => ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].fin
 /** Records the microphone between two taps. */
 export function useRecorder() {
   const [state, setState] = useState<RecorderState>("idle");
+  /** The open microphone, while recording: the screen reads its loudness. */
+  const [stream, setStream] = useState<MediaStream | null>(null);
   const recorder = useRef<MediaRecorder | null>(null);
   const finished = useRef<(audio: Blob) => void>(() => {});
 
@@ -31,6 +33,7 @@ export function useRecorder() {
     };
     media.start();
     recorder.current = media;
+    setStream(stream);
     setState("recording");
   }, []);
 
@@ -40,10 +43,11 @@ export function useRecorder() {
         finished.current = resolve;
         recorder.current?.stop();
         recorder.current = null;
+        setStream(null);
         setState("idle");
       }),
     [],
   );
 
-  return { state, start, stop };
+  return { state, stream, start, stop };
 }
