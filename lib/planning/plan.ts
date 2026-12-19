@@ -13,6 +13,8 @@ export interface PlanningContext {
   technicians: Record<string, Pick<Technician, "id" | "firstName" | "lastName" | "branch" | "skill">>;
   /** Units in each branch's warehouse, for the parts that visits are waiting for. */
   warehouse: Record<string, { Paris: number; Lyon: number }>;
+  /** Units each van holds above its kit target, by part then technician, for the parts that visits are waiting for. */
+  vanSpare: Record<string, Record<string, number>>;
   partNames: Record<string, string>;
 }
 

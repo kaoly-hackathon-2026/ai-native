@@ -167,6 +167,12 @@ for r in read_export("stock/stock_vehicules.csv").itertuples():
     if float(r.quantite) > 0:
         vans.setdefault(r.technicien, {})[r.ref] = float(r.quantite)
 write("vans.json", vans)
+# What a van holds above its kit target: the only units a colleague may give without breaking their kit (scripts/hidden_findings.py).
+spare = {}
+for r in read_export("stock/stock_vehicules.csv").itertuples():
+    if int(r.quantite) > int(r.quantite_cible_kit):
+        spare.setdefault(r.technicien, {})[r.ref] = int(r.quantite) - int(r.quantite_cible_kit)
+write("van-spare.json", spare)
 
 # ---------- Stops ----------
 write("stops.json", [dict(id=r.planif_id, date=r.date_prevue, slot=r.creneau_prevu, branch=BRANCH[r.agence], customerId=r.client_ref, machineId=r.equipement_id, type=VISIT[r.type],
