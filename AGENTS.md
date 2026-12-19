@@ -126,7 +126,7 @@ Full rules: [`CONTRIBUTING.md`](CONTRIBUTING.md). In short:
 
 | Path | Content |
 |---|---|
-| `docs/work-packages/` | **What to build, package by package, and the shared contract** |
+| `docs/work-packages/` | **What to build, package by package, and the shared contract.** The interface's last pass starts at [`final-look.md`](docs/work-packages/final-look.md) |
 | `docs/key-figures.md` | Every figure we may quote, ranked |
 | `docs/product-spec.md`, `docs/architecture.md` | What we build and why |
 | `docs/pitch-and-video.md` | Pitch, video and jury questions |
