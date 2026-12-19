@@ -10,27 +10,43 @@ pl = read_export("interventions/interventions_planifiees.csv")
 st = read_export("stock/stock_magasins.csv").set_index("ref")[["stock_gennevilliers", "stock_venissieux"]].astype(int)
 cp = pd.concat([read_export("crm/clients_idf_sellsy.csv").set_index("id_client").code_postal, read_export("crm/clients_lyon_ebp.csv", True).set_index("Code").CP])
 
-title("1. Visits 'waiting for a part' while the part is in the warehouse")
+title("1. Visits 'waiting for a part' while the part is already in the company")
+# Three places, in this order: the visit's branch warehouse, the other branch's, then another technician's van of the same branch.
+# A van only gives what it holds above its kit target, so no kit is broken; the van with the most spare goes first.
 # Return visits already scheduled (part received) are served first, then P1, P2, P3. One unit is used once.
+site = read_export("rh/salaries.csv").set_index("matricule").site
+vs = read_export("stock/stock_vehicules.csv")
+vs["spare"] = (vs.quantite.astype(int) - vs.quantite_cible_kit.astype(int)).clip(lower=0)
+vs = vs[vs.spare > 0].assign(agence=lambda d: d.technicien.map(site))
+WAREHOUSES = {"Gennevilliers": "stock_gennevilliers", "Vénissieux": "stock_venissieux"}
+
+
+def take(r, depot, vans):
+    """Use one unit of the visit's part from the first place holding one; return 0, 1, 2 for the place, None if nowhere."""
+    o = list(WAREHOUSES.values())
+    for k, s in enumerate(o if r.agence == "Gennevilliers" else o[::-1]):
+        if r.piece_attendue in depot.index and depot.loc[r.piece_attendue, s] > 0:
+            depot.loc[r.piece_attendue, s] -= 1
+            return k
+    v = vans[(vans.ref == r.piece_attendue) & vans.agence.eq(r.agence) & vans.technicien.ne(r.technicien) & (vans.spare > 0)]
+    if len(v):
+        vans.loc[v.sort_values(["spare", "technicien"], ascending=[False, True]).index[0], "spare"] -= 1
+        return 2
+    return None
+
+
 for reserve in (False, True):
-    reste = st.copy()
+    depot, vans = st.copy(), vs.copy()
     if reserve:
         for _, r in pl[pl.type.eq("revisite") & pl.statut.eq("planifiee")].iterrows():
-            if r.piece_attendue in reste.index:
-                o = ["stock_gennevilliers", "stock_venissieux"]
-                for s in (o if r.agence == "Gennevilliers" else o[::-1]):
-                    if reste.loc[r.piece_attendue, s] > 0:
-                        reste.loc[r.piece_attendue, s] -= 1
-                        break
-    w = pl[pl.statut.eq("en_attente_piece")].sort_values(["priorite", "date_prevue"]); ici = ailleurs = p1 = 0
-    for _, r in w.iterrows():
-        o = ["stock_gennevilliers", "stock_venissieux"]
-        for k, s in enumerate(o if r.agence == "Gennevilliers" else o[::-1]):
-            if r.piece_attendue in reste.index and reste.loc[r.piece_attendue, s] > 0:
-                reste.loc[r.piece_attendue, s] -= 1
-                ici += k == 0; ailleurs += k == 1; p1 += r.priorite == "P1"
-                break
-    print("After reserving for scheduled returns" if reserve else "Raw stock", f": {ici+ailleurs} / {len(w)} (same branch {ici}, other branch {ailleurs}, of which P1 {p1})")
+            take(r, depot, vans)
+    w = pl[pl.statut.eq("en_attente_piece")].sort_values(["priorite", "date_prevue"])
+    got = [(take(r, depot, vans), r.priorite) for _, r in w.iterrows()]
+    n = [sum(k == i for k, _ in got) for i in range(3)]; p1 = [sum(k == i and p == "P1" for k, p in got) for i in range(3)]
+    assert (vans.spare >= 0).all()
+    print("After reserving for scheduled returns" if reserve else "Raw stock",
+          f": {sum(n)} / {len(w)} (same branch {n[0]}, other branch {n[1]}, another van {n[2]}, nowhere {len(w) - sum(n)});",
+          f"P1 {sum(p1)} / {(w.priorite == 'P1').sum()} (same branch {p1[0]}, other branch {p1[1]}, another van {p1[2]})")
 
 title("2. Vans crossing paths")
 pl["cp"] = pl.client_ref.map(cp)

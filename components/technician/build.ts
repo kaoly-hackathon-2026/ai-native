@@ -116,6 +116,7 @@ export function stopView(stop: Stop): StopView {
     address,
     directionsUrl: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`,
     machine: machine ? machineView(machine) : null,
+    machineId: machine?.id ?? null,
     customerWords: customerWords(stop),
     customerWordsInEnglish: null,
     partToBring: part,

@@ -3,77 +3,7 @@ import type { Branch } from "@/lib/types";
 /** Minutes since midnight: the clock shown on screen. */
 export const OPENS = 8 * 60;
 export const CLOSES = 18 * 60;
-/** Minutes of the day per second of film, between two moments. */
-const PACE = 28;
-/** Seconds on the opening caption, before the clock starts. */
-const OPENING = 3.5;
-/** Seconds on the day's total, half of them on each version of the day. */
-const CLOSING = 9;
-
-export type Version = "happened" | "coldflow";
 export type Point = [lon: number, lat: number];
-
-export interface Caption {
-  title: string;
-  text: string;
-}
-
-/** A real visit the film slows down on. */
-export interface Moment extends Record<Version, Caption> {
-  visitId: string;
-  branch: Branch;
-  at: number;
-  /** Seconds the clock stands still. */
-  hold: number;
-  /** Seconds before the film shows the same visit with coldflow.ai. */
-  turnsAfter?: number;
-}
-
-export interface Film {
-  length: number;
-  minuteAt: (second: number) => number;
-  secondAt: (minute: number) => number;
-  /** The version the film shows by itself. A visitor's own choice wins. */
-  versionAt: (second: number) => Version;
-}
-
-export function makeFilm(moments: Moment[]): Film {
-  let second = OPENING;
-  let minute = OPENS;
-  const stops = moments.map((m) => {
-    second += (m.at - minute) / PACE;
-    minute = m.at;
-    const from = second;
-    second += m.hold;
-    return { from, to: second, moment: m };
-  });
-  const end = second + (CLOSES - minute) / PACE;
-
-  return {
-    length: end + CLOSING,
-    minuteAt(s) {
-      const held = stops.find((stop) => s >= stop.from && s <= stop.to);
-      if (held) return held.moment.at;
-      let clock = OPENS + Math.max(s - OPENING, 0) * PACE;
-      for (const stop of stops) clock -= Math.min(Math.max(s - stop.from, 0), stop.to - stop.from) * PACE;
-      return Math.min(clock, CLOSES);
-    },
-    secondAt(m) {
-      if (m <= OPENS) return 0;
-      const onMoment = stops.find((stop) => stop.moment.at === m);
-      if (onMoment) return onMoment.from;
-      const held = stops.filter((stop) => stop.moment.at < m).reduce((sum, stop) => sum + stop.moment.hold, 0);
-      return OPENING + (m - OPENS) / PACE + held;
-    },
-    versionAt(s) {
-      if (s >= end + CLOSING / 2) return "coldflow";
-      return stops.some(({ from, to, moment }) => moment.turnsAfter !== undefined && s >= from + moment.turnsAfter && s < to) ? "coldflow" : "happened";
-    },
-  };
-}
-
-/** The caption on screen: the last moment reached. Null before the first one. */
-export const momentAt = (moments: Moment[], minute: number) => moments.findLast((m) => m.at <= minute) ?? null;
 
 export const clockText = (minute: number) => `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(Math.floor(minute % 60)).padStart(2, "0")}`;
 
