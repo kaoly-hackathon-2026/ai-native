@@ -12,6 +12,8 @@ export interface PartPlace {
   warehouse: number;
   otherBranch: number;
   otherBranchName: string;
+  /** Replaced today, the manufacturer would pay it back. Only known for parts of a scanned machine. */
+  underWarranty?: boolean;
   /** The dispatcher noted that this part arrived for this very job: it waits at the warehouse, outside the stock count. */
   arrivedForThisJob?: boolean;
 }
@@ -55,8 +57,15 @@ export interface PastVisitView {
   parts: Words[];
 }
 
+/** The manufacturer's parts warranty on this machine today, from the engine (package B). */
+export type MachineWarranty =
+  | { status: "running"; manufacturer: string; endsOn: string }
+  | { status: "ended"; manufacturer: string; endsOn: string }
+  | { status: "unknown"; manufacturer: string; reason: "no_installation_date" | "not_in_memo" };
+
 export interface TechnicianMachineView {
   contract: Words;
+  warranty: MachineWarranty;
   history: PastVisitView[];
   /** Earlier parts fitted on this machine and where they are today, to know what to bring. */
   usualParts: PartPlace[];

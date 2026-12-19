@@ -1,8 +1,10 @@
 import "server-only";
 import { TODAY } from "@/lib/clock";
-import { allStops, contractsOfCustomer, getContract, getCustomer, getMachine, getPart, vanStock, visitsOfCustomer, visitsOfMachine } from "@/lib/data";
+import { CONSUMABLE_FAMILIES } from "@/lib/engine/rules";
+import { checkWarranty } from "@/lib/engine/warranty";
+import { allParts, allStops, contractsOfCustomer, getContract, getCustomer, getMachine, getPart, vanStock, visitsOfCustomer, visitsOfMachine } from "@/lib/data";
 import type { Branch, Machine, Outcome, Stop, VisitType } from "@/lib/types";
-import type { CustomerMachineView, MachineView, PartPlace, StopView, TechnicianMachineView, Words } from "./views";
+import type { CustomerMachineView, MachineView, MachineWarranty, PartPlace, StopView, TechnicianMachineView, Words } from "./views";
 
 const REASON: Record<VisitType, Words> = {
   breakdown: { en: "Breakdown", fr: "Panne" },
@@ -128,6 +130,20 @@ function contractWords(machine: Machine): Words {
   return { en: "No contract", fr: "Sans contrat" };
 }
 
+/**
+ * The machine's parts warranty today. The engine judges one part at a time, so it is asked about a part of the
+ * machine's own brand that is not a consumable: the answer then only depends on the machine.
+ */
+function machineWarranty(machine: Machine): MachineWarranty {
+  const manufacturer = machine.brand;
+  const sample = allParts().find((part) => part.brand === manufacturer && !CONSUMABLE_FAMILIES.has(part.family));
+  if (!sample) return { status: "unknown", manufacturer, reason: "not_in_memo" };
+  const warranty = checkWarranty({ machine, part: sample, date: TODAY });
+  if (warranty.eligible && warranty.endsOn) return { status: "running", manufacturer, endsOn: warranty.endsOn };
+  if (warranty.endsOn) return { status: "ended", manufacturer, endsOn: warranty.endsOn };
+  return { status: "unknown", manufacturer, reason: machine.installedOn ? "not_in_memo" : "no_installation_date" };
+}
+
 /** What the technician sees after scanning: history, contract, parts. Asked for only once the technician view is chosen. */
 export function technicianMachineView(machine: Machine, technicianId: string | null): TechnicianMachineView {
   const branch = getCustomer(machine.customerId)?.branch ?? "Paris";
@@ -135,6 +151,7 @@ export function technicianMachineView(machine: Machine, technicianId: string | n
   const refs = [...new Set(history.flatMap((visit) => visit.parts))];
   return {
     contract: contractWords(machine),
+    warranty: machineWarranty(machine),
     history: history.slice(0, 6).map((visit) => ({
       date: visit.date,
       reason: REASON[visit.type],
@@ -145,6 +162,10 @@ export function technicianMachineView(machine: Machine, technicianId: string | n
         return part ? [{ en: part.name, fr: part.frenchName }] : [];
       }),
     })),
-    usualParts: refs.slice(0, 3).flatMap((ref) => partPlace(ref, branch, technicianId) ?? []),
+    usualParts: refs.slice(0, 3).flatMap((ref) => {
+      const part = getPart(ref);
+      const place = partPlace(ref, branch, technicianId);
+      return part && place ? [{ ...place, underWarranty: checkWarranty({ machine, part, date: TODAY }).eligible }] : [];
+    }),
   };
 }

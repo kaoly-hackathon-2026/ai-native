@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { longDate, slotText } from "@/lib/format";
 import { useLanguage } from "@/lib/use-language";
 import { TECHNICIAN_KEY } from "./technician-key";
-import type { CustomerMachineView, PartPlace, TechnicianMachineView } from "./views";
+import type { CustomerMachineView, MachineWarranty, PartPlace, TechnicianMachineView } from "./views";
 
 type Viewer = "customer" | "technician";
 
@@ -20,6 +20,21 @@ function partWhere(part: PartPlace, t: (en: string, fr: string) => string) {
   if (part.warehouse > 0) return t(`${part.warehouse} at the warehouse`, `${part.warehouse} au dépôt`);
   if (part.otherBranch > 0) return t(`${part.otherBranch} in ${part.otherBranchName}`, `${part.otherBranch} à ${part.otherBranchName}`);
   return t("Out of stock", "En rupture");
+}
+
+/** "27 June 2025": a warranty end can be years away, so the year is always shown. */
+const dayWithYear = (date: string, language: "en" | "fr") =>
+  new Intl.DateTimeFormat(language === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(date));
+
+function warrantyText(warranty: MachineWarranty, language: "en" | "fr", t: (en: string, fr: string) => string) {
+  const { manufacturer } = warranty;
+  if (warranty.status === "running")
+    return t(`Parts under ${manufacturer} warranty until ${dayWithYear(warranty.endsOn, language)}`, `Pièces sous garantie ${manufacturer} jusqu'au ${dayWithYear(warranty.endsOn, language)}`);
+  if (warranty.status === "ended")
+    return t(`${manufacturer} warranty ended on ${dayWithYear(warranty.endsOn, language)}`, `Garantie ${manufacturer} terminée le ${dayWithYear(warranty.endsOn, language)}`);
+  if (warranty.reason === "no_installation_date")
+    return t("No installation date: the warranty cannot be checked", "Pas de date d'installation : la garantie ne peut pas être vérifiée");
+  return t(`No ${manufacturer} warranty on record`, `Aucune garantie ${manufacturer} connue`);
 }
 
 function TechnicianDetails({ token, technicianId }: { token: string; technicianId: string | null }) {
@@ -58,14 +73,20 @@ function TechnicianDetails({ token, technicianId }: { token: string; technicianI
 
   return (
     <div className="flex flex-col gap-8">
-      <p className="text-xl">{details.contract[language]}</p>
+      <div className="flex flex-col gap-1">
+        <p className="text-xl">{details.contract[language]}</p>
+        <p className="text-lg text-muted">{warrantyText(details.warranty, language, t)}</p>
+      </div>
       {details.usualParts.length > 0 && (
         <section>
           <h2 className="text-base text-muted">{t("Parts already fitted on it", "Pièces déjà posées dessus")}</h2>
           <ul>
             {details.usualParts.map((part) => (
               <li key={part.name.en} className="flex items-baseline justify-between gap-4 border-b border-line py-3 last:border-b-0">
-                <span>{part.name[language]}</span>
+                <span>
+                  {part.name[language]}
+                  {part.underWarranty && <span className="block text-base text-muted">{t("Under warranty if replaced today", "Sous garantie si remplacée aujourd'hui")}</span>}
+                </span>
                 <span className="text-muted">{partWhere(part, t)}</span>
               </li>
             ))}
