@@ -19,6 +19,52 @@ import { Scanner } from "./Scanner";
 import { TECHNICIAN_KEY } from "./technician-key";
 import { stopsLeft, type StopView } from "./views";
 
+/** Starts the day over: takes back this technician's reports for today, after a second tap. */
+function StartOver({ technicianId, onDone }: { technicianId: string; onDone: () => Promise<void> }) {
+  const { t } = useLanguage();
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  const startOver = async () => {
+    setBusy(true);
+    setFailed(false);
+    try {
+      const response = await fetch(`/api/state?technician=${encodeURIComponent(technicianId)}`, { method: "DELETE" });
+      if (!response.ok) throw new Error();
+      await onDone();
+      setAsking(false);
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!asking)
+    return (
+      <Button look="quiet" className="self-center" onClick={() => setAsking(true)}>
+        <Icon name="rotate" size={20} />
+        {t("Start the day over", "Recommencer la journée")}
+      </Button>
+    );
+  return (
+    <div className="card flex flex-col items-center gap-4 px-5 py-5 text-center">
+      <p className="text-lg text-pretty">{t("Erase today's reports and start from the first stop?", "Effacer les rapports du jour et repartir du premier arrêt ?")}</p>
+      {failed && <Notice>{t("That did not work. Try again.", "Cela n'a pas marché. Réessayez.")}</Notice>}
+      <div className="flex flex-wrap justify-center gap-3">
+        <Button look="secondary" onClick={() => setAsking(false)} disabled={busy}>
+          {t("Cancel", "Annuler")}
+        </Button>
+        <Button onClick={startOver} disabled={busy}>
+          <Icon name="rotate" size={22} />
+          {t("Start over", "Recommencer")}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 /** How far the stop after the one in focus tucks under it, like the next card of a pile. */
 const TUCK = "2.5rem";
 
@@ -194,6 +240,20 @@ export function RouteScreen({ technicianId, firstName, date, stops }: { technici
               </li>
             )}
           </ol>
+          {stops.some((stop) => reported.has(stop.id)) && !reporting && (
+            <StartOver
+              technicianId={technicianId}
+              onDone={async () => {
+                await refresh();
+                setHeld(null);
+                setOpened(null);
+                setShowReport(false);
+                setChosen(null);
+                setRound((n) => n + 1);
+                window.scrollTo({ top: 0 });
+              }}
+            />
+          )}
         </main>
       </div>
 
