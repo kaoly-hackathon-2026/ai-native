@@ -37,7 +37,7 @@ const config: NextConfig = {
   // The app used to live at /app and the film at /: old links, the video and the README keep working.
   redirects: async () => [
     { source: "/app", destination: "/", permanent: false },
-    { source: "/video", destination: "https://www.youtube.com/watch?v=FLPnJmDIgxM", permanent: false },
+    { source: "/video", destination: "https://youtu.be/7Jbq2YV42cU", permanent: false },
   ],
   headers: async () => [
     { source: "/:path*", headers: securityHeaders },
