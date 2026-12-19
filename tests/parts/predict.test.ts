@@ -34,7 +34,8 @@ describe("part prediction", () => {
 
   it("says where a part is, nearest first", () => {
     const part = getPart("COMP-POL-100")!;
-    expect(whereIs(part.ref, "Paris")).toMatchObject({ place: "warehouse", inWarehouse: part.stockParis, inOtherBranch: part.stockLyon });
+    expect(whereIs(part.ref, "Paris")).toMatchObject({ inWarehouse: part.stockParis, inOtherBranch: part.stockLyon });
+    expect(whereIs(part.ref, "Paris", "nobody")).toMatchObject({ inVan: 0, place: part.stockParis > 0 ? "warehouse" : part.stockLyon > 0 ? "other_branch" : "to_order" });
     expect(whereIs("NOPE", "Paris")).toBeNull();
   });
 });
