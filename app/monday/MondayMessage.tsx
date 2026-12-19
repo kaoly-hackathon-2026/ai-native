@@ -224,7 +224,7 @@ export function MondayMessage({
           </div>
           {error && (
             <Notice>
-              Live updates paused: {error}. They resume by themselves.
+              Live updates paused: {error} They resume by themselves.
             </Notice>
           )}
 

@@ -8,6 +8,7 @@ import "./globals.css";
 const geist = localFont({ src: "../public/brand/geist.woff2", weight: "100 900", variable: "--font-geist" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://coldflow.murte.dev"),
   title: "coldflow.ai",
   description: "Every repair, all the way to the invoice.",
 };

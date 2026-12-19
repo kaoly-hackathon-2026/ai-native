@@ -1,5 +1,6 @@
 "use client";
 
+import type { Material } from "three";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { Snowflake } from "@/components/ui/Snowflake";
@@ -87,7 +88,8 @@ export function MachineViewer({ type, facts, hint, loadingText }: { type: string
           pen.fillStyle = fade;
           pen.fillRect(0, 0, 128, 128);
         }
-        const floor = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shade), transparent: true, depthWrite: false }));
+        const shadow = new THREE.CanvasTexture(shade);
+        const floor = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: shadow, transparent: true, depthWrite: false }));
         floor.rotation.x = -Math.PI / 2;
         floor.position.y = -size.y / 2 - 0.002;
         floor.scale.set(size.x * 2 + 0.5, size.z * 2 + 0.5, 1);
@@ -133,6 +135,7 @@ export function MachineViewer({ type, facts, hint, loadingText }: { type: string
         let frame = 0;
         let before = performance.now();
         const point = new THREE.Vector3();
+        const seenFrom = new THREE.Vector3();
         const centre = new THREE.Vector3();
 
         const draw = () => {
@@ -147,7 +150,7 @@ export function MachineViewer({ type, facts, hint, loadingText }: { type: string
             if (!line || !at) return;
             point.copy(model.anchors[fact.anchor]);
             model.group.localToWorld(point);
-            const depth = point.clone().applyMatrix4(camera.matrixWorldInverse).z;
+            const depth = seenFrom.copy(point).applyMatrix4(camera.matrixWorldInverse).z;
             point.project(camera);
             const x = (point.x * 0.5 + 0.5) * width;
             const y = (-point.y * 0.5 + 0.5) * height;
@@ -168,11 +171,16 @@ export function MachineViewer({ type, facts, hint, loadingText }: { type: string
           });
         };
 
-        const tick = (now: number) => {
+        const wake = () => {
+          if (frame || !visible) return;
+          before = performance.now();
           frame = requestAnimationFrame(tick);
+        };
+        const tick = (now: number) => {
+          // Nothing runs while the machine is out of sight.
+          frame = visible ? requestAnimationFrame(tick) : 0;
           const step = Math.min((now - before) / 1000, 0.05);
           before = now;
-          if (!visible) return;
           if (entered < 1) {
             entered = Math.min(entered + step / 1.3, 1);
             const eased = 1 - (1 - entered) ** 4;
@@ -181,7 +189,8 @@ export function MachineViewer({ type, facts, hint, loadingText }: { type: string
           } else if (!dragging) {
             if (Math.abs(spin) > 0.02) {
               yaw += spin * step;
-              spin *= 0.94;
+              // The same glide at 60 or 120 images a second.
+              spin *= 0.94 ** (step * 60);
               dirty = true;
             } else if (!calm && now - idleSince > 2200) {
               // Slow in front, quicker when it shows its back: the facts stay readable most of the time.
@@ -198,6 +207,7 @@ export function MachineViewer({ type, facts, hint, loadingText }: { type: string
 
         let lastX = 0;
         let lastY = 0;
+        let movedAt = 0;
         const down = (event: PointerEvent) => {
           dragging = true;
           [lastX, lastY] = [event.clientX, event.clientY];
@@ -213,6 +223,7 @@ export function MachineViewer({ type, facts, hint, loadingText }: { type: string
           [lastX, lastY] = [event.clientX, event.clientY];
           yaw += dx * 0.009;
           spin = dx * 0.5;
+          movedAt = performance.now();
           if (event.pointerType === "mouse") {
             pitch = Math.min(Math.max(pitch + dy * 0.005, PITCH.min), PITCH.max);
             aim();
@@ -222,6 +233,8 @@ export function MachineViewer({ type, facts, hint, loadingText }: { type: string
         const up = () => {
           dragging = false;
           idleSince = performance.now();
+          // Held still before letting go: it stays where the finger left it.
+          if (idleSince - movedAt > 80) spin = 0;
         };
         const keys = (event: KeyboardEvent) => {
           if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
@@ -248,6 +261,7 @@ export function MachineViewer({ type, facts, hint, loadingText }: { type: string
         const watch = new IntersectionObserver(([entry]) => {
           visible = entry?.isIntersecting ?? true;
           dirty = true;
+          wake();
         });
         watch.observe(box);
         measure();
@@ -273,7 +287,7 @@ export function MachineViewer({ type, facts, hint, loadingText }: { type: string
         tryOrder([], [0, 1, 2, 3]);
         setCorner({ tech: best[0]!, plate: best[1]!, base: best[2]!, front: best[3]! });
         setMode("live");
-        frame = requestAnimationFrame(tick);
+        wake();
 
         stop = () => {
           cancelAnimationFrame(frame);
@@ -287,9 +301,16 @@ export function MachineViewer({ type, facts, hint, loadingText }: { type: string
           surface.removeEventListener("keydown", keys);
           surface.removeEventListener("webglcontextlost", lost);
           scene.traverse((item) => {
-            if (item instanceof THREE.Mesh) item.geometry.dispose();
+            if (!(item instanceof THREE.Mesh)) return;
+            item.geometry.dispose();
+            (item.material as Material).dispose();
           });
+          shadow.dispose();
           renderer.dispose();
+          // Browsers keep few graphics contexts: give this one back as soon as its canvas has left the page.
+          setTimeout(() => {
+            if (!surface.isConnected) renderer.forceContextLoss();
+          });
         };
         if (gone) stop();
       } catch {

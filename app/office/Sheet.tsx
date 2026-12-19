@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
+import { Notice } from "@/components/ui/Notice";
 import { SignatureImage } from "@/components/ui/SignatureImage";
 import { Tag } from "@/components/ui/Tag";
 import { dayText } from "@/lib/followups/messages";
@@ -22,13 +23,17 @@ export function Sheet({ item, result, number, onDecide, onBack }: { item: Item; 
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(item.type === "draft" ? item.draft.french : "");
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   const line = lineOf(item);
 
   const decide = async (action: Review["action"], edited?: string) => {
     setBusy(true);
+    setFailed(false);
     try {
       await onDecide(action, edited);
       setEditing(false);
+    } catch {
+      setFailed(true);
     } finally {
       setBusy(false);
     }
@@ -117,7 +122,13 @@ export function Sheet({ item, result, number, onDecide, onBack }: { item: Item; 
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 border-t border-line bg-page px-5 py-4 sm:px-8">{actions}</div>
+      {/* On a phone the sheet covers the pile, where the office's other messages are. */}
+      {failed && (
+        <div className="px-5 pb-3 min-[1000px]:hidden">
+          <Notice>This decision was not saved. Check the connection and try again.</Notice>
+        </div>
+      )}
+      <div className="flex flex-wrap items-center gap-2 border-t border-line bg-page px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-8">{actions}</div>
     </article>
   );
 }

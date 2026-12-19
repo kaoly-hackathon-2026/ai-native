@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import { buzz, play, setSound, soundIsOn, watchSound, type Sound } from "@/lib/sound";
+import { buzz, play, prepareSound, setSound, soundIsOn, watchSound, type Sound } from "@/lib/sound";
 import { Icon } from "./Icon";
 
 const PRESSABLE = "button, a[href], summary, select, [role='button'], input[type='range'], input[type='checkbox'], label[for]";
@@ -12,6 +12,13 @@ const PRESSABLE = "button, a[href], summary, select, [role='button'], input[type
  * An element with data-sound-on-show plays its sound when it appears (an error, a result).
  */
 export function Sounds() {
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if ("requestIdleCallback" in window) requestIdleCallback(prepareSound, { timeout: 2000 });
+      else prepareSound();
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, []);
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
       const control = (event.target as Element | null)?.closest?.(PRESSABLE);

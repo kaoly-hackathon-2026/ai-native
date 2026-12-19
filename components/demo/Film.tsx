@@ -210,6 +210,7 @@ export function Film({ visits, roads, facts }: { visits: ReplayVisit[]; roads: R
         places={day.places}
         view={view}
         frame={frame}
+        moving={playing}
         onDrawn={onDrawn}
         onFail={() => setStill(true)}
       />

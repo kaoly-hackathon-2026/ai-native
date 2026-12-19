@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { DrawnVan, Engine, Pins } from "./engine";
 import { pixelOf, type Camera, type Local, type Place, type Point, type SceneFrame, type SceneRoute, type SceneStop, type SceneVan, type SceneView } from "./geo";
 import { IsoStill } from "./IsoStill";
@@ -20,6 +20,8 @@ export interface IsoSceneProps {
   view: SceneView;
   /** Called on each drawn image: what moves. Leave it out for a still scene. */
   frame?: () => SceneFrame;
+  /** False while the film waits: the scene then draws only when something changes. */
+  moving?: boolean;
   /** For a still scene: its routes and vans. */
   routes?: SceneRoute[];
   vans?: SceneVan[];
@@ -42,6 +44,12 @@ const FADE: CSSProperties = {
   WebkitMaskComposite: "source-in",
 };
 
+const NO_PLACES: Place[] = [];
+/** The still picture leaves once the live scene has faded in over it. */
+const FADE_MS = 700;
+/** A browser that takes the graphics card back usually returns it at once; after this, the still picture takes over. */
+const LOST_MS = 1500;
+
 const canDraw = () => {
   if (document.documentElement.classList.contains("lite")) return false;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
@@ -56,7 +64,7 @@ const canDraw = () => {
  * Brévane's day as an architect's model on a table: pale streets, one thick blue route, pucks for customers, vans and their depot.
  * Drawn by three.js from our own data, with no map tile. The SVG still is shown first and stays where WebGL cannot run.
  */
-export function IsoScene({ streets, depots, stops, places = [], view, frame, routes, vans, onPick, onReady, onFail, onDrawn, className = "", style }: IsoSceneProps) {
+export function IsoScene({ streets, depots, stops, places = NO_PLACES, view, frame, moving = Boolean(frame), routes, vans, onPick, onReady, onFail, onDrawn, className = "", style }: IsoSceneProps) {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const bubble = useRef<HTMLDivElement>(null);
@@ -64,11 +72,19 @@ export function IsoScene({ streets, depots, stops, places = [], view, frame, rou
   const engine = useRef<Engine | null>(null);
   const [mode, setMode] = useState<"still" | "loading" | "live">("still");
   const [size, setSize] = useState<[number, number]>([1280, 800]);
+  /** What the still picture shows of a moving scene: its first moment, then the moment the live scene stopped. */
+  const [held, setHeld] = useState(() => frame?.());
+  const [covered, setCovered] = useState(false);
+  useEffect(() => {
+    if (mode !== "live") return;
+    const timer = setTimeout(() => setCovered(true), FADE_MS);
+    return () => clearTimeout(timer);
+  }, [mode]);
 
   // The latest props, read by the engine on every image without re-rendering.
-  const latest = useRef({ frame, routes, vans, view, places, onPick, onReady, onFail, onDrawn });
+  const latest = useRef({ frame, moving, routes, vans, view, places, onPick, onReady, onFail, onDrawn });
   useEffect(() => {
-    latest.current = { frame, routes, vans, view, places, onPick, onReady, onFail, onDrawn };
+    latest.current = { frame, moving, routes, vans, view, places, onPick, onReady, onFail, onDrawn };
     engine.current?.invalidate();
   });
 
@@ -79,7 +95,8 @@ export function IsoScene({ streets, depots, stops, places = [], view, frame, rou
     const element = box.current;
     if (!element) return;
     const measure = () => {
-      setSize([Math.max(element.clientWidth, 1), Math.max(element.clientHeight, 1)]);
+      const [w, h] = [Math.max(element.clientWidth, 1), Math.max(element.clientHeight, 1)];
+      setSize((known) => (known[0] === w && known[1] === h ? known : [w, h]));
       engine.current?.invalidate();
     };
     measure();
@@ -119,6 +136,25 @@ export function IsoScene({ streets, depots, stops, places = [], view, frame, rou
       });
     };
 
+    const giveUp = () => {
+      if (gone) return;
+      setHeld(latest.current.frame?.());
+      setCovered(false);
+      setMode("still");
+      latest.current.onFail?.();
+    };
+    let waiting: ReturnType<typeof setTimeout>;
+    const lost = (event: Event) => {
+      event.preventDefault();
+      waiting = setTimeout(giveUp, LOST_MS);
+    };
+    const restored = () => {
+      clearTimeout(waiting);
+      engine.current?.invalidate();
+    };
+    surface.addEventListener("webglcontextlost", lost);
+    surface.addEventListener("webglcontextrestored", restored);
+
     void import("./engine").then(({ startEngine }) => {
       if (gone) return;
       try {
@@ -129,33 +165,36 @@ export function IsoScene({ streets, depots, stops, places = [], view, frame, rou
           stops,
           read: () => {
             const now = latest.current;
-            return { frame: now.frame?.() ?? { vans: now.vans ?? [], routes: now.routes ?? [] }, view: now.view, animated: Boolean(now.frame) };
+            return { frame: now.frame?.() ?? { vans: now.vans ?? [], routes: now.routes ?? [] }, view: now.view, animated: now.moving };
           },
           onDraw: place,
           onReady: () => {
             setMode("live");
             latest.current.onReady?.();
           },
-          onFail: () => {
-            setMode("still");
-            latest.current.onFail?.();
-          },
         });
         engine.current = started;
+        tabChange();
       } catch {
-        setMode("still");
-        latest.current.onFail?.();
+        giveUp();
       }
-    });
+    }, giveUp);
 
     // Draw only what is seen.
-    const seen = new IntersectionObserver(([entry]) => engine.current?.setVisible(Boolean(entry?.isIntersecting) && !document.hidden));
+    let onScreen = true;
+    const tabChange = () => engine.current?.setVisible(onScreen && !document.hidden);
+    const seen = new IntersectionObserver(([entry]) => {
+      onScreen = Boolean(entry?.isIntersecting);
+      tabChange();
+    });
     seen.observe(element);
-    const tabChange = () => engine.current?.setVisible(!document.hidden);
     document.addEventListener("visibilitychange", tabChange);
 
     return () => {
       gone = true;
+      clearTimeout(waiting);
+      surface.removeEventListener("webglcontextlost", lost);
+      surface.removeEventListener("webglcontextrestored", restored);
       seen.disconnect();
       document.removeEventListener("visibilitychange", tabChange);
       started?.dispose();
@@ -165,14 +204,17 @@ export function IsoScene({ streets, depots, stops, places = [], view, frame, rou
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [streets, depots]);
 
-  const stillFrame = frame ? undefined : { vans: vans ?? [], routes: routes ?? [] };
-  const [firstFrame] = useState(() => frame?.());
+  const moves = Boolean(frame);
+  const stillFrame = useMemo(() => (moves ? held : { vans: vans ?? [], routes: routes ?? [] }), [moves, held, vans, routes]);
 
   return (
     <div ref={box} className={`relative overflow-hidden bg-surface ${className}`} style={{ ...FADE, ...style }}>
-      <div className={`absolute inset-0 transition-opacity duration-700 ${mode === "live" ? "opacity-0" : "opacity-100"}`}>
-        <IsoStill streets={streets} depots={depots} stops={stops} places={places} view={view} frame={stillFrame ?? firstFrame} width={size[0]} height={size[1]} />
-      </div>
+      {/* Gone once hidden: redrawn behind the film, it would cost more than the film itself. */}
+      {!(mode === "live" && covered) && (
+        <div className={`absolute inset-0 transition-opacity duration-700 ${mode === "live" ? "opacity-0" : "opacity-100"}`}>
+          <IsoStill streets={streets} depots={depots} stops={stops} places={places} view={view} frame={stillFrame} width={size[0]} height={size[1]} />
+        </div>
+      )}
       <canvas
         ref={canvas}
         aria-hidden

@@ -27,9 +27,9 @@ export default function AppEntrance() {
 
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-linear-to-b from-line/70 via-surface to-surface">
-      <header className="flex min-h-20 items-center justify-between gap-4 px-5 py-4 sm:px-8">
+      <header className="flex min-h-20 items-center justify-between gap-4 px-5 py-4 max-[359px]:gap-1 max-[359px]:px-4 sm:px-8">
         <Logo height={26} />
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 max-[359px]:gap-0">
           <Link href="/" className="press inline-flex min-h-11 items-center gap-2 rounded-full px-4 hover:bg-page">
             <Icon name="play" size={18} />
             <span className="max-sm:hidden">Watch the demo</span>

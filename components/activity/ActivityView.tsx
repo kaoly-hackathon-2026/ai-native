@@ -29,7 +29,12 @@ const watchWide = (tell: () => void) => {
 };
 const WIDE_INSET: MapInset = { top: 130, right: 240, bottom: 90, left: 560 };
 /** On a phone the sheet covers the bottom of the map: the visits are framed above it. */
-const narrowInset = (): MapInset => ({ top: 110, right: 40, bottom: typeof window === "undefined" ? 360 : Math.round(window.innerHeight * 0.64) + 24, left: 40 });
+const narrowInset = (): MapInset => {
+  const height = typeof window === "undefined" ? 800 : window.innerHeight;
+  // Held sideways, a phone has no room to spare around the visits.
+  const short = height < 500;
+  return { top: short ? 30 : 110, right: 40, bottom: Math.round(height * 0.64) + (short ? 4 : 24), left: 40 };
+};
 
 const dayLabel = (date: string) => new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", timeZone: "UTC" }).format(new Date(date));
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -387,7 +392,7 @@ export function ActivityView({ stops: initial, context: planning, today, mayBeDo
           }}
         />
       </div>
-      <p className="pointer-events-none absolute right-4 bottom-4 z-10 hidden rounded-full bg-page/70 px-3 py-1 text-sm text-muted min-[900px]:block">
+      <p className="pointer-events-none absolute right-14 bottom-4 z-10 hidden rounded-full bg-page/70 px-3 py-1 text-sm text-muted min-[900px]:block">
         Real visits. Positions are approximate; routes join the visits in slot order.
       </p>
     </div>

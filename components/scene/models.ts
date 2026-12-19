@@ -1,6 +1,5 @@
-import { BackSide, Group, Mesh, MeshBasicMaterial, type BufferGeometry, type Material } from "three";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { Builder, makePalette, type Palette } from "@/components/machine/kit";
+import { BackSide, MeshBasicMaterial, type Group } from "three";
+import { bake, Builder, makePalette, type Palette } from "@/components/machine/kit";
 
 /** The machines' look, with a contour thick enough for things a few dozen pixels long. */
 export function scenePalette(token: (name: string) => string, contour: number): Palette {
@@ -9,27 +8,6 @@ export function scenePalette(token: (name: string) => string, contour: number): 
     shader.vertexShader = shader.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>\ntransformed += normalize(normal) * ${contour.toFixed(4)};`);
   };
   return { ...makePalette(token), contour: line };
-}
-
-/** One mesh per material: a van is a handful of draw calls, not forty. */
-function bake(group: Group): Group {
-  group.updateMatrixWorld(true);
-  const byMaterial = new Map<Material, BufferGeometry[]>();
-  group.traverse((object) => {
-    if (!(object instanceof Mesh)) return;
-    const geometry = (object.geometry as BufferGeometry).clone().applyMatrix4(object.matrixWorld);
-    const flat = geometry.index ? geometry.toNonIndexed() : geometry;
-    for (const name of Object.keys(flat.attributes)) if (!["position", "normal"].includes(name)) flat.deleteAttribute(name);
-    const list = byMaterial.get(object.material as Material) ?? [];
-    list.push(flat);
-    byMaterial.set(object.material as Material, list);
-  });
-  const baked = new Group();
-  for (const [material, geometries] of byMaterial) {
-    const merged = mergeGeometries(geometries, false);
-    if (merged) baked.add(new Mesh(merged, material));
-  }
-  return baked;
 }
 
 /** A small white van, one unit long, nose to +z, a Glacier band along its sides. */

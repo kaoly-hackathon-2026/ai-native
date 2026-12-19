@@ -177,7 +177,7 @@ export function FocusStop({ stop, answer, compact = false }: { stop: StopView; a
       <div className="flex flex-col gap-3">
         <div className="flex items-center gap-3">
           <IconBadge name="clock" tone="live" size="sm" />
-          <p className={`figure ${compact ? "text-2xl" : "text-4xl"} font-light tracking-tight whitespace-nowrap`}>
+          <p className={`figure ${compact ? "text-2xl" : "text-4xl max-[359px]:text-2xl"} font-light tracking-tight whitespace-nowrap`}>
             <span className="sr-only">{t("Time", "Horaire")} </span>
             {slotFigures(stop.slot)}
           </p>

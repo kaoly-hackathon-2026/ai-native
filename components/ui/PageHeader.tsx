@@ -10,7 +10,7 @@ export function PageHeader({ children, home = "/app" }: { children?: ReactNode; 
       <Link href={home} aria-label="coldflow.ai, back to the start" className="press rounded-full py-2 pr-2">
         <Logo height={26} />
       </Link>
-      <div className="flex items-center gap-2">
+      <div className="ml-auto flex items-center gap-2">
         {children}
         <SoundToggle />
       </div>

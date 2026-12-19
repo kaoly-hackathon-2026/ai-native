@@ -1,5 +1,7 @@
 "use client";
 
+import { recall, remember } from "./storage";
+
 /**
  * The product's sounds: a few very light clicks and chimes, drawn by the browser itself. No audio file.
  * They are quiet, short, and off as soon as the visitor says so or the device asks for calm.
@@ -11,10 +13,10 @@ const listeners = new Set<() => void>();
 let context: AudioContext | null = null;
 let master: GainNode | null = null;
 
-export const soundIsOn = () => typeof localStorage !== "undefined" && localStorage.getItem(KEY) !== "off";
+export const soundIsOn = () => typeof window !== "undefined" && recall(KEY) !== "off";
 
 export function setSound(on: boolean) {
-  localStorage.setItem(KEY, on ? "on" : "off");
+  remember(KEY, on ? "on" : "off");
   listeners.forEach((tell) => tell());
   if (on) play("toggle");
 }
@@ -24,7 +26,7 @@ export function watchSound(tell: () => void) {
   return () => void listeners.delete(tell);
 }
 
-function output(): { ctx: AudioContext; out: GainNode } | null {
+function output(wake = true): { ctx: AudioContext; out: GainNode } | null {
   if (typeof window === "undefined" || !soundIsOn()) return null;
   try {
     if (!context) {
@@ -35,11 +37,16 @@ function output(): { ctx: AudioContext; out: GainNode } | null {
       master.gain.value = 0.5;
       master.connect(context.destination);
     }
-    if (context.state === "suspended") void context.resume();
+    if (wake && context.state === "suspended") void context.resume();
     return master ? { ctx: context, out: master } : null;
   } catch {
     return null;
   }
+}
+
+/** Opening the sound card can hold the page for half a second: done while nothing moves, so that the first click answers at once. */
+export function prepareSound() {
+  output(false);
 }
 
 interface Note {
@@ -138,6 +145,8 @@ const SOUNDS: Record<Sound, (ctx: AudioContext, out: AudioNode) => void> = {
 };
 
 export function play(sound: Sound) {
+  // Browsers stay silent until the page is touched: a sound kept for later would come at the wrong moment.
+  if (typeof navigator !== "undefined" && navigator.userActivation?.hasBeenActive === false) return;
   const ready = output();
   if (ready) SOUNDS[sound](ready.ctx, ready.out);
 }

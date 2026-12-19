@@ -1,7 +1,9 @@
 import { getCustomer, getMachine, getPart, getStop, getTechnician } from "@/lib/data";
 import { demoSpace } from "@/lib/demo";
 import { eventRequest, type ClientEvent } from "@/lib/events";
+import { readJson } from "@/lib/body";
 import { answer, problem } from "@/lib/http";
+import { limitActions } from "@/lib/limits";
 import { addEvent } from "@/lib/state";
 import { tripCheckOf } from "@/lib/trips/checks";
 
@@ -37,19 +39,10 @@ function exists(event: ClientEvent): boolean {
   }
 }
 
-function parse(body: string): unknown {
-  try {
-    return JSON.parse(body);
-  } catch {
-    return null;
-  }
-}
-
 export const POST = (request: Request) =>
   answer(async () => {
-    const body = await request.text();
-    if (body.length > MAX_BODY) return problem("This message is too long.", 413);
-    const { success, data } = eventRequest.safeParse(parse(body));
+    const { success, data } = eventRequest.safeParse(await readJson(request, MAX_BODY));
     if (!success || !exists(data.event)) return problem("This request is incomplete or unknown.", 400);
+    await limitActions(request);
     return Response.json(await addEvent(await demoSpace(), data.author, data.event), { status: 201 });
   });

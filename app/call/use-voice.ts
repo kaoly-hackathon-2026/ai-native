@@ -1,12 +1,22 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 /** Plays the spoken answers, and says whether one is playing. Unlocked on the tap that starts the call, so phones let it play afterwards. */
 export function useVoice() {
   const context = useRef<AudioContext | null>(null);
   const playing = useRef<AudioBufferSourceNode | null>(null);
   const [speaking, setSpeaking] = useState(false);
+
+  // Leaving the page ends the voice with it.
+  useEffect(
+    () => () => {
+      playing.current = null;
+      void context.current?.close();
+      context.current = null;
+    },
+    [],
+  );
 
   const unlock = useCallback(() => {
     context.current ??= new AudioContext();
@@ -23,6 +33,7 @@ export function useVoice() {
     const ctx = context.current;
     if (!ctx) return;
     const buffer = await ctx.decodeAudioData(audio);
+    if (context.current !== ctx) return;
     playing.current?.stop();
     const source = ctx.createBufferSource();
     source.buffer = buffer;

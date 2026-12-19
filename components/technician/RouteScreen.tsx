@@ -10,6 +10,8 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Snowflake } from "@/components/ui/Snowflake";
 import { Tag } from "@/components/ui/Tag";
 import { longDate } from "@/lib/format";
+import { bringIntoView } from "@/lib/scroll";
+import { remember } from "@/lib/storage";
 import { useLanguage } from "@/lib/use-language";
 import { useLiveEvents } from "@/lib/use-live-events";
 import { ROW_GAP, Rail, type NodeKind, type Stretch } from "./DayLine";
@@ -125,7 +127,7 @@ export function RouteScreen({ technicianId, firstName, date, stops }: { technici
   const [held, setHeld] = useState<string | null>(null);
   const focusCard = useRef<HTMLDivElement>(null);
 
-  useEffect(() => localStorage.setItem(TECHNICIAN_KEY, technicianId), [technicianId]);
+  useEffect(() => remember(TECHNICIAN_KEY, technicianId), [technicianId]);
 
   const reported = new Set(events.flatMap((event) => (event.kind === "reported" ? [event.stopId] : [])));
   const officeAnswer = new Map(events.flatMap((event) => (event.kind === "trip_checked" ? [[event.stopId, event.answer] as const] : [])));
@@ -143,13 +145,13 @@ export function RouteScreen({ technicianId, firstName, date, stops }: { technici
   const choose = (id: string) => {
     setChosen(id);
     setShowReport(false);
-    requestAnimationFrame(() => focusCard.current?.scrollIntoView({ block: "start", behavior: "smooth" }));
+    requestAnimationFrame(() => bringIntoView(focusCard.current, "start"));
   };
 
   const openReport = () => {
     if (current && opened !== current.id) setOpened(current.id);
     setShowReport(true);
-    requestAnimationFrame(() => document.getElementById(REPORT_ANCHOR)?.scrollIntoView({ block: "start", behavior: "smooth" }));
+    requestAnimationFrame(() => bringIntoView(document.getElementById(REPORT_ANCHOR), "start"));
   };
 
   /** The stop the technician goes to once this one is reported. */

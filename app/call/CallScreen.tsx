@@ -6,14 +6,15 @@ import { Icon } from "@/components/ui/Icon";
 import { Notice } from "@/components/ui/Notice";
 import { IconBadge } from "@/components/ui/Tag";
 import type { Caller } from "@/lib/assistant/callers";
+import { bringIntoView } from "@/lib/scroll";
 import { useLanguage } from "@/lib/use-language";
+import { useRecorder } from "@/lib/use-recorder";
 import { AssistantHead, type AssistantState } from "./AssistantHead";
 import { BeforeCall, UNKNOWN } from "./BeforeCall";
 import { Breakdown } from "./Breakdown";
 import { post, ticketsByLine, type CallView, type MachineView, type Visit } from "./call";
 import { Conversation } from "./Conversation";
 import { TalkBar } from "./TalkBar";
-import { useRecorder } from "./use-recorder";
 import { useVoice } from "./use-voice";
 
 const NO_VISITS: Visit[] = [];
@@ -39,13 +40,15 @@ export function CallScreen({ callers, visits, machine, unknownLabel }: { callers
   const recorder = useRecorder();
   const voice = useVoice();
   const end = useRef<HTMLDivElement>(null);
+  /** The call on the line. An answer that comes back after hanging up is dropped. */
+  const line = useRef<string | null>(null);
 
   const machineName = (type: string) => (language === "fr" ? (FRENCH_TYPE[type] ?? type) : type);
   const expected = visits[machine ? machine.customerId : caller] ?? NO_VISITS;
   const tickets = useMemo(() => ticketsByLine(call?.lines ?? [], expected), [call?.lines, expected]);
 
   useEffect(() => {
-    end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    bringIntoView(end.current, "end");
   }, [call?.lines.length, call?.logged.length, busy]);
 
   async function speakLast(callId: string) {
@@ -53,10 +56,12 @@ export function CallScreen({ callers, visits, machine, unknownLabel }: { callers
     try {
       const response = await fetch("/api/assistant/speech", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ callId }) });
       if (!response.ok) throw new Error();
-      await voice.play(await response.arrayBuffer());
+      const audio = await response.arrayBuffer();
+      if (line.current !== callId) return;
+      await voice.play(audio);
       setVoiceFailed(false);
     } catch {
-      setVoiceFailed(true);
+      if (line.current === callId) setVoiceFailed(true);
     }
   }
 
@@ -66,6 +71,7 @@ export function CallScreen({ callers, visits, machine, unknownLabel }: { callers
     setBusy("answering");
     try {
       const opened = await post<CallView>("/api/assistant", { start: true, caller: machine || caller === UNKNOWN ? null : caller, machine: machine?.token ?? null, language });
+      line.current = opened.callId;
       setCall(opened);
       void speakLast(opened.callId);
     } catch (error) {
@@ -76,17 +82,19 @@ export function CallScreen({ callers, visits, machine, unknownLabel }: { callers
   }
 
   async function send(text: string) {
-    if (!call) return;
+    if (!call || line.current !== call.callId) return;
     voice.stop();
     setFailure(null);
     setBusy("answering");
     setCall({ ...call, lines: [...call.lines, { who: "caller", text }] });
     try {
       const next = await post<CallView>("/api/assistant", { callId: call.callId, text, language });
+      if (line.current !== call.callId) return;
       setCall(next);
       setDraft("");
       void speakLast(next.callId);
     } catch (error) {
+      if (line.current !== call.callId) return;
       setCall(call);
       setDraft(text);
       setFailure({ message: (error as Error).message, retry: () => void send(text) });
@@ -107,19 +115,25 @@ export function CallScreen({ callers, visits, machine, unknownLabel }: { callers
     form.append("audio", audio);
     form.append("language", language);
     try {
-      const response = await fetch("/api/transcribe", { method: "POST", body: form });
+      const response = await fetch("/api/transcribe", { method: "POST", body: form }).catch(() => {
+        throw new Error("The connection was lost.");
+      });
       const answer = await response.json().catch(() => ({ error: "The connection was lost." }));
       if (!response.ok) throw new Error(answer.error);
       setBusy(null);
       await send(answer.text);
     } catch (error) {
       setBusy(null);
+      if (line.current === null) return;
       setFailure({ message: `${(error as Error).message} ${t("You can also type.", "Vous pouvez aussi écrire.")}`, retry: () => void talk() });
     }
   }
 
   function hangUp() {
+    line.current = null;
     voice.stop();
+    if (recorder.state === "recording") void recorder.stop();
+    setVoiceFailed(false);
     setCall(null);
     setFailure(null);
     setDraft("");

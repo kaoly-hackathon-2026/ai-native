@@ -1,10 +1,11 @@
 import { z } from "zod";
 import { readCall, saveCall, type Call } from "@/lib/assistant/calls";
 import { converse, startCall } from "@/lib/assistant/converse";
+import { readJson } from "@/lib/body";
 import { getCustomer, machineByToken } from "@/lib/data";
 import { demoSpace } from "@/lib/demo";
 import { answer, problem } from "@/lib/http";
-import { limitCalls } from "@/lib/limits";
+import { limitActions, limitCalls } from "@/lib/limits";
 
 const language = z.enum(["en", "fr"]).default("en");
 
@@ -23,7 +24,7 @@ const view = (call: Call) => ({
 
 export const POST = (request: Request) =>
   answer(async () => {
-    const body = await request.json().catch(() => null);
+    const body = await readJson(request);
     const space = await demoSpace();
 
     const opening = start.safeParse(body);
@@ -32,6 +33,7 @@ export const POST = (request: Request) =>
       const machine = token ? machineByToken(token) : null;
       const customer = machine ? getCustomer(machine.customerId) : caller ? getCustomer(caller) : null;
       if ((token && !machine) || (caller && !customer)) return problem("This label or caller is unknown.", 400);
+      await limitActions(request);
       const call = startCall({ customerId: customer ? (customer.duplicateOf ?? customer.id) : null, machineId: machine?.id ?? null, language });
       await saveCall(space, call);
       return Response.json(view(call), { status: 201 });
