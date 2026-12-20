@@ -14,7 +14,7 @@ export async function answer(run: () => Promise<Response>): Promise<Response> {
     if (error instanceof StateUnavailable) return problem("Live updates are unavailable right now.", 503);
     if (error instanceof SpaceFull) return problem("This demo is full. Start it over.", 409);
     if (error instanceof TooManyCalls) return problem("That is a lot of requests. Try again in a few minutes.", 429);
-    if (error instanceof AiUnavailable) return problem("This could not be understood right now. Try again.", 502);
+    if (error instanceof AiUnavailable) return problem("The demo is closed: the hackathon is over.", 410);
     if (error instanceof BodyTooLarge) return problem("This message is too long.", 413);
     console.error(error);
     return problem("Something went wrong on our side. Try again.", 500);

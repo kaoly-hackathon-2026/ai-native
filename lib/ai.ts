@@ -15,7 +15,11 @@ export class AiUnavailable extends Error {}
 
 let client: Mistral | undefined;
 
+/** The hackathon is over: the demo no longer reaches the AI provider, whatever the environment holds. */
+export const AI_FROZEN = true;
+
 export function mistral(): Mistral {
+  if (AI_FROZEN) throw new AiUnavailable("The demo is closed");
   if (!process.env.MISTRAL_API_KEY) throw new AiUnavailable("MISTRAL_API_KEY is missing");
   return (client ??= new Mistral({ apiKey: process.env.MISTRAL_API_KEY, timeoutMs: 20_000 }));
 }

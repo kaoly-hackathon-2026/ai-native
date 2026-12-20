@@ -11,9 +11,17 @@ export function fromAnotherSite(request: Request): boolean {
   return !URL.canParse(origin) || new URL(origin).host !== request.headers.get("host");
 }
 
+/** Routes that reach the AI provider. The hackathon is over, so they are closed. */
+const AI_ROUTES = ["/api/assistant", "/api/transcribe"];
+
 /** Gives each visitor a demo space. "?demo=stage" joins the shared one. */
 export function proxy(request: NextRequest) {
   if (fromAnotherSite(request)) return NextResponse.json({ error: "This request comes from another site." }, { status: 403 });
+
+  const { pathname } = request.nextUrl;
+  if (AI_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`))) {
+    return NextResponse.json({ error: "The demo is closed: the hackathon is over." }, { status: 410 });
+  }
 
   const asked = request.nextUrl.searchParams.get("demo") ?? "";
   const current = request.cookies.get("demo")?.value ?? "";
