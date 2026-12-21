@@ -1,7 +1,7 @@
 # H · The new look on every screen
 
 **Folders**: `components/technician/`, `components/activity/`, `components/assistant/`, `app/` pages of C, E, F and G, **once O and that screen are merged**. One pull request per screen. Tell its author first.
-**Input**: [`docs/moodboard/README.md`](../moodboard/README.md) and every image in [`references/`](../moodboard/references/README.md)
+**Input**: [`docs/moodboard/README.md`](../moodboard/README.md)
 
 The home page belongs to [P](p-demo.md) and the app's entrance to [Q](q-app-entrance.md). Here we change how screens look, never what they calculate or save.
 

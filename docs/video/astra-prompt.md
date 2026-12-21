@@ -11,7 +11,7 @@ Viewers: a jury of founders, not technical. They must get the problem in 20 seco
 
 1. The **attached video**: our quality bar. Extract 2 frames a second and study them before designing. Take its craft (section 3), never its brand, colours or content.
 2. `AGENTS.md`, then `docs/key-figures.md`. **No figure may appear in the film unless it is in this prompt or in that file.** Respect its section "Do not use".
-3. `docs/moodboard/README.md` and every image in `docs/moodboard/references/`. Never show those images.
+3. `docs/moodboard/README.md`.
 4. `docs/video/voiceover.md`: the final script, with times. `docs/video/pricing.md`: where the price comes from.
 5. The live product, **https://coldflow.murte.dev**: `/`, `/app`, `/route/E097`, `/call`, `/activity`, `/office`, `/monday`, `/proof`, `/m/jRwXziY1RvK1`. Open each one, at 1440×900 and 390×844, and use it.
 6. Its code: `app/globals.css`, `components/ui/`, `components/machine/`, `components/replay/van-model.ts`, `lib/sound.ts`, `public/brand/`.
@@ -47,7 +47,7 @@ Viewers: a jury of founders, not technical. They must get the problem in 20 seco
 
 ## 4. Music and grid
 
-**The drop is the very start of the track.** `video_music.mp3`, at the root of the repo, has a soft swell of 1.974 s, then hits at full strength.
+**The drop is the very start of the track.** The music track (not kept in the repo) has a soft swell of 1.974 s, then hits at full strength.
 **Place the first sample of the file at 16.026 s of the film, so that the hit lands at exactly 18.000 s.** Play it from its beginning, with no cut. Before 16.0 s there is **no music at all**: only sound effects, a low cold-room hum, and the voice.
 Tempo measured on the file: 152 BPM, one beat = 0.39482 s, beat 0 = 18.000 s of the film.
 

@@ -100,7 +100,7 @@ flowchart LR
 
 ## The redesign, decided at 13:00
 
-The first interface was too plain, and nobody understood the demo's comparison. Lenny chose new [visual references](../moodboard/references/README.md).
+The first interface was too plain, and nobody understood the demo's comparison. Lenny chose a new [visual direction](../moodboard/README.md).
 
 1. **[O New look](o-new-look.md)** goes first and alone: colours, cards, buttons. Small, merged fast, because everything builds on it.
 2. **[P The demo](p-demo.md)** then **[Q The app's entrance](q-app-entrance.md)**, by the same agent: they share the home page.

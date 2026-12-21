@@ -275,6 +275,7 @@ A person approves anything that commits the company. No timer, no score, no rank
 
 **Built with** [Next.js](https://nextjs.org), [React](https://react.dev), [Tailwind CSS](https://tailwindcss.com), [MapLibre](https://maplibre.org), [three.js](https://threejs.org), [Zod](https://zod.dev), [node-qrcode](https://github.com/soldair/node-qrcode), [Vitest](https://vitest.dev), [scikit-learn](https://scikit-learn.org) and [Geist](https://vercel.com/font).
 **Services:** [Mistral](https://mistral.ai), [Upstash](https://upstash.com), [Vercel](https://vercel.com), roads by [OSRM](https://project-osrm.org), addresses by [Géoplateforme](https://geoservices.ign.fr) and [geo.api.gouv.fr](https://geo.api.gouv.fr), map by [OpenFreeMap](https://openfreemap.org), © [OpenMapTiles](https://openmaptiles.org), data from [OpenStreetMap](https://www.openstreetmap.org/copyright). Badge icons by [Simple Icons](https://simpleicons.org).
+**Licence:** all rights reserved, see [LICENSE](LICENSE). You can read and run the project; the code, the UI and the design may not be copied or reused without permission.
 **Data:** fictional, from the [organizers' repository](https://github.com/abhinxx/kaoly-hackathon-2026). Their agent skills are in [`.agents/skills`](.agents/skills).
 
 <details>

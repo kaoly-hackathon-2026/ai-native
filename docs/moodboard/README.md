@@ -3,7 +3,7 @@
 **Settled by Lenny on 19 December, made bolder at 13:00, rebuilt from a blank page at 14:30.** Follow it for every screen, slide, video frame and document.
 **The last word on layout and colour is [the final look brief](../work-packages/final-look.md)**: one isometric world, a page that is not white, colour only as a message. Where this page and the brief differ, the brief wins.
 A cold, white, calm world, lit from inside by a soft coral, yellow and green light. Generous, deep, alive: the jury should want to touch it.
-The first version was judged too plain. **Start from the images in [`references/`](references/README.md)**, number 1 above all.
+The first version was judged too plain. The moodboard is the direction in this file.
 
 The name and the logo do not change: see them in [`board.html`](board.html). Its colours and screens still show the first version: the app itself is now the reference.
 Everything below exists in `app/globals.css` and `components/ui/`.

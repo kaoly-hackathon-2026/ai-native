@@ -7,7 +7,7 @@
 The first version is clean but plain. We want a screen people remember, without losing the calm.
 
 ## Before anything
-Open **every image** in [`docs/moodboard/references/`](../moodboard/references/README.md), number 1 first, then read [`docs/moodboard/README.md`](../moodboard/README.md).
+Read [`docs/moodboard/README.md`](../moodboard/README.md).
 The images are not in git: the README gives their folder.
 
 ## To do
