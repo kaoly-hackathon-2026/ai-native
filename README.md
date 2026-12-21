@@ -5,7 +5,8 @@
 <br>
 
 **A Lyon technician fits a €718 compressor. The customer gets an €86 invoice.**<br>
-**coldflow.ai** turns what the technician says into the right invoice, with the same 150 people: nobody hired, nobody fired.
+**coldflow.ai** turns what the technician says into the right invoice, with the same 150 people: nobody hired, nobody fired.<br>
+*4th place at the Kaoly Hackathon 2026.*
 
 <br>
 
@@ -26,6 +27,7 @@
 
 | | |
 |---|---|
+| **Result** | 🏆 **4th place** at the [Kaoly Hackathon 2026](https://github.com/abhinxx/kaoly-hackathon-2026) |
 | **Team** | coldflow.ai |
 | **Builders** | Lenny Murte ([GitHub](https://github.com/MINTYdv)) · Greg ([GitHub](https://github.com/gregdespa)) |
 | **Live app** | **[coldflow.murte.dev](https://coldflow.murte.dev)**: one click, no login, works on a phone |
